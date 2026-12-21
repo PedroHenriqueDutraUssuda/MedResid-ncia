@@ -1,0 +1,472 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ======================== GLOBAL PRIMITIVES ========================
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidDateStr(d) {
+      return d is string && d.size() == 10 && d.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function isValidSpecialty(spec) {
+      return spec is string && spec in [
+        'clinica_medica',
+        'cirurgia_geral',
+        'ginecologia_obstetricia',
+        'pediatria',
+        'preventiva'
+      ];
+    }
+
+    function isValidDifficulty(diff) {
+      return diff is string && diff in ['baixa', 'media', 'alta'];
+    }
+
+    function isValidDayOfWeek(day) {
+      return day is string && day in ['seg', 'ter', 'qua', 'qui', 'sex', 'sab', 'dom'];
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function hasParentProfile(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId));
+    }
+
+    function isValidAreaStatsMap(m) {
+      return m is map
+        && m.keys().hasAll([
+          'clinica_medica',
+          'cirurgia_geral',
+          'ginecologia_obstetricia',
+          'pediatria',
+          'preventiva'
+        ])
+        && m.keys().hasOnly([
+          'clinica_medica',
+          'cirurgia_geral',
+          'ginecologia_obstetricia',
+          'pediatria',
+          'preventiva'
+        ])
+        && m.clinica_medica is number && m.clinica_medica >= 0 && m.clinica_medica <= 500
+        && m.cirurgia_geral is number && m.cirurgia_geral >= 0 && m.cirurgia_geral <= 500
+        && m.ginecologia_obstetricia is number && m.ginecologia_obstetricia >= 0 && m.ginecologia_obstetricia <= 500
+        && m.pediatria is number && m.pediatria >= 0 && m.pediatria <= 500
+        && m.preventiva is number && m.preventiva >= 0 && m.preventiva <= 500;
+    }
+
+    // ======================== ENTITY VALIDATORS ========================
+    function isValidUserStudyProfile(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'targetSpecialty', 'targetExam', 'dailyQuestionGoal', 'examDate', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'targetSpecialty', 'targetExam', 'dailyQuestionGoal', 'examDate', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && isValidId(data.ownerId)
+        && data.targetSpecialty is string && data.targetSpecialty.size() >= 1 && data.targetSpecialty.size() <= 80
+        && data.targetExam is string && data.targetExam.size() >= 1 && data.targetExam.size() <= 60
+        && data.dailyQuestionGoal is number && data.dailyQuestionGoal >= 5 && data.dailyQuestionGoal <= 200
+        && isValidDateStr(data.examDate)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCustomQuestion(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'institution', 'year', 'specialty', 'subarea', 'subtopic', 'difficulty',
+          'vignette', 'options', 'optionComments', 'correctIndex', 'keyTakeaway',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'institution', 'year', 'specialty', 'subarea', 'subtopic', 'difficulty',
+          'vignette', 'options', 'optionComments', 'correctIndex', 'keyTakeaway',
+          'createdAt', 'updatedAt'
+        ])
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && isValidId(data.ownerId)
+        && data.institution is string && data.institution.size() >= 2 && data.institution.size() <= 80
+        && data.year is number && data.year >= 1990 && data.year <= 2035
+        && isValidSpecialty(data.specialty)
+        && data.subarea is string && data.subarea.size() >= 2 && data.subarea.size() <= 80
+        && data.subtopic is string && data.subtopic.size() >= 2 && data.subtopic.size() <= 100
+        && isValidDifficulty(data.difficulty)
+        && data.vignette is string && data.vignette.size() >= 10 && data.vignette.size() <= 4000
+        && data.options is list && data.options.size() >= 4 && data.options.size() <= 5
+        && data.options[0] is string && data.options[0].size() >= 1 && data.options[0].size() <= 600
+        && data.options[1] is string && data.options[1].size() >= 1 && data.options[1].size() <= 600
+        && data.options[2] is string && data.options[2].size() >= 1 && data.options[2].size() <= 600
+        && data.options[3] is string && data.options[3].size() >= 1 && data.options[3].size() <= 600
+        && (data.options.size() == 4 || (data.options[4] is string && data.options[4].size() >= 1 && data.options[4].size() <= 600))
+        && data.optionComments is list && data.optionComments.size() == data.options.size()
+        && data.optionComments[0] is string && data.optionComments[0].size() >= 3 && data.optionComments[0].size() <= 1200
+        && data.optionComments[1] is string && data.optionComments[1].size() >= 3 && data.optionComments[1].size() <= 1200
+        && data.optionComments[2] is string && data.optionComments[2].size() >= 3 && data.optionComments[2].size() <= 1200
+        && data.optionComments[3] is string && data.optionComments[3].size() >= 3 && data.optionComments[3].size() <= 1200
+        && (data.optionComments.size() == 4 || (data.optionComments[4] is string && data.optionComments[4].size() >= 3 && data.optionComments[4].size() <= 1200))
+        && data.correctIndex is number && data.correctIndex >= 0 && data.correctIndex < data.options.size()
+        && data.keyTakeaway is string && data.keyTakeaway.size() <= 500
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTopicBox(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'specialty', 'subarea', 'lessonTopic', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'specialty', 'subarea', 'lessonTopic', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && isValidId(data.ownerId)
+        && isValidSpecialty(data.specialty)
+        && data.subarea is string && data.subarea.size() >= 2 && data.subarea.size() <= 80
+        && data.lessonTopic is string && data.lessonTopic.size() <= 100
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidQuestionAttempt(data, userId, attemptId) {
+      return data.keys().hasAll([
+          'ownerId', 'questionId', 'specialty', 'selectedIndex', 'isCorrect',
+          'flagged', 'attemptsCount', 'wrongCount', 'answeredDate', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'questionId', 'specialty', 'selectedIndex', 'isCorrect',
+          'flagged', 'attemptsCount', 'wrongCount', 'answeredDate', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && isValidId(data.ownerId)
+        && data.questionId == attemptId
+        && data.questionId is string && data.questionId.size() >= 1 && data.questionId.size() <= 64 && data.questionId.matches('^[a-zA-Z0-9_\\-]+$')
+        && isValidSpecialty(data.specialty)
+        && data.selectedIndex is number && data.selectedIndex >= -1 && data.selectedIndex <= 4
+        && data.isCorrect is bool
+        && data.flagged is bool
+        && data.attemptsCount is number && data.attemptsCount >= 0 && data.attemptsCount <= 1000
+        && data.wrongCount is number && data.wrongCount >= 0 && data.wrongCount <= 1000
+        && isValidDateStr(data.answeredDate)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidFlashcardRecord(data, userId, cardId) {
+      return data.keys().hasAll([
+          'ownerId', 'cardId', 'front', 'back', 'specialty', 'subarea', 'topic', 'isCustom',
+          'easeFactor', 'intervalDays', 'repetitions', 'nextReviewDate', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'cardId', 'front', 'back', 'specialty', 'subarea', 'topic', 'isCustom',
+          'easeFactor', 'intervalDays', 'repetitions', 'nextReviewDate', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && isValidId(data.ownerId)
+        && data.cardId == cardId
+        && data.cardId is string && data.cardId.size() >= 1 && data.cardId.size() <= 64 && data.cardId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.front is string && data.front.size() >= 3 && data.front.size() <= 400
+        && data.back is string && data.back.size() >= 3 && data.back.size() <= 1000
+        && isValidSpecialty(data.specialty)
+        && data.subarea is string && data.subarea.size() >= 2 && data.subarea.size() <= 80
+        && data.topic is string && data.topic.size() >= 2 && data.topic.size() <= 100
+        && data.isCustom is bool
+        && data.easeFactor is number && data.easeFactor >= 1.3 && data.easeFactor <= 3.0
+        && data.intervalDays is number && data.intervalDays >= 0 && data.intervalDays <= 3650
+        && data.repetitions is number && data.repetitions >= 0 && data.repetitions <= 500
+        && isValidDateStr(data.nextReviewDate)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSimuladoResult(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'title', 'specialtyFilter', 'totalQuestions', 'correctCount',
+          'unansweredCount', 'accuracyPercent', 'timeLimitSeconds', 'durationSeconds',
+          'areaTotals', 'areaCorrects', 'status', 'completedDate', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'title', 'specialtyFilter', 'totalQuestions', 'correctCount',
+          'unansweredCount', 'accuracyPercent', 'timeLimitSeconds', 'durationSeconds',
+          'areaTotals', 'areaCorrects', 'status', 'completedDate', 'createdAt'
+        ])
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && isValidId(data.ownerId)
+        && data.title is string && data.title.size() >= 3 && data.title.size() <= 100
+        && (data.specialtyFilter == 'todas' || isValidSpecialty(data.specialtyFilter))
+        && data.totalQuestions is number && data.totalQuestions >= 1 && data.totalQuestions <= 500
+        && data.correctCount is number && data.correctCount >= 0 && data.correctCount <= data.totalQuestions
+        && data.unansweredCount is number && data.unansweredCount >= 0 && data.unansweredCount <= data.totalQuestions
+        && data.accuracyPercent is number && data.accuracyPercent >= 0 && data.accuracyPercent <= 100
+        && data.timeLimitSeconds is number && data.timeLimitSeconds >= 60 && data.timeLimitSeconds <= 28800
+        && data.durationSeconds is number && data.durationSeconds >= 0 && data.durationSeconds <= 28800
+        && isValidAreaStatsMap(data.areaTotals)
+        && isValidAreaStatsMap(data.areaCorrects)
+        && data.status == 'completed'
+        && isValidDateStr(data.completedDate)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidClinicalNote(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'title', 'specialty', 'topic', 'content', 'highYieldPearl', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'title', 'specialty', 'topic', 'content', 'highYieldPearl', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && isValidId(data.ownerId)
+        && data.title is string && data.title.size() >= 3 && data.title.size() <= 120
+        && isValidSpecialty(data.specialty)
+        && data.topic is string && data.topic.size() >= 2 && data.topic.size() <= 80
+        && data.content is string && data.content.size() >= 5 && data.content.size() <= 3000
+        && data.highYieldPearl is string && data.highYieldPearl.size() <= 300
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidStudyTask(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'title', 'specialty', 'dayOfWeek', 'scheduledDate', 'durationMinutes', 'completed', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'title', 'specialty', 'dayOfWeek', 'scheduledDate', 'durationMinutes', 'completed', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && isValidId(data.ownerId)
+        && data.title is string && data.title.size() >= 3 && data.title.size() <= 120
+        && isValidSpecialty(data.specialty)
+        && isValidDayOfWeek(data.dayOfWeek)
+        && isValidDateStr(data.scheduledDate)
+        && data.durationMinutes is number && data.durationMinutes >= 15 && data.durationMinutes <= 480
+        && data.completed is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // ======================== COLLECTION RULES ========================
+
+    // 1. User Study Profile (Master Parent Document)
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidUserStudyProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidUserStudyProfile(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'targetSpecialty', 'targetExam', 'dailyQuestionGoal', 'examDate', 'updatedAt'
+        ]);
+      allow delete: if false;
+
+      // 2. User-Added Medical Questions
+      match /questions/{questionId} {
+        allow get: if isOwner(userId) && isValidId(questionId) && resource.data.ownerId == request.auth.uid;
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(questionId)
+          && isValidCustomQuestion(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && hasParentProfile(userId);
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(questionId)
+          && isValidCustomQuestion(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && hasParentProfile(userId)
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'institution', 'year', 'specialty', 'subarea', 'subtopic', 'difficulty',
+            'vignette', 'options', 'optionComments', 'correctIndex', 'keyTakeaway', 'updatedAt'
+          ]);
+        allow delete: if isVerifiedOwner(userId) && isValidId(questionId) && existing().ownerId == request.auth.uid;
+      }
+
+      // 2b. User-Defined Custom Subarea & Lesson Topic Boxes
+      match /topicBoxes/{boxId} {
+        allow get: if isOwner(userId) && isValidId(boxId) && resource.data.ownerId == request.auth.uid;
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(boxId)
+          && isValidTopicBox(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && hasParentProfile(userId);
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(boxId)
+          && isValidTopicBox(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && hasParentProfile(userId)
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'subarea', 'lessonTopic', 'updatedAt'
+          ]);
+        allow delete: if isVerifiedOwner(userId) && isValidId(boxId) && existing().ownerId == request.auth.uid;
+      }
+
+      // 3. Question Attempts & Bookmarks
+      match /questionAttempts/{attemptId} {
+        allow get: if isOwner(userId) && isValidId(attemptId) && resource.data.ownerId == request.auth.uid;
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(attemptId)
+          && isValidQuestionAttempt(incoming(), userId, attemptId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && hasParentProfile(userId);
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(attemptId)
+          && isValidQuestionAttempt(incoming(), userId, attemptId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().questionId == existing().questionId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && hasParentProfile(userId)
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'selectedIndex', 'isCorrect', 'flagged', 'attemptsCount', 'wrongCount', 'answeredDate', 'updatedAt'
+          ]);
+        allow delete: if isVerifiedOwner(userId) && isValidId(attemptId) && existing().ownerId == request.auth.uid;
+      }
+
+      // 4. SM-2 Spaced Repetition Flashcards
+      match /flashcards/{cardId} {
+        allow get: if isOwner(userId) && isValidId(cardId) && resource.data.ownerId == request.auth.uid;
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(cardId)
+          && isValidFlashcardRecord(incoming(), userId, cardId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && hasParentProfile(userId);
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(cardId)
+          && isValidFlashcardRecord(incoming(), userId, cardId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().cardId == existing().cardId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && hasParentProfile(userId)
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'easeFactor', 'intervalDays', 'repetitions', 'nextReviewDate', 'updatedAt'
+            ])
+            ||
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'front', 'back', 'specialty', 'subarea', 'topic', 'updatedAt'
+            ])
+          );
+        allow delete: if isVerifiedOwner(userId) && isValidId(cardId) && existing().ownerId == request.auth.uid;
+      }
+
+      // 5. Completed Timed Simulados (Terminal State Locked)
+      match /simulados/{simuladoId} {
+        allow get: if isOwner(userId) && isValidId(simuladoId) && resource.data.ownerId == request.auth.uid;
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(simuladoId)
+          && isValidSimuladoResult(incoming(), userId)
+          && incoming().createdAt == request.time
+          && hasParentProfile(userId);
+        allow update: if false;
+        allow delete: if isVerifiedOwner(userId) && isValidId(simuladoId) && existing().ownerId == request.auth.uid;
+      }
+
+      // 6. Clinical Study Notes
+      match /notes/{noteId} {
+        allow get: if isOwner(userId) && isValidId(noteId) && resource.data.ownerId == request.auth.uid;
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(noteId)
+          && isValidClinicalNote(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && hasParentProfile(userId);
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(noteId)
+          && isValidClinicalNote(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && hasParentProfile(userId)
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'specialty', 'topic', 'content', 'highYieldPearl', 'updatedAt'
+          ]);
+        allow delete: if isVerifiedOwner(userId) && isValidId(noteId) && existing().ownerId == request.auth.uid;
+      }
+
+      // 7. Weekly Study Schedule Tasks
+      match /studyTasks/{taskId} {
+        allow get: if isOwner(userId) && isValidId(taskId) && resource.data.ownerId == request.auth.uid;
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(taskId)
+          && isValidStudyTask(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && hasParentProfile(userId);
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(taskId)
+          && isValidStudyTask(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && hasParentProfile(userId)
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['completed', 'updatedAt'])
+            ||
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'title', 'specialty', 'dayOfWeek', 'scheduledDate', 'durationMinutes', 'updatedAt'
+            ])
+          );
+        allow delete: if isVerifiedOwner(userId) && isValidId(taskId) && existing().ownerId == request.auth.uid;
+      }
+    }
+  }
+}

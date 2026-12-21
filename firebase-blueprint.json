@@ -1,0 +1,597 @@
+{
+  "entities": {
+    "UserStudyProfile": {
+      "title": "UserStudyProfile",
+      "description": "Personal residency exam preparation profile and daily study goals for a user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "targetSpecialty": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "targetExam": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "dailyQuestionGoal": {
+          "type": "number"
+        },
+        "examDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "targetSpecialty",
+        "targetExam",
+        "dailyQuestionGoal",
+        "examDate",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CustomQuestion": {
+      "title": "CustomQuestion",
+      "description": "User-authored medical residency question with institution, year, specialty, options, and per-option detailed comments.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "institution": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "year": {
+          "type": "number"
+        },
+        "specialty": {
+          "type": "string",
+          "enum": [
+            "clinica_medica",
+            "cirurgia_geral",
+            "ginecologia_obstetricia",
+            "pediatria",
+            "preventiva"
+          ]
+        },
+        "subarea": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "subtopic": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "difficulty": {
+          "type": "string",
+          "enum": ["baixa", "media", "alta"]
+        },
+        "vignette": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 4000
+        },
+        "options": {
+          "type": "array",
+          "description": "4 or 5 answer choice strings."
+        },
+        "optionComments": {
+          "type": "array",
+          "description": "Detailed comment explaining why each option is correct or incorrect."
+        },
+        "correctIndex": {
+          "type": "number"
+        },
+        "keyTakeaway": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "institution",
+        "year",
+        "specialty",
+        "subarea",
+        "subtopic",
+        "difficulty",
+        "vignette",
+        "options",
+        "optionComments",
+        "correctIndex",
+        "keyTakeaway",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "QuestionAttempt": {
+      "title": "QuestionAttempt",
+      "description": "Recorded user response and bookmark state for a specific medical residency question.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "questionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "specialty": {
+          "type": "string",
+          "enum": [
+            "clinica_medica",
+            "cirurgia_geral",
+            "ginecologia_obstetricia",
+            "pediatria",
+            "preventiva"
+          ]
+        },
+        "selectedIndex": {
+          "type": "number"
+        },
+        "isCorrect": {
+          "type": "boolean"
+        },
+        "flagged": {
+          "type": "boolean"
+        },
+        "attemptsCount": {
+          "type": "number"
+        },
+        "wrongCount": {
+          "type": "number"
+        },
+        "answeredDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "questionId",
+        "specialty",
+        "selectedIndex",
+        "isCorrect",
+        "flagged",
+        "attemptsCount",
+        "wrongCount",
+        "answeredDate",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "FlashcardRecord": {
+      "title": "FlashcardRecord",
+      "description": "Custom flashcard or SM-2 spaced repetition state for a residency review card.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "cardId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "front": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 400
+        },
+        "back": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 1000
+        },
+        "specialty": {
+          "type": "string",
+          "enum": [
+            "clinica_medica",
+            "cirurgia_geral",
+            "ginecologia_obstetricia",
+            "pediatria",
+            "preventiva"
+          ]
+        },
+        "subarea": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "topic": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "isCustom": {
+          "type": "boolean"
+        },
+        "easeFactor": {
+          "type": "number"
+        },
+        "intervalDays": {
+          "type": "number"
+        },
+        "repetitions": {
+          "type": "number"
+        },
+        "nextReviewDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "cardId",
+        "front",
+        "back",
+        "specialty",
+        "subarea",
+        "topic",
+        "isCustom",
+        "easeFactor",
+        "intervalDays",
+        "repetitions",
+        "nextReviewDate",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SimuladoResult": {
+      "title": "SimuladoResult",
+      "description": "Completed timed mock exam attempt with immutable score and per-specialty breakdown.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 100
+        },
+        "specialtyFilter": {
+          "type": "string",
+          "enum": [
+            "todas",
+            "clinica_medica",
+            "cirurgia_geral",
+            "ginecologia_obstetricia",
+            "pediatria",
+            "preventiva"
+          ]
+        },
+        "totalQuestions": {
+          "type": "number"
+        },
+        "correctCount": {
+          "type": "number"
+        },
+        "unansweredCount": {
+          "type": "number"
+        },
+        "accuracyPercent": {
+          "type": "number"
+        },
+        "timeLimitSeconds": {
+          "type": "number"
+        },
+        "durationSeconds": {
+          "type": "number"
+        },
+        "areaTotals": {
+          "type": "object",
+          "description": "Total questions per specialty id."
+        },
+        "areaCorrects": {
+          "type": "object",
+          "description": "Correct answers per specialty id."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["completed"]
+        },
+        "completedDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "specialtyFilter",
+        "totalQuestions",
+        "correctCount",
+        "unansweredCount",
+        "accuracyPercent",
+        "timeLimitSeconds",
+        "durationSeconds",
+        "areaTotals",
+        "areaCorrects",
+        "status",
+        "completedDate",
+        "createdAt"
+      ]
+    },
+    "ClinicalNote": {
+      "title": "ClinicalNote",
+      "description": "Personal high-yield study summary or clinical pearl created by the resident candidate.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "specialty": {
+          "type": "string",
+          "enum": [
+            "clinica_medica",
+            "cirurgia_geral",
+            "ginecologia_obstetricia",
+            "pediatria",
+            "preventiva"
+          ]
+        },
+        "topic": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "content": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 3000
+        },
+        "highYieldPearl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 300
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "specialty",
+        "topic",
+        "content",
+        "highYieldPearl",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StudyTask": {
+      "title": "StudyTask",
+      "description": "Weekly study schedule item tracking planned topics and completion state.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "specialty": {
+          "type": "string",
+          "enum": [
+            "clinica_medica",
+            "cirurgia_geral",
+            "ginecologia_obstetricia",
+            "pediatria",
+            "preventiva"
+          ]
+        },
+        "dayOfWeek": {
+          "type": "string",
+          "enum": ["seg", "ter", "qua", "qui", "sex", "sab", "dom"]
+        },
+        "scheduledDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "durationMinutes": {
+          "type": "number"
+        },
+        "completed": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "specialty",
+        "dayOfWeek",
+        "scheduledDate",
+        "durationMinutes",
+        "completed",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TopicBox": {
+      "title": "TopicBox",
+      "description": "User-defined custom subarea or lesson topic folder inside the medical residency question bank.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "specialty": {
+          "type": "string",
+          "enum": [
+            "clinica_medica",
+            "cirurgia_geral",
+            "ginecologia_obstetricia",
+            "pediatria",
+            "preventiva"
+          ]
+        },
+        "subarea": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "lessonTopic": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 100
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "specialty",
+        "subarea",
+        "lessonTopic",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserStudyProfile" },
+      "description": "Owner-private study profile, exam target, and daily goal."
+    },
+    "/users/{userId}/questions/{questionId}": {
+      "schema": { "$ref": "#/entities/CustomQuestion" },
+      "description": "User-added medical residency questions with per-option comments."
+    },
+    "/users/{userId}/topicBoxes/{boxId}": {
+      "schema": { "$ref": "#/entities/TopicBox" },
+      "description": "User-created custom subarea and lesson topic boxes in the question bank."
+    },
+    "/users/{userId}/questionAttempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/QuestionAttempt" },
+      "description": "User question answers, accuracy history, and bookmarks."
+    },
+    "/users/{userId}/flashcards/{cardId}": {
+      "schema": { "$ref": "#/entities/FlashcardRecord" },
+      "description": "User spaced-repetition flashcards and SM-2 scheduling state."
+    },
+    "/users/{userId}/simulados/{simuladoId}": {
+      "schema": { "$ref": "#/entities/SimuladoResult" },
+      "description": "Completed timed mock exam records with per-specialty breakdown."
+    },
+    "/users/{userId}/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/ClinicalNote" },
+      "description": "User clinical summaries and high-yield exam pearls."
+    },
+    "/users/{userId}/studyTasks/{taskId}": {
+      "schema": { "$ref": "#/entities/StudyTask" },
+      "description": "Weekly residency study schedule tasks."
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "MedResidência",
+  "description": "Plataforma de estudos para provas de residência médica com banco de questões comentado, revisão espaçada, simulados cronometrados, caderno clínico e cronograma.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

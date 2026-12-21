@@ -1,0 +1,723 @@
+import {
+  collection,
+  deleteDoc,
+  doc,
+  getDoc,
+  getDocs,
+  limit,
+  query,
+  serverTimestamp,
+  setDoc,
+  updateDoc,
+  where,
+} from 'firebase/firestore';
+import { db, handleFirestoreError, OperationType } from './firebase';
+import type {
+  ClinicalNote,
+  CustomTopicBox,
+  Flashcard,
+  MedicalQuestion,
+  QuestionAttempt,
+  SimuladoResult,
+  StudyActivityEntry,
+  StudyTask,
+  UserStudyProfile,
+} from '../types/study';
+import {
+  DEFAULT_USER_PROFILE,
+  INITIAL_ATTEMPTS,
+  INITIAL_QUESTIONS,
+  INITIAL_SIMULADOS,
+  createInitialFlashcards,
+  createInitialNotes,
+  createInitialStudyTasks,
+} from '../data/medicalBank';
+import {
+  DATE_PATTERN,
+  getLocalDateString,
+  resolveFlashcardSubarea,
+  resolveQuestionSubarea,
+  resolveTaskScheduledDate,
+} from '../utils/studyEngine';
+
+const LOCAL_STORAGE_KEY = 'medresidencia_workspace_v2';
+
+export interface LocalWorkspaceState {
+  profile: UserStudyProfile;
+  questions: MedicalQuestion[];
+  customTopics: CustomTopicBox[];
+  attempts: Record<string, QuestionAttempt>;
+  questionActivityDates: string[];
+  activityLog: StudyActivityEntry[];
+  flashcards: Flashcard[];
+  simulados: SimuladoResult[];
+  notes: ClinicalNote[];
+  tasks: StudyTask[];
+  demoContentCleared?: boolean;
+}
+
+const LEGACY_DEMO_QUESTION_IDS = new Set([
+  'q-seed-01',
+  'q-seed-02',
+  'q-seed-03',
+  'q-seed-04',
+  'q-seed-05',
+  'q-seed-06',
+  'q-seed-07',
+  'q-seed-08',
+  'q-seed-09',
+  'q-seed-10',
+]);
+
+const LEGACY_DEMO_FLASHCARD_IDS = new Set([
+  'fc-01',
+  'fc-02',
+  'fc-03',
+  'fc-04',
+  'fc-05',
+  'fc-06',
+]);
+
+export function getDefaultLocalWorkspace(): LocalWorkspaceState {
+  const today = getLocalDateString();
+  return {
+    profile: { ...DEFAULT_USER_PROFILE },
+    questions: [...INITIAL_QUESTIONS],
+    customTopics: [],
+    attempts: { ...INITIAL_ATTEMPTS },
+    questionActivityDates: [],
+    activityLog: [],
+    flashcards: createInitialFlashcards(today),
+    simulados: [...INITIAL_SIMULADOS],
+    notes: createInitialNotes(today),
+    tasks: createInitialStudyTasks(),
+    demoContentCleared: true,
+  };
+}
+
+export function loadLocalWorkspace(): LocalWorkspaceState {
+  try {
+    const raw = window.localStorage.getItem(LOCAL_STORAGE_KEY);
+    if (!raw) return getDefaultLocalWorkspace();
+    const parsed = JSON.parse(raw) as Partial<LocalWorkspaceState>;
+    const defaults = getDefaultLocalWorkspace();
+    const needsDemoCleanup = !parsed.demoContentCleared;
+
+    const rawQuestions = Array.isArray(parsed.questions) ? parsed.questions : defaults.questions;
+    const normalizedQuestions: MedicalQuestion[] = rawQuestions
+      .filter((q) => !(needsDemoCleanup && LEGACY_DEMO_QUESTION_IDS.has(q.id)))
+      .map((q) => ({
+        ...q,
+        subarea: resolveQuestionSubarea(q),
+      }));
+    const rawAttempts =
+      parsed.attempts && typeof parsed.attempts === 'object' ? parsed.attempts : defaults.attempts;
+    const normalizedAttempts: Record<string, QuestionAttempt> = {};
+    for (const [key, item] of Object.entries(rawAttempts)) {
+      if (!item) continue;
+      if (needsDemoCleanup && LEGACY_DEMO_QUESTION_IDS.has(key)) continue;
+      const attemptsCount = Number(item.attemptsCount ?? 0);
+      const selectedIndex = Number(item.selectedIndex ?? -1);
+      const isCorrect = Boolean(item.isCorrect);
+      const derivedWrong =
+        typeof item.wrongCount === 'number'
+          ? item.wrongCount
+          : attemptsCount > 0 && selectedIndex >= 0 && !isCorrect
+            ? 1
+            : 0;
+      normalizedAttempts[key] = {
+        ...item,
+        selectedIndex,
+        isCorrect,
+        attemptsCount,
+        wrongCount: derivedWrong,
+      };
+    }
+    const rawTasks = Array.isArray(parsed.tasks) ? parsed.tasks : defaults.tasks;
+    const normalizedTasks: StudyTask[] = rawTasks.map((t) => ({
+      ...t,
+      scheduledDate: resolveTaskScheduledDate(t),
+    }));
+    const rawFlashcards = Array.isArray(parsed.flashcards) ? parsed.flashcards : defaults.flashcards;
+    const normalizedFlashcards: Flashcard[] = rawFlashcards
+      .filter((c) => !(needsDemoCleanup && LEGACY_DEMO_FLASHCARD_IDS.has(c.id)))
+      .map((c) => ({
+        ...c,
+        subarea: resolveFlashcardSubarea(c),
+      }));
+    const rawActivityDates = Array.isArray(parsed.questionActivityDates)
+      ? Array.from(
+          new Set(
+            parsed.questionActivityDates.filter(
+              (d): d is string => typeof d === 'string' && DATE_PATTERN.test(d),
+            ),
+          ),
+        ).sort()
+      : [];
+    const rawActivityLog: StudyActivityEntry[] = Array.isArray(parsed.activityLog)
+      ? parsed.activityLog.filter(
+          (entry): entry is StudyActivityEntry =>
+            Boolean(entry) &&
+            typeof entry.id === 'string' &&
+            typeof entry.date === 'string' &&
+            DATE_PATTERN.test(entry.date) &&
+            (entry.type === 'question' || entry.type === 'simulado' || entry.type === 'flashcard') &&
+            !(
+              needsDemoCleanup &&
+              entry.refId &&
+              (LEGACY_DEMO_QUESTION_IDS.has(entry.refId) || LEGACY_DEMO_FLASHCARD_IDS.has(entry.refId))
+            ),
+        )
+      : [];
+    return {
+      profile: parsed.profile ?? defaults.profile,
+      questions: normalizedQuestions,
+      customTopics: Array.isArray(parsed.customTopics) ? parsed.customTopics : defaults.customTopics,
+      attempts: normalizedAttempts,
+      questionActivityDates: rawActivityDates,
+      activityLog: rawActivityLog,
+      flashcards: normalizedFlashcards,
+      simulados: Array.isArray(parsed.simulados) ? parsed.simulados : defaults.simulados,
+      notes: Array.isArray(parsed.notes) ? parsed.notes : defaults.notes,
+      tasks: normalizedTasks,
+      demoContentCleared: true,
+    };
+  } catch {
+    return getDefaultLocalWorkspace();
+  }
+}
+
+export function saveLocalWorkspace(state: LocalWorkspaceState): void {
+  try {
+    window.localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    // Ignore quota errors in restricted browsing contexts
+  }
+}
+
+export async function ensureUserProfileDoc(
+  uid: string,
+  profile: UserStudyProfile,
+): Promise<UserStudyProfile> {
+  const path = `users/${uid}`;
+  const ref = doc(db, 'users', uid);
+  try {
+    const snap = await getDoc(ref);
+    if (snap.exists()) {
+      const data = snap.data();
+      return {
+        targetSpecialty: String(data.targetSpecialty ?? profile.targetSpecialty),
+        targetExam: String(data.targetExam ?? profile.targetExam),
+        dailyQuestionGoal: Number(data.dailyQuestionGoal ?? profile.dailyQuestionGoal),
+        examDate: String(data.examDate ?? profile.examDate),
+      };
+    }
+    await setDoc(ref, {
+      ownerId: uid,
+      targetSpecialty: profile.targetSpecialty,
+      targetExam: profile.targetExam,
+      dailyQuestionGoal: profile.dailyQuestionGoal,
+      examDate: profile.examDate,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+    return profile;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export async function updateUserProfileDoc(
+  uid: string,
+  profile: UserStudyProfile,
+): Promise<void> {
+  const path = `users/${uid}`;
+  const ref = doc(db, 'users', uid);
+  try {
+    const snap = await getDoc(ref);
+    if (!snap.exists()) {
+      await setDoc(ref, {
+        ownerId: uid,
+        targetSpecialty: profile.targetSpecialty,
+        targetExam: profile.targetExam,
+        dailyQuestionGoal: profile.dailyQuestionGoal,
+        examDate: profile.examDate,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    } else {
+      await updateDoc(ref, {
+        targetSpecialty: profile.targetSpecialty,
+        targetExam: profile.targetExam,
+        dailyQuestionGoal: profile.dailyQuestionGoal,
+        examDate: profile.examDate,
+        updatedAt: serverTimestamp(),
+      });
+    }
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export async function fetchUserWorkspaceFromFirestore(
+  uid: string,
+  fallbackProfile: UserStudyProfile,
+): Promise<Partial<LocalWorkspaceState>> {
+  const profile = await ensureUserProfileDoc(uid, fallbackProfile);
+
+  const questionsPath = `users/${uid}/questions`;
+  const topicBoxesPath = `users/${uid}/topicBoxes`;
+  const attemptsPath = `users/${uid}/questionAttempts`;
+  const flashcardsPath = `users/${uid}/flashcards`;
+  const simuladosPath = `users/${uid}/simulados`;
+  const notesPath = `users/${uid}/notes`;
+  const tasksPath = `users/${uid}/studyTasks`;
+
+  const [qSnap, bSnap, aSnap, fSnap, sSnap, nSnap, tSnap] = await Promise.all([
+    getDocs(query(collection(db, questionsPath), where('ownerId', '==', uid), limit(200))).catch(
+      (err) => handleFirestoreError(err, OperationType.LIST, questionsPath),
+    ),
+    getDocs(query(collection(db, topicBoxesPath), where('ownerId', '==', uid), limit(200))).catch(
+      (err) => handleFirestoreError(err, OperationType.LIST, topicBoxesPath),
+    ),
+    getDocs(query(collection(db, attemptsPath), where('ownerId', '==', uid), limit(200))).catch(
+      (err) => handleFirestoreError(err, OperationType.LIST, attemptsPath),
+    ),
+    getDocs(query(collection(db, flashcardsPath), where('ownerId', '==', uid), limit(200))).catch(
+      (err) => handleFirestoreError(err, OperationType.LIST, flashcardsPath),
+    ),
+    getDocs(query(collection(db, simuladosPath), where('ownerId', '==', uid), limit(100))).catch(
+      (err) => handleFirestoreError(err, OperationType.LIST, simuladosPath),
+    ),
+    getDocs(query(collection(db, notesPath), where('ownerId', '==', uid), limit(150))).catch(
+      (err) => handleFirestoreError(err, OperationType.LIST, notesPath),
+    ),
+    getDocs(query(collection(db, tasksPath), where('ownerId', '==', uid), limit(100))).catch(
+      (err) => handleFirestoreError(err, OperationType.LIST, tasksPath),
+    ),
+  ]);
+
+  const questions: MedicalQuestion[] = qSnap.docs.map((d) => {
+    const data = d.data();
+    const rawSubtopic = String(data.subtopic ?? '');
+    const rawSubarea = String(data.subarea ?? '');
+    return {
+      id: d.id,
+      institution: String(data.institution ?? ''),
+      year: Number(data.year ?? 2025),
+      specialty: data.specialty,
+      subarea: resolveQuestionSubarea({ subarea: rawSubarea, subtopic: rawSubtopic }),
+      subtopic: rawSubtopic,
+      difficulty: data.difficulty ?? 'media',
+      vignette: String(data.vignette ?? ''),
+      options: Array.isArray(data.options) ? data.options.map(String) : [],
+      optionComments: Array.isArray(data.optionComments) ? data.optionComments.map(String) : [],
+      correctIndex: Number(data.correctIndex ?? 0),
+      keyTakeaway: String(data.keyTakeaway ?? ''),
+    };
+  });
+
+  const customTopics: CustomTopicBox[] = bSnap.docs.map((d) => {
+    const data = d.data();
+    return {
+      id: d.id,
+      specialty: data.specialty,
+      subarea: String(data.subarea ?? ''),
+      lessonTopic: String(data.lessonTopic ?? ''),
+    };
+  });
+
+  const attempts: Record<string, QuestionAttempt> = {};
+  for (const d of aSnap.docs) {
+    const data = d.data();
+    const attemptsCount = Number(data.attemptsCount ?? 1);
+    const selectedIndex = Number(data.selectedIndex ?? 0);
+    const isCorrect = Boolean(data.isCorrect);
+    const derivedWrong =
+      data.wrongCount !== undefined
+        ? Number(data.wrongCount)
+        : attemptsCount > 0 && selectedIndex >= 0 && !isCorrect
+          ? 1
+          : 0;
+    attempts[d.id] = {
+      questionId: String(data.questionId ?? d.id),
+      specialty: data.specialty,
+      selectedIndex,
+      isCorrect,
+      flagged: Boolean(data.flagged),
+      attemptsCount,
+      wrongCount: derivedWrong,
+      answeredDate: String(data.answeredDate ?? getLocalDateString()),
+    };
+  }
+
+  const remoteCards: Flashcard[] = fSnap.docs.map((d) => {
+    const data = d.data();
+    const rawTopic = String(data.topic ?? '');
+    const rawSubarea = typeof data.subarea === 'string' ? data.subarea : '';
+    return {
+      id: d.id,
+      front: String(data.front ?? ''),
+      back: String(data.back ?? ''),
+      specialty: data.specialty,
+      subarea: resolveFlashcardSubarea({
+        specialty: data.specialty,
+        subarea: rawSubarea,
+        topic: rawTopic,
+      }),
+      topic: rawTopic,
+      isCustom: Boolean(data.isCustom),
+      easeFactor: Number(data.easeFactor ?? 2.5),
+      intervalDays: Number(data.intervalDays ?? 0),
+      repetitions: Number(data.repetitions ?? 0),
+      nextReviewDate: String(data.nextReviewDate ?? getLocalDateString()),
+    };
+  });
+
+  const simulados: SimuladoResult[] = sSnap.docs
+    .map((d) => {
+      const data = d.data();
+      return {
+        id: d.id,
+        title: String(data.title ?? ''),
+        specialtyFilter: data.specialtyFilter ?? 'todas',
+        totalQuestions: Number(data.totalQuestions ?? 0),
+        correctCount: Number(data.correctCount ?? 0),
+        unansweredCount: Number(data.unansweredCount ?? 0),
+        accuracyPercent: Number(data.accuracyPercent ?? 0),
+        timeLimitSeconds: Number(data.timeLimitSeconds ?? 0),
+        durationSeconds: Number(data.durationSeconds ?? 0),
+        areaTotals: data.areaTotals ?? {},
+        areaCorrects: data.areaCorrects ?? {},
+        status: 'completed' as const,
+        completedDate: String(data.completedDate ?? getLocalDateString()),
+      };
+    })
+    .sort((a, b) => b.completedDate.localeCompare(a.completedDate));
+
+  const notes: ClinicalNote[] = nSnap.docs.map((d) => {
+    const data = d.data();
+    return {
+      id: d.id,
+      title: String(data.title ?? ''),
+      specialty: data.specialty,
+      topic: String(data.topic ?? ''),
+      content: String(data.content ?? ''),
+      highYieldPearl: String(data.highYieldPearl ?? ''),
+      updatedDate: getLocalDateString(),
+    };
+  });
+
+  const tasks: StudyTask[] = tSnap.docs.map((d) => {
+    const data = d.data();
+    const dayOfWeek = data.dayOfWeek ?? 'seg';
+    const scheduledDate = resolveTaskScheduledDate({
+      dayOfWeek,
+      scheduledDate: typeof data.scheduledDate === 'string' ? data.scheduledDate : undefined,
+    });
+    return {
+      id: d.id,
+      title: String(data.title ?? ''),
+      specialty: data.specialty,
+      dayOfWeek,
+      scheduledDate,
+      durationMinutes: Number(data.durationMinutes ?? 60),
+      completed: Boolean(data.completed),
+    };
+  });
+
+  return {
+    profile,
+    questions,
+    customTopics,
+    attempts,
+    flashcards: remoteCards.length > 0 ? remoteCards : undefined,
+    simulados,
+    notes: notes.length > 0 ? notes : undefined,
+    tasks: tasks.length > 0 ? tasks : undefined,
+  };
+}
+
+export async function saveQuestionToFirestore(
+  uid: string,
+  question: MedicalQuestion,
+  isNew: boolean,
+): Promise<void> {
+  const path = `users/${uid}/questions/${question.id}`;
+  const ref = doc(db, 'users', uid, 'questions', question.id);
+  const safeSubarea = resolveQuestionSubarea(question);
+  try {
+    if (isNew) {
+      await setDoc(ref, {
+        ownerId: uid,
+        institution: question.institution,
+        year: question.year,
+        specialty: question.specialty,
+        subarea: safeSubarea,
+        subtopic: question.subtopic,
+        difficulty: question.difficulty,
+        vignette: question.vignette,
+        options: question.options,
+        optionComments: question.optionComments,
+        correctIndex: question.correctIndex,
+        keyTakeaway: question.keyTakeaway,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    } else {
+      await updateDoc(ref, {
+        institution: question.institution,
+        year: question.year,
+        specialty: question.specialty,
+        subarea: safeSubarea,
+        subtopic: question.subtopic,
+        difficulty: question.difficulty,
+        vignette: question.vignette,
+        options: question.options,
+        optionComments: question.optionComments,
+        correctIndex: question.correctIndex,
+        keyTakeaway: question.keyTakeaway,
+        updatedAt: serverTimestamp(),
+      });
+    }
+  } catch (error) {
+    handleFirestoreError(error, isNew ? OperationType.CREATE : OperationType.UPDATE, path);
+  }
+}
+
+export async function deleteQuestionFromFirestore(uid: string, questionId: string): Promise<void> {
+  const path = `users/${uid}/questions/${questionId}`;
+  try {
+    await deleteDoc(doc(db, 'users', uid, 'questions', questionId));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
+export async function saveTopicBoxToFirestore(uid: string, box: CustomTopicBox): Promise<void> {
+  const path = `users/${uid}/topicBoxes/${box.id}`;
+  const ref = doc(db, 'users', uid, 'topicBoxes', box.id);
+  try {
+    await setDoc(ref, {
+      ownerId: uid,
+      specialty: box.specialty,
+      subarea: box.subarea,
+      lessonTopic: box.lessonTopic,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, path);
+  }
+}
+
+export async function deleteTopicBoxFromFirestore(uid: string, boxId: string): Promise<void> {
+  const path = `users/${uid}/topicBoxes/${boxId}`;
+  try {
+    await deleteDoc(doc(db, 'users', uid, 'topicBoxes', boxId));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
+export async function saveAttemptToFirestore(
+  uid: string,
+  attempt: QuestionAttempt,
+  _isNew: boolean,
+): Promise<void> {
+  const path = `users/${uid}/questionAttempts/${attempt.questionId}`;
+  const ref = doc(db, 'users', uid, 'questionAttempts', attempt.questionId);
+  try {
+    const snap = await getDoc(ref);
+    if (!snap.exists()) {
+      await setDoc(ref, {
+        ownerId: uid,
+        questionId: attempt.questionId,
+        specialty: attempt.specialty,
+        selectedIndex: attempt.selectedIndex,
+        isCorrect: attempt.isCorrect,
+        flagged: attempt.flagged,
+        attemptsCount: attempt.attemptsCount,
+        wrongCount: attempt.wrongCount ?? (attempt.attemptsCount > 0 && !attempt.isCorrect ? 1 : 0),
+        answeredDate: attempt.answeredDate,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    } else {
+      await updateDoc(ref, {
+        selectedIndex: attempt.selectedIndex,
+        isCorrect: attempt.isCorrect,
+        flagged: attempt.flagged,
+        attemptsCount: attempt.attemptsCount,
+        wrongCount: attempt.wrongCount ?? (attempt.attemptsCount > 0 && !attempt.isCorrect ? 1 : 0),
+        answeredDate: attempt.answeredDate,
+        updatedAt: serverTimestamp(),
+      });
+    }
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export async function saveFlashcardToFirestore(
+  uid: string,
+  card: Flashcard,
+  _isNew: boolean,
+): Promise<void> {
+  const path = `users/${uid}/flashcards/${card.id}`;
+  const ref = doc(db, 'users', uid, 'flashcards', card.id);
+  const safeSubarea = resolveFlashcardSubarea(card);
+  try {
+    const snap = await getDoc(ref);
+    if (!snap.exists()) {
+      await setDoc(ref, {
+        ownerId: uid,
+        cardId: card.id,
+        front: card.front,
+        back: card.back,
+        specialty: card.specialty,
+        subarea: safeSubarea,
+        topic: card.topic,
+        isCustom: card.isCustom,
+        easeFactor: card.easeFactor,
+        intervalDays: card.intervalDays,
+        repetitions: card.repetitions,
+        nextReviewDate: card.nextReviewDate,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    } else {
+      await updateDoc(ref, {
+        easeFactor: card.easeFactor,
+        intervalDays: card.intervalDays,
+        repetitions: card.repetitions,
+        nextReviewDate: card.nextReviewDate,
+        updatedAt: serverTimestamp(),
+      });
+    }
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export async function deleteFlashcardFromFirestore(uid: string, cardId: string): Promise<void> {
+  const path = `users/${uid}/flashcards/${cardId}`;
+  try {
+    await deleteDoc(doc(db, 'users', uid, 'flashcards', cardId));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
+export async function saveSimuladoToFirestore(
+  uid: string,
+  simulado: SimuladoResult,
+): Promise<void> {
+  const path = `users/${uid}/simulados/${simulado.id}`;
+  const ref = doc(db, 'users', uid, 'simulados', simulado.id);
+  try {
+    await setDoc(ref, {
+      ownerId: uid,
+      title: simulado.title,
+      specialtyFilter: simulado.specialtyFilter,
+      totalQuestions: simulado.totalQuestions,
+      correctCount: simulado.correctCount,
+      unansweredCount: simulado.unansweredCount,
+      accuracyPercent: simulado.accuracyPercent,
+      timeLimitSeconds: simulado.timeLimitSeconds,
+      durationSeconds: simulado.durationSeconds,
+      areaTotals: simulado.areaTotals,
+      areaCorrects: simulado.areaCorrects,
+      status: 'completed',
+      completedDate: simulado.completedDate,
+      createdAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, path);
+  }
+}
+
+export async function saveNoteToFirestore(
+  uid: string,
+  note: ClinicalNote,
+  _isNew: boolean,
+): Promise<void> {
+  const path = `users/${uid}/notes/${note.id}`;
+  const ref = doc(db, 'users', uid, 'notes', note.id);
+  try {
+    const snap = await getDoc(ref);
+    if (!snap.exists()) {
+      await setDoc(ref, {
+        ownerId: uid,
+        title: note.title,
+        specialty: note.specialty,
+        topic: note.topic,
+        content: note.content,
+        highYieldPearl: note.highYieldPearl,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    } else {
+      await updateDoc(ref, {
+        title: note.title,
+        specialty: note.specialty,
+        topic: note.topic,
+        content: note.content,
+        highYieldPearl: note.highYieldPearl,
+        updatedAt: serverTimestamp(),
+      });
+    }
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export async function deleteNoteFromFirestore(uid: string, noteId: string): Promise<void> {
+  const path = `users/${uid}/notes/${noteId}`;
+  try {
+    await deleteDoc(doc(db, 'users', uid, 'notes', noteId));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
+export async function saveStudyTaskToFirestore(
+  uid: string,
+  task: StudyTask,
+  _isNew: boolean,
+): Promise<void> {
+  const path = `users/${uid}/studyTasks/${task.id}`;
+  const ref = doc(db, 'users', uid, 'studyTasks', task.id);
+  try {
+    const snap = await getDoc(ref);
+    if (!snap.exists()) {
+      await setDoc(ref, {
+        ownerId: uid,
+        title: task.title,
+        specialty: task.specialty,
+        dayOfWeek: task.dayOfWeek,
+        scheduledDate: resolveTaskScheduledDate(task),
+        durationMinutes: task.durationMinutes,
+        completed: task.completed,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    } else {
+      await updateDoc(ref, {
+        completed: task.completed,
+        updatedAt: serverTimestamp(),
+      });
+    }
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export async function deleteStudyTaskFromFirestore(uid: string, taskId: string): Promise<void> {
+  const path = `users/${uid}/studyTasks/${taskId}`;
+  try {
+    await deleteDoc(doc(db, 'users', uid, 'studyTasks', taskId));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
