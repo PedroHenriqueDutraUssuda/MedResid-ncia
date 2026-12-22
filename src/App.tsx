@@ -109,6 +109,7 @@ function MedResidenciaShell() {
 
   // Auth & Cloud Sync state
   const [user, setUser] = useState<User | null>(null);
+  const [accountDisplayName, setAccountDisplayName] = useState<string | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authModalMode, setAuthModalMode] = useState<'login' | 'signup'>('login');
@@ -127,6 +128,7 @@ function MedResidenciaShell() {
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
       setUser(firebaseUser);
+      setAccountDisplayName(firebaseUser?.displayName ?? null);
       setAuthLoading(false);
       if (firebaseUser) {
         try {
@@ -685,7 +687,7 @@ function MedResidenciaShell() {
             <div className="space-y-2">
               <div className="min-w-0">
                 <div className="text-xs font-semibold text-zinc-100 truncate">
-                  {user.displayName || 'Minha conta'}
+                  {accountDisplayName || user.displayName || 'Minha conta'}
                 </div>
                 <div className="text-xs text-zinc-400 truncate">{user.email}</div>
               </div>
@@ -788,7 +790,7 @@ function MedResidenciaShell() {
                 <div className="space-y-2">
                   <div className="min-w-0">
                     <div className="text-xs font-semibold text-zinc-100 truncate">
-                      {user.displayName || 'Minha conta'}
+                      {accountDisplayName || user.displayName || 'Minha conta'}
                     </div>
                     <div className="text-xs text-zinc-400 truncate">{user.email}</div>
                   </div>
@@ -998,6 +1000,11 @@ function MedResidenciaShell() {
           brandLogoUrl={BRAND_LOGO_URL}
           onClose={() => setAuthModalOpen(false)}
           onGoogleAuth={handleGoogleAuth}
+          onAuthSuccess={(name) => {
+            if (name) {
+              setAccountDisplayName(name);
+            }
+          }}
         />
       )}
     </div>

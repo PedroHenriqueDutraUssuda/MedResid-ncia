@@ -141,6 +141,17 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
     }
   }, [isOpen, initialMode, editingQuestion, prefill]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const handleOptionCountChange = (count: 4 | 5) => {
@@ -223,6 +234,11 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="question-modal-title"
+      onClick={(event) => {
+        if (event.target === event.currentTarget) {
+          onClose();
+        }
+      }}
     >
       <div className="bg-[#121216] border border-zinc-800 rounded-xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden">
         {/* Header */}

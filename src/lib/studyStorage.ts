@@ -447,7 +447,8 @@ export async function saveQuestionToFirestore(
   const ref = doc(db, 'users', uid, 'questions', question.id);
   const safeSubarea = resolveQuestionSubarea(question);
   try {
-    if (isNew) {
+    const existsInCloud = !isNew && (await getDoc(ref)).exists();
+    if (!existsInCloud) {
       await setDoc(ref, {
         ownerId: uid,
         institution: question.institution,

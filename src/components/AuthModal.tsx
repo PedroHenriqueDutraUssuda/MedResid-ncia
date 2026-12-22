@@ -26,6 +26,7 @@ interface AuthModalProps {
   brandLogoUrl: string;
   onClose: () => void;
   onGoogleAuth: () => Promise<void>;
+  onAuthSuccess?: (displayName?: string) => void;
 }
 
 function GoogleMark() {
@@ -58,6 +59,7 @@ export function AuthModal({
   brandLogoUrl,
   onClose,
   onGoogleAuth,
+  onAuthSuccess,
 }: AuthModalProps) {
   const [mode, setMode] = useState<AuthFormMode>(initialMode);
   const [displayName, setDisplayName] = useState('');
@@ -129,6 +131,7 @@ export function AuthModal({
         onClose();
       } else if (mode === 'signup') {
         await registerWithEmail(email, password, displayName);
+        onAuthSuccess?.(displayName.trim() || undefined);
         onClose();
       } else {
         await resetPasswordWithEmail(email);
