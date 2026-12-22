@@ -2239,3 +2239,50 @@ export function validateStudyTaskInput(input: {
   }
   return null;
 }
+
+export type AuthFormMode = 'login' | 'signup' | 'reset';
+
+export interface AuthCredentialsInput {
+  mode: AuthFormMode;
+  email: string;
+  password?: string;
+  confirmPassword?: string;
+  displayName?: string;
+}
+
+const SIMPLE_EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export function validateAuthCredentials(input: AuthCredentialsInput): string | null {
+  const email = input.email.trim();
+  if (!email) {
+    return 'Informe seu e-mail.';
+  }
+  if (!SIMPLE_EMAIL_PATTERN.test(email)) {
+    return 'Informe um endereço de e-mail válido.';
+  }
+
+  if (input.mode === 'reset') {
+    return null;
+  }
+
+  const password = input.password ?? '';
+  if (!password) {
+    return 'Informe sua senha.';
+  }
+  if (password.length < 6) {
+    return 'A senha precisa ter pelo menos 6 caracteres.';
+  }
+
+  if (input.mode === 'signup') {
+    const displayName = input.displayName?.trim() ?? '';
+    if (displayName.length > 60) {
+      return 'O nome deve ter no máximo 60 caracteres.';
+    }
+    if (password !== (input.confirmPassword ?? '')) {
+      return 'As senhas não coincidem. Confira e tente novamente.';
+    }
+  }
+
+  return null;
+}
+

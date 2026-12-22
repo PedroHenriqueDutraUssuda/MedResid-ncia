@@ -38,6 +38,7 @@ import {
   isValidCalendarDateForYear,
   parseImportedQuestionsJson,
   resolveFlashcardSubarea,
+  validateAuthCredentials,
   validateFlashcardInput,
   validateNoteInput,
   validateQuestionInput,
@@ -867,4 +868,42 @@ test('weekly dashboard period stats and monthly/yearly analytics aggregate all 4
   assert.equal(yearlyChart.totalQuestions, 5);
   assert.equal(yearlyChart.peakPoint?.label, '2026');
 });
+
+test('email/password auth validation enforces valid email, min password length, confirmation match, and reset mode', () => {
+  // Invalid email rejected in all modes
+  assert.notEqual(validateAuthCredentials({ mode: 'login', email: '', password: 'secret123' }), null);
+  assert.notEqual(validateAuthCredentials({ mode: 'login', email: 'sem-arroba', password: 'secret123' }), null);
+  assert.notEqual(validateAuthCredentials({ mode: 'reset', email: 'invalido@' }), null);
+
+  // Password validation in login mode
+  assert.notEqual(validateAuthCredentials({ mode: 'login', email: 'medico@usp.br', password: '' }), null);
+  assert.notEqual(validateAuthCredentials({ mode: 'login', email: 'medico@usp.br', password: '12345' }), null);
+  assert.equal(validateAuthCredentials({ mode: 'login', email: 'medico@usp.br', password: '123456' }), null);
+
+  // Signup mode checks confirmation and name length
+  assert.notEqual(
+    validateAuthCredentials({
+      mode: 'signup',
+      email: 'medico@usp.br',
+      password: 'password123',
+      confirmPassword: 'different123',
+      displayName: 'Dr. Pedro',
+    }),
+    null,
+  );
+  assert.equal(
+    validateAuthCredentials({
+      mode: 'signup',
+      email: 'medico@usp.br',
+      password: 'password123',
+      confirmPassword: 'password123',
+      displayName: 'Dr. Pedro',
+    }),
+    null,
+  );
+
+  // Password reset only requires valid email
+  assert.equal(validateAuthCredentials({ mode: 'reset', email: 'medico@usp.br' }), null);
+});
+
 

@@ -13,6 +13,7 @@ import {
   LogOut,
   Menu,
   Timer,
+  UserPlus,
   X,
 } from 'lucide-react';
 import type {
@@ -66,6 +67,7 @@ import { SimuladosView } from './components/SimuladosView';
 import { FlashcardsView } from './components/FlashcardsView';
 import { NotesView } from './components/NotesView';
 import { PlannerView } from './components/PlannerView';
+import { AuthModal } from './components/AuthModal';
 
 const NAV_ITEMS: { id: ActiveTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { id: 'painel', label: 'Painel', icon: LayoutDashboard },
@@ -105,7 +107,8 @@ function MedResidenciaShell() {
   // Auth & Cloud Sync state
   const [user, setUser] = useState<User | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
-  const [authNotice, setAuthNotice] = useState<string | null>(null);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [authModalMode, setAuthModalMode] = useState<'login' | 'signup'>('login');
   const [syncError, setSyncError] = useState<Error | null>(null);
 
   if (syncError) {
@@ -152,20 +155,17 @@ function MedResidenciaShell() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const handleSignIn = async () => {
-    setAuthNotice(null);
-    try {
-      await signInWithGooglePopup();
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : '';
-      if (!msg.includes('popup-closed-by-user')) {
-        setAuthNotice('Não foi possível concluir o login com Google neste momento.');
-      }
-    }
+  const handleOpenAuthModal = (mode: 'login' | 'signup') => {
+    setAuthModalMode(mode);
+    setAuthModalOpen(true);
+    setMobileMenuOpen(false);
+  };
+
+  const handleGoogleAuth = async () => {
+    await signInWithGooglePopup();
   };
 
   const handleSignOut = async () => {
-    setAuthNotice(null);
     await signOutUser();
   };
 
@@ -684,7 +684,7 @@ function MedResidenciaShell() {
             <div className="space-y-2">
               <div className="min-w-0">
                 <div className="text-xs font-semibold text-zinc-100 truncate">
-                  {user.displayName || 'Conta Google'}
+                  {user.displayName || 'Minha conta'}
                 </div>
                 <div className="text-xs text-zinc-400 truncate">{user.email}</div>
               </div>
@@ -702,15 +702,24 @@ function MedResidenciaShell() {
               <p className="text-xs text-zinc-400 leading-relaxed">
                 Sincronize suas questões e simulados na nuvem entre dispositivos.
               </p>
-              <button
-                type="button"
-                onClick={handleSignIn}
-                className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium text-zinc-100 bg-[#18181D] border border-zinc-700 rounded-lg hover:border-red-500/50 hover:bg-zinc-800 transition-colors cursor-pointer"
-              >
-                <LogIn className="w-3.5 h-3.5 text-red-400" />
-                <span>Entrar com Google</span>
-              </button>
-              {authNotice && <p className="text-xs text-amber-400">{authNotice}</p>}
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleOpenAuthModal('login')}
+                  className="inline-flex items-center justify-center gap-1.5 px-2.5 py-2 text-xs font-semibold text-white bg-[#DC2626] rounded-lg hover:bg-[#B91C1C] transition-colors cursor-pointer"
+                >
+                  <LogIn className="w-3.5 h-3.5 shrink-0" />
+                  <span>Entrar</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleOpenAuthModal('signup')}
+                  className="inline-flex items-center justify-center gap-1.5 px-2.5 py-2 text-xs font-medium text-zinc-100 bg-[#18181D] border border-zinc-700 rounded-lg hover:border-red-500/50 hover:bg-zinc-800 transition-colors cursor-pointer"
+                >
+                  <UserPlus className="w-3.5 h-3.5 text-red-400 shrink-0" />
+                  <span>Cadastrar</span>
+                </button>
+              </div>
             </div>
           )}
         </div>
@@ -777,23 +786,41 @@ function MedResidenciaShell() {
             </nav>
             <div className="p-4 border-t border-zinc-800">
               {user ? (
-                <button
-                  type="button"
-                  onClick={handleSignOut}
-                  className="w-full inline-flex items-center justify-center gap-2 px-3 py-2.5 text-xs font-medium text-zinc-200 bg-[#18181D] border border-zinc-700 rounded-lg cursor-pointer"
-                >
-                  <LogOut className="w-4 h-4" />
-                  <span>Sair ({user.email})</span>
-                </button>
+                <div className="space-y-2">
+                  <div className="min-w-0">
+                    <div className="text-xs font-semibold text-zinc-100 truncate">
+                      {user.displayName || 'Minha conta'}
+                    </div>
+                    <div className="text-xs text-zinc-400 truncate">{user.email}</div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleSignOut}
+                    className="w-full inline-flex items-center justify-center gap-2 px-3 py-2.5 text-xs font-medium text-zinc-200 bg-[#18181D] border border-zinc-700 rounded-lg cursor-pointer"
+                  >
+                    <LogOut className="w-4 h-4" />
+                    <span>Sair da conta</span>
+                  </button>
+                </div>
               ) : (
-                <button
-                  type="button"
-                  onClick={handleSignIn}
-                  className="w-full inline-flex items-center justify-center gap-2 px-3 py-2.5 text-xs font-medium text-zinc-100 bg-[#18181D] border border-zinc-700 rounded-lg cursor-pointer"
-                >
-                  <LogIn className="w-4 h-4 text-red-400" />
-                  <span>Entrar com Google</span>
-                </button>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handleOpenAuthModal('login')}
+                    className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-semibold text-white bg-[#DC2626] rounded-lg hover:bg-[#B91C1C] transition-colors cursor-pointer"
+                  >
+                    <LogIn className="w-3.5 h-3.5 shrink-0" />
+                    <span>Entrar</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleOpenAuthModal('signup')}
+                    className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-medium text-zinc-100 bg-[#18181D] border border-zinc-700 rounded-lg hover:border-red-500/50 hover:bg-zinc-800 transition-colors cursor-pointer"
+                  >
+                    <UserPlus className="w-3.5 h-3.5 text-red-400 shrink-0" />
+                    <span>Cadastrar</span>
+                  </button>
+                </div>
               )}
             </div>
           </div>
@@ -939,6 +966,14 @@ function MedResidenciaShell() {
         onClose={() => setQuestionModalOpen(false)}
         onSaveSingle={handleSaveSingleQuestion}
         onImportBatch={handleImportQuestionsBatch}
+      />
+
+      {/* Global Entrar / Cadastrar Auth Modal */}
+      <AuthModal
+        isOpen={authModalOpen}
+        initialMode={authModalMode}
+        onClose={() => setAuthModalOpen(false)}
+        onGoogleAuth={handleGoogleAuth}
       />
     </div>
   );
