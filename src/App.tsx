@@ -69,6 +69,9 @@ import { NotesView } from './components/NotesView';
 import { PlannerView } from './components/PlannerView';
 import { AuthModal } from './components/AuthModal';
 
+const BRAND_NAME = 'PH. Residência';
+const BRAND_LOGO_URL = `${import.meta.env.BASE_URL}assets/aistudio/1797900501251_84d73398.png`;
+
 const NAV_ITEMS: { id: ActiveTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { id: 'painel', label: 'Painel', icon: LayoutDashboard },
   { id: 'aproveitamento', label: 'Aproveitamento Geral', icon: BarChart3 },
@@ -626,22 +629,20 @@ function MedResidenciaShell() {
     <div className="min-h-screen bg-[#09090B] text-zinc-100 flex">
       {/* Desktop Sidebar (256px) */}
       <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-[#0E0E11] border-r border-zinc-800/90 z-30">
-        <div className="h-16 px-5 flex items-center border-b border-zinc-800/90">
+        <div className="h-16 px-4 flex items-center border-b border-zinc-800/90">
           <button
             type="button"
             onClick={() => handleNavigate('painel')}
-            className="inline-flex items-center gap-2.5 text-lg font-bold tracking-tight text-zinc-50 whitespace-nowrap shrink-0 cursor-pointer group"
+            className="inline-flex items-center gap-2.5 text-base font-bold tracking-tight text-zinc-50 whitespace-nowrap shrink-0 cursor-pointer group"
           >
-            <span
-              aria-hidden="true"
-              className="w-7 h-7 rounded-md bg-[#DC2626] flex items-center justify-center shrink-0 group-hover:bg-[#EF4444] transition-colors"
-            >
-              <svg viewBox="0 0 16 16" className="w-4 h-4 fill-white" aria-hidden="true">
-                <rect x="6.5" y="2.5" width="3" height="11" rx="0.75" />
-                <rect x="2.5" y="6.5" width="11" height="3" rx="0.75" />
-              </svg>
+            <span className="w-10 h-10 rounded-lg bg-white p-0.5 flex items-center justify-center shrink-0 ring-1 ring-zinc-700/70 group-hover:ring-red-500/60 transition-all overflow-hidden">
+              <img
+                src={BRAND_LOGO_URL}
+                alt={`Logotipo ${BRAND_NAME}`}
+                className="w-full h-full object-contain"
+              />
             </span>
-            <span>MedResidência</span>
+            <span>{BRAND_NAME}</span>
           </button>
         </div>
 
@@ -734,17 +735,15 @@ function MedResidenciaShell() {
           />
           <div className="relative w-72 max-w-[85vw] bg-[#0E0E11] h-full flex flex-col border-r border-zinc-800 z-10">
             <div className="h-14 px-4 flex items-center justify-between border-b border-zinc-800">
-              <span className="inline-flex items-center gap-2 text-base font-bold tracking-tight text-zinc-50">
-                <span
-                  aria-hidden="true"
-                  className="w-6 h-6 rounded-md bg-[#DC2626] flex items-center justify-center shrink-0"
-                >
-                  <svg viewBox="0 0 16 16" className="w-3.5 h-3.5 fill-white" aria-hidden="true">
-                    <rect x="6.5" y="2.5" width="3" height="11" rx="0.75" />
-                    <rect x="2.5" y="6.5" width="11" height="3" rx="0.75" />
-                  </svg>
+              <span className="inline-flex items-center gap-2.5 text-base font-bold tracking-tight text-zinc-50">
+                <span className="w-9 h-9 rounded-lg bg-white p-0.5 flex items-center justify-center shrink-0 ring-1 ring-zinc-700/70 overflow-hidden">
+                  <img
+                    src={BRAND_LOGO_URL}
+                    alt={`Logotipo ${BRAND_NAME}`}
+                    className="w-full h-full object-contain"
+                  />
                 </span>
-                <span>MedResidência</span>
+                <span>{BRAND_NAME}</span>
               </span>
               <button
                 type="button"
@@ -840,8 +839,15 @@ function MedResidenciaShell() {
             >
               <Menu className="w-5 h-5" />
             </button>
+            <span className="lg:hidden w-7 h-7 rounded-md bg-white p-0.5 flex items-center justify-center shrink-0 ring-1 ring-zinc-700/70 overflow-hidden">
+              <img
+                src={BRAND_LOGO_URL}
+                alt={`Logotipo ${BRAND_NAME}`}
+                className="w-full h-full object-contain"
+              />
+            </span>
             <span className="text-sm font-medium text-zinc-500 truncate">
-              <span className="hidden sm:inline">MedResidência / </span>
+              <span className="hidden sm:inline">{BRAND_NAME} / </span>
               <span className="text-zinc-100 font-semibold">{TAB_TITLES[activeTab]}</span>
             </span>
           </div>
