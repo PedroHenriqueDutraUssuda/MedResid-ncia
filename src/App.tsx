@@ -635,11 +635,11 @@ function MedResidenciaShell() {
             onClick={() => handleNavigate('painel')}
             className="inline-flex items-center gap-2.5 text-base font-bold tracking-tight text-zinc-50 whitespace-nowrap shrink-0 cursor-pointer group"
           >
-            <span className="w-10 h-10 rounded-lg bg-white p-0.5 flex items-center justify-center shrink-0 ring-1 ring-zinc-700/70 group-hover:ring-red-500/60 transition-all overflow-hidden">
+            <span className="w-11 h-11 flex items-center justify-center shrink-0">
               <img
                 src={BRAND_LOGO_URL}
                 alt={`Logotipo ${BRAND_NAME}`}
-                className="w-full h-full object-contain"
+                className="w-full h-full object-contain drop-shadow-[0_0_8px_rgba(220,38,38,0.28)] group-hover:scale-105 transition-transform"
               />
             </span>
             <span>{BRAND_NAME}</span>
@@ -736,11 +736,11 @@ function MedResidenciaShell() {
           <div className="relative w-72 max-w-[85vw] bg-[#0E0E11] h-full flex flex-col border-r border-zinc-800 z-10">
             <div className="h-14 px-4 flex items-center justify-between border-b border-zinc-800">
               <span className="inline-flex items-center gap-2.5 text-base font-bold tracking-tight text-zinc-50">
-                <span className="w-9 h-9 rounded-lg bg-white p-0.5 flex items-center justify-center shrink-0 ring-1 ring-zinc-700/70 overflow-hidden">
+                <span className="w-10 h-10 flex items-center justify-center shrink-0">
                   <img
                     src={BRAND_LOGO_URL}
                     alt={`Logotipo ${BRAND_NAME}`}
-                    className="w-full h-full object-contain"
+                    className="w-full h-full object-contain drop-shadow-[0_0_8px_rgba(220,38,38,0.28)]"
                   />
                 </span>
                 <span>{BRAND_NAME}</span>
@@ -827,7 +827,21 @@ function MedResidenciaShell() {
       )}
 
       {/* Main Workspace Column */}
-      <div className="flex-1 lg:pl-64 flex flex-col min-w-0">
+      <div className="relative flex-1 lg:pl-64 flex flex-col min-w-0">
+        {/* Subtle Full-Page Brand Logo Watermark */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none select-none fixed inset-0 lg:left-64 z-[15] flex items-center justify-center overflow-hidden"
+        >
+          <div className="w-[420px] h-[420px] sm:w-[540px] sm:h-[540px] lg:w-[620px] lg:h-[620px] max-w-[85vw] max-h-[80vh] flex items-center justify-center rounded-full bg-[radial-gradient(circle_at_center,rgba(220,38,38,0.05)_0%,transparent_68%)]">
+            <img
+              src={BRAND_LOGO_URL}
+              alt=""
+              className="w-[82%] h-[82%] object-contain opacity-[0.075] mix-blend-screen"
+            />
+          </div>
+        </div>
+
         {/* Clean 3-Zone Top Bar */}
         <header className="sticky top-0 z-20 h-14 lg:h-16 bg-[#09090B]/92 backdrop-blur-md border-b border-zinc-800/90 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
@@ -839,11 +853,11 @@ function MedResidenciaShell() {
             >
               <Menu className="w-5 h-5" />
             </button>
-            <span className="lg:hidden w-7 h-7 rounded-md bg-white p-0.5 flex items-center justify-center shrink-0 ring-1 ring-zinc-700/70 overflow-hidden">
+            <span className="lg:hidden w-8 h-8 flex items-center justify-center shrink-0">
               <img
                 src={BRAND_LOGO_URL}
                 alt={`Logotipo ${BRAND_NAME}`}
-                className="w-full h-full object-contain"
+                className="w-full h-full object-contain drop-shadow-[0_0_6px_rgba(220,38,38,0.25)]"
               />
             </span>
             <span className="text-sm font-medium text-zinc-500 truncate">
@@ -864,7 +878,7 @@ function MedResidenciaShell() {
           </div>
         </header>
 
-        <main className="flex-1 w-full max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <main className="relative z-10 flex-1 w-full max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
           {activeTab === 'painel' && (
             <DashboardView
               profile={workspace.profile}
@@ -975,12 +989,17 @@ function MedResidenciaShell() {
       />
 
       {/* Global Entrar / Cadastrar Auth Modal */}
-      <AuthModal
-        isOpen={authModalOpen}
-        initialMode={authModalMode}
-        onClose={() => setAuthModalOpen(false)}
-        onGoogleAuth={handleGoogleAuth}
-      />
+      {authModalOpen && (
+        <AuthModal
+          key={authModalMode}
+          isOpen={authModalOpen}
+          initialMode={authModalMode}
+          brandName={BRAND_NAME}
+          brandLogoUrl={BRAND_LOGO_URL}
+          onClose={() => setAuthModalOpen(false)}
+          onGoogleAuth={handleGoogleAuth}
+        />
+      )}
     </div>
   );
 }

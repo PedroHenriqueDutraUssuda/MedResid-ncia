@@ -22,6 +22,8 @@ import { validateAuthCredentials, type AuthFormMode } from '../utils/studyEngine
 interface AuthModalProps {
   isOpen: boolean;
   initialMode: 'login' | 'signup';
+  brandName: string;
+  brandLogoUrl: string;
   onClose: () => void;
   onGoogleAuth: () => Promise<void>;
 }
@@ -49,7 +51,14 @@ function GoogleMark() {
   );
 }
 
-export function AuthModal({ isOpen, initialMode, onClose, onGoogleAuth }: AuthModalProps) {
+export function AuthModal({
+  isOpen,
+  initialMode,
+  brandName,
+  brandLogoUrl,
+  onClose,
+  onGoogleAuth,
+}: AuthModalProps) {
   const [mode, setMode] = useState<AuthFormMode>(initialMode);
   const [displayName, setDisplayName] = useState('');
   const [email, setEmail] = useState('');
@@ -181,27 +190,51 @@ export function AuthModal({ isOpen, initialMode, onClose, onGoogleAuth }: AuthMo
         }
       }}
     >
-      <div className="w-full max-w-md bg-[#121216] border border-zinc-800 rounded-2xl shadow-2xl overflow-hidden">
-        {/* Header */}
-        <div className="px-6 pt-5 pb-4 border-b border-zinc-800/90 flex items-start justify-between gap-4">
-          <div className="space-y-1">
-            <h2 id="auth-modal-title" className="text-lg font-bold tracking-tight text-zinc-50">
-              {modalTitle}
-            </h2>
-            <p className="text-xs text-zinc-400 leading-relaxed">{modalSubtitle}</p>
+      <div className="relative w-full max-w-md max-h-[92vh] overflow-y-auto bg-[#121216] border border-zinc-800 rounded-2xl shadow-2xl">
+        {/* Subtle Brand Logo Watermark inside Modal */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none select-none absolute inset-0 flex items-center justify-center overflow-hidden"
+        >
+          <img
+            src={brandLogoUrl}
+            alt=""
+            className="w-72 h-72 object-contain opacity-[0.06]"
+          />
+        </div>
+
+        {/* Header with Prominent Brand Logo */}
+        <div className="relative z-10 px-6 pt-5 pb-4 border-b border-zinc-800/90 flex items-start justify-between gap-4">
+          <div className="flex items-center gap-3.5 min-w-0">
+            <span className="w-14 h-14 flex items-center justify-center shrink-0">
+              <img
+                src={brandLogoUrl}
+                alt={`Logotipo ${brandName}`}
+                className="w-full h-full object-contain drop-shadow-[0_0_10px_rgba(220,38,38,0.3)]"
+              />
+            </span>
+            <div className="space-y-0.5 min-w-0">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-red-400">
+                {brandName}
+              </div>
+              <h2 id="auth-modal-title" className="text-lg font-bold tracking-tight text-zinc-50 leading-tight">
+                {modalTitle}
+              </h2>
+              <p className="text-xs text-zinc-400 leading-relaxed">{modalSubtitle}</p>
+            </div>
           </div>
           <button
             type="button"
             onClick={onClose}
             disabled={isBusy}
             aria-label="Fechar janela de acesso"
-            className="p-1.5 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/80 rounded-lg transition-colors cursor-pointer disabled:opacity-50"
+            className="p-1.5 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/80 rounded-lg transition-colors cursor-pointer disabled:opacity-50 shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="p-6 space-y-5">
+        <div className="relative z-10 p-6 space-y-5">
           {/* Entrar / Cadastrar Mode Switcher */}
           {mode !== 'reset' ? (
             <div
