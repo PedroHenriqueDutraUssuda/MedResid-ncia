@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -7,14 +8,17 @@ import {
   ChevronRight,
   Clock,
   FilePlus2,
-  Flag,
+  Grid,
+  Layers,
   Pause,
   Play,
   Scissors,
   Timer,
+  X,
   XCircle,
 } from 'lucide-react';
 import type {
+  ActiveTab,
   MedicalQuestion,
   PerformanceTier,
   SimuladoBreakdownItem,
@@ -39,6 +43,8 @@ interface SimuladosViewProps {
   onCompleteSimulado: (result: SimuladoResult, answers: Record<string, number>, examQuestions: MedicalQuestion[]) => void;
   onOpenNewQuestion: () => void;
   onOpenErrorNotebook?: () => void;
+  onCreateFlashcardFromQuestion?: (question: MedicalQuestion) => boolean;
+  onNavigate?: (tab: ActiveTab) => void;
 }
 
 const OPTION_LETTERS = ['A', 'B', 'C', 'D', 'E'] as const;
@@ -57,6 +63,8 @@ export const SimuladosView: React.FC<SimuladosViewProps> = ({
   onCompleteSimulado,
   onOpenNewQuestion,
   onOpenErrorNotebook,
+  onCreateFlashcardFromQuestion,
+  onNavigate,
 }) => {
   const [mode, setMode] = useState<ViewMode>('setup');
 
@@ -74,12 +82,14 @@ export const SimuladosView: React.FC<SimuladosViewProps> = ({
   const [examQuestions, setExamQuestions] = useState<MedicalQuestion[]>([]);
   const [currentIdx, setCurrentIdx] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number>>({});
-  const [flaggedIds, setFlaggedIds] = useState<Record<string, boolean>>({});
+  const [pendingDraftOption, setPendingDraftOption] = useState<number | null>(null);
   const [eliminatedMap, setEliminatedMap] = useState<Record<string, number[]>>({});
   const [timeLimitSeconds, setTimeLimitSeconds] = useState(0);
   const [remainingSeconds, setRemainingSeconds] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [showFinishConfirm, setShowFinishConfirm] = useState(false);
+  const [showExitConfirm, setShowExitConfirm] = useState(false);
+  const [showAnswerMapModal, setShowAnswerMapModal] = useState(false);
   const [autoSubmitted, setAutoSubmitted] = useState(false);
 
   // Report state (supports both just-finished session with full Q&A review AND historical reports)
@@ -88,6 +98,7 @@ export const SimuladosView: React.FC<SimuladosViewProps> = ({
   const [reportReviewQuestions, setReportReviewQuestions] = useState<MedicalQuestion[]>([]);
   const [reportAnswers, setReportAnswers] = useState<Record<string, number>>({});
   const [reviewFilter, setReviewFilter] = useState<'todas' | 'erradas'>('todas');
+  const [createdFlashcardIds, setCreatedFlashcardIds] = useState<Record<string, boolean>>({});
 
   const availableYears = useMemo(() => getAvailableYears(questions), [questions]);
   const availableInstitutions = useMemo(() => getAvailableInstitutions(questions), [questions]);
@@ -191,13 +202,16 @@ export const SimuladosView: React.FC<SimuladosViewProps> = ({
     setExamQuestions(selectedQuestions);
     setCurrentIdx(0);
     setAnswers({});
-    setFlaggedIds({});
+    setPendingDraftOption(null);
     setEliminatedMap({});
     setTimeLimitSeconds(totalSecs);
     setRemainingSeconds(totalSecs);
     setIsPaused(false);
     setShowFinishConfirm(false);
+    setShowExitConfirm(false);
+    setShowAnswerMapModal(false);
     setAutoSubmitted(false);
+    setCreatedFlashcardIds({});
     setMode('running');
   };
 
@@ -221,51 +235,110 @@ export const SimuladosView: React.FC<SimuladosViewProps> = ({
   };
 
   // =========================================================================
-  // MODE 2: RUNNING EXAM
+  // MODE 2: RUNNING EXAM (FULL-SCREEN DISTRACTION-FREE STAGE)
   // =========================================================================
   if (mode === 'running' && examQuestions.length > 0) {
     const activeQ = examQuestions[currentIdx];
+    const savedChoice = answers[activeQ.id];
+    const selectedVisualOption = pendingDraftOption !== null ? pendingDraftOption : savedChoice ?? null;
     const answeredCount = Object.keys(answers).length;
     const unansweredCount = examQuestions.length - answeredCount;
+    const remainingAhead = Math.max(0, examQuestions.length - 1 - currentIdx);
     const isLowTime = timeLimitSeconds > 0 && remainingSeconds <= Math.ceil(timeLimitSeconds * 0.2);
 
-    return (
-      <div className="space-y-6">
-        {/* Sticky Exam Telemetry Bar */}
-        <section
-          aria-label="Cabeçalho da prova em andamento"
-          className="bg-[#121216] border border-zinc-800 rounded-xl p-4 flex flex-wrap items-center justify-between gap-4"
-        >
-          <div className="min-w-0">
-            <h1 className="text-base font-semibold text-zinc-50 truncate">{title}</h1>
-            <div className="text-xs text-zinc-400 font-mono tabular-nums mt-0.5">
-              Questão {currentIdx + 1} de {examQuestions.length} · Respondidas: {answeredCount}/
-              {examQuestions.length}
-            </div>
-          </div>
+    const handleNavigateQuestion = (targetIdx: number) => {
+      const clamped = Math.min(Math.max(0, targetIdx), examQuestions.length - 1);
+      setCurrentIdx(clamped);
+      setPendingDraftOption(null);
+    };
 
-          <div className="flex flex-wrap items-center gap-3">
+    const handleConfirmSimuladoAnswer = () => {
+      if (selectedVisualOption === null) return;
+      setAnswers((prev) => ({ ...prev, [activeQ.id]: selectedVisualOption }));
+      setPendingDraftOption(null);
+    };
+
+    const handleAttemptBackToSetup = () => {
+      if (answeredCount > 0) {
+        setShowExitConfirm(true);
+      } else {
+        setMode('setup');
+      }
+    };
+
+    const examFullscreen = (
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Simulado em tela cheia"
+        data-testid="simulado-focus-runner"
+        className="fixed inset-0 z-[100] bg-[#09090B] text-zinc-100 flex flex-col"
+      >
+        {/* Minimal Distraction-Free Top Bar */}
+        <header className="min-h-14 sm:min-h-16 px-4 sm:px-8 py-2 border-b border-zinc-800/90 bg-[#0E0E11] flex flex-wrap items-center justify-between gap-2 sm:gap-4 shrink-0">
+          <button
+            type="button"
+            onClick={handleAttemptBackToSetup}
+            className="inline-flex items-center gap-2 px-3 py-1.5 text-xs sm:text-sm font-medium text-zinc-200 bg-[#18181D] border border-zinc-700/80 rounded-lg hover:border-red-500/50 hover:text-white transition-colors cursor-pointer"
+          >
+            <ArrowLeft className="w-4 h-4 text-red-400 shrink-0" />
+            <span>Voltar à página anterior</span>
+          </button>
+
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
             <div
-              className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border font-mono text-sm font-semibold tabular-nums ${
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border font-mono text-xs sm:text-sm font-semibold tabular-nums ${
                 isLowTime
                   ? 'border-red-500/60 bg-red-600/15 text-red-300'
                   : 'border-zinc-700 bg-[#18181D] text-zinc-100'
               }`}
               aria-live="off"
             >
-              <Clock className={`w-4 h-4 shrink-0 ${isLowTime ? 'text-red-400' : 'text-red-500'}`} />
+              <Clock className={`w-3.5 h-3.5 shrink-0 ${isLowTime ? 'text-red-400' : 'text-red-500'}`} />
               <span>{formatDurationMMSS(remainingSeconds)}</span>
-              {isLowTime && <span className="text-xs font-sans font-medium">· Tempo final</span>}
             </div>
 
             <button
               type="button"
               onClick={() => setIsPaused((p) => !p)}
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-zinc-200 bg-[#18181D] border border-zinc-700 rounded-lg hover:bg-zinc-800 cursor-pointer"
+              aria-label={isPaused ? 'Retomar cronômetro' : 'Pausar cronômetro'}
+              title={isPaused ? 'Retomar' : 'Pausar'}
+              className="p-2 text-zinc-300 bg-[#18181D] border border-zinc-700 rounded-lg hover:bg-zinc-800 cursor-pointer"
             >
               {isPaused ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
-              <span>{isPaused ? 'Retomar' : 'Pausar'}</span>
             </button>
+
+            <button
+              type="button"
+              onClick={() => setShowAnswerMapModal(true)}
+              aria-label="Abrir cartão-resposta do simulado"
+              title="Cartão-resposta"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-zinc-300 bg-[#18181D] border border-zinc-700 rounded-lg hover:border-red-500/50 hover:text-white cursor-pointer"
+            >
+              <Grid className="w-3.5 h-3.5 text-red-400" />
+              <span className="hidden sm:inline font-mono tabular-nums">
+                {answeredCount}/{examQuestions.length}
+              </span>
+            </button>
+
+            <div
+              data-testid="simulado-remaining-counter"
+              className="text-xs sm:text-sm font-mono tabular-nums text-zinc-300"
+            >
+              <span className="text-zinc-100 font-semibold">
+                {currentIdx + 1}/{examQuestions.length}
+              </span>
+              <span aria-hidden="true" className="mx-1.5 text-zinc-600">
+                ·
+              </span>
+              <span className="text-red-400 font-semibold">
+                {remainingAhead === 0
+                  ? 'Última questão'
+                  : remainingAhead === 1
+                    ? '1 questão a seguir'
+                    : `${remainingAhead} questões a seguir`}
+              </span>
+            </div>
 
             <button
               type="button"
@@ -276,18 +349,50 @@ export const SimuladosView: React.FC<SimuladosViewProps> = ({
                   finalizeExam(false);
                 }
               }}
-              className="px-4 py-2 text-xs font-semibold text-white bg-[#DC2626] rounded-lg hover:bg-[#B91C1C] cursor-pointer"
+              className="px-3.5 py-1.5 text-xs font-semibold text-white bg-[#DC2626] rounded-lg hover:bg-[#B91C1C] cursor-pointer"
             >
-              Finalizar Prova
+              Finalizar
             </button>
           </div>
-        </section>
+        </header>
+
+        {/* Optional Confirmation Banners */}
+        {showExitConfirm && (
+          <div
+            role="alertdialog"
+            className="mx-4 sm:mx-8 mt-4 max-w-3xl self-center w-full bg-rose-500/10 border border-rose-500/35 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3"
+          >
+            <div className="text-xs text-rose-200">
+              <strong className="font-semibold text-rose-100">Sair do simulado sem finalizar?</strong>{' '}
+              Suas {answeredCount} respostas atuais não serão contabilizadas no histórico.
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => setShowExitConfirm(false)}
+                className="px-3 py-1.5 text-xs font-medium text-zinc-200 bg-[#18181D] border border-zinc-700 rounded-lg cursor-pointer"
+              >
+                Continuar prova
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowExitConfirm(false);
+                  setMode('setup');
+                }}
+                className="px-3 py-1.5 text-xs font-semibold text-white bg-[#DC2626] rounded-lg hover:bg-[#B91C1C] cursor-pointer"
+              >
+                Sair sem salvar
+              </button>
+            </div>
+          </div>
+        )}
 
         {showFinishConfirm && (
           <div
             role="alertdialog"
             aria-labelledby="confirm-finish-title"
-            className="bg-amber-500/10 border border-amber-500/35 rounded-xl p-4 flex flex-wrap items-center justify-between gap-4"
+            className="mx-4 sm:mx-8 mt-4 max-w-3xl self-center w-full bg-amber-500/10 border border-amber-500/35 rounded-xl p-4 flex flex-wrap items-center justify-between gap-4"
           >
             <div className="flex items-start gap-2.5">
               <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
@@ -297,7 +402,7 @@ export const SimuladosView: React.FC<SimuladosViewProps> = ({
                   {unansweredCount === 1 ? 'questão em branco' : 'questões em branco'}
                 </h2>
                 <p className="text-xs text-amber-200/80 mt-0.5">
-                  Deseja entregar a prova mesmo assim e gerar o relatório final de desempenho por área médica?
+                  Deseja entregar a prova mesmo assim e gerar o relatório final?
                 </p>
               </div>
             </div>
@@ -307,230 +412,221 @@ export const SimuladosView: React.FC<SimuladosViewProps> = ({
                 onClick={() => setShowFinishConfirm(false)}
                 className="px-3 py-1.5 text-xs font-medium text-zinc-200 bg-[#18181D] border border-zinc-700 rounded-lg cursor-pointer"
               >
-                Continuar respondendo
+                Continuar
               </button>
               <button
                 type="button"
                 onClick={() => finalizeExam(false)}
                 className="px-4 py-1.5 text-xs font-semibold text-white bg-[#DC2626] rounded-lg hover:bg-[#B91C1C] cursor-pointer"
               >
-                Entregar prova agora
+                Entregar agora
               </button>
             </div>
           </div>
         )}
 
-        {isPaused ? (
-          <section className="bg-[#121216] border border-zinc-800 rounded-xl p-12 text-center space-y-3">
-            <h2 className="text-lg font-semibold text-zinc-50">Cronômetro pausado</h2>
-            <p className="text-sm text-zinc-400">
-              O enunciado fica oculto enquanto a prova está pausada para manter a fidelidade do treino.
-            </p>
-            <button
-              type="button"
-              onClick={() => setIsPaused(false)}
-              className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#DC2626] rounded-lg hover:bg-[#B91C1C] cursor-pointer"
-            >
-              <Play className="w-4 h-4" />
-              <span>Retomar Simulado</span>
-            </button>
-          </section>
-        ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            {/* Active Exam Question Stage */}
-            <article className="lg:col-span-8 bg-[#121216] border border-zinc-800 rounded-xl p-6 sm:p-7 space-y-6">
-              <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-zinc-800/80">
-                <div className="flex flex-wrap items-center gap-x-2 text-xs font-medium text-zinc-400">
-                  <span className="font-mono font-semibold text-red-400">
-                    Questão {currentIdx + 1}
-                  </span>
-                  <span aria-hidden="true" className="text-zinc-600">·</span>
-                  <span className="text-zinc-200">{activeQ.institution}</span>
-                  <span aria-hidden="true" className="text-zinc-600">·</span>
-                  <span className="font-mono tabular-nums">{activeQ.year}</span>
-                  <span aria-hidden="true" className="text-zinc-600">·</span>
-                  <span>{SPECIALTY_MAP[activeQ.specialty].label}</span>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    setFlaggedIds((prev) => ({ ...prev, [activeQ.id]: !prev[activeQ.id] }))
-                  }
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
-                    flaggedIds[activeQ.id]
-                      ? 'border-amber-500/40 bg-amber-500/15 text-amber-300'
-                      : 'border-zinc-700 bg-[#18181D] text-zinc-300 hover:bg-zinc-800'
-                  }`}
-                >
-                  <Flag className="w-3.5 h-3.5" />
-                  <span>{flaggedIds[activeQ.id] ? 'Marcada p/ revisão' : 'Revisar depois'}</span>
-                </button>
-              </div>
-
-              <div className="text-[15px] text-zinc-200 leading-[1.7] whitespace-pre-line">
+        {/* Centered Distraction-Free Question Stage */}
+        <main className="flex-1 overflow-y-auto px-4 sm:px-8 py-6 sm:py-10">
+          {isPaused ? (
+            <section className="max-w-xl mx-auto mt-12 bg-[#121216] border border-zinc-800 rounded-xl p-10 text-center space-y-3">
+              <h2 className="text-lg font-semibold text-zinc-50">Cronômetro pausado</h2>
+              <p className="text-sm text-zinc-400">
+                O enunciado fica oculto enquanto a prova está pausada para manter a fidelidade do treino.
+              </p>
+              <button
+                type="button"
+                onClick={() => setIsPaused(false)}
+                className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#DC2626] rounded-lg hover:bg-[#B91C1C] cursor-pointer"
+              >
+                <Play className="w-4 h-4" />
+                <span>Retomar Simulado</span>
+              </button>
+            </section>
+          ) : (
+            <article className="max-w-3xl mx-auto space-y-6 pb-8">
+              <div className="text-[15.5px] sm:text-base text-zinc-100 leading-[1.8] whitespace-pre-line">
                 {activeQ.vignette}
               </div>
 
-              <div className="space-y-2.5" role="radiogroup" aria-label={`Alternativas da questão ${currentIdx + 1}`}>
+              <div
+                className="space-y-3"
+                role="radiogroup"
+                aria-label={`Alternativas da questão ${currentIdx + 1}`}
+              >
                 {activeQ.options.map((optText, idx) => {
                   const letter = OPTION_LETTERS[idx] ?? String(idx + 1);
-                  const isSelected = answers[activeQ.id] === idx;
+                  const isSelected = selectedVisualOption === idx;
+                  const isSaved = savedChoice === idx && pendingDraftOption === null;
                   const eliminated = (eliminatedMap[activeQ.id] ?? []).includes(idx);
 
                   return (
                     <div
                       key={letter}
-                      className={`rounded-lg border transition-colors ${
+                      className={`flex items-stretch rounded-xl border transition-colors ${
                         isSelected
-                          ? 'border-red-500 bg-red-600/12'
-                          : 'border-zinc-800 bg-[#18181D] hover:border-zinc-600'
+                          ? 'border-[#DC2626] bg-red-600/12'
+                          : 'border-zinc-800 bg-[#121216] hover:border-zinc-600'
                       }`}
                     >
-                      <div className="flex items-start gap-2 p-3.5">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setAnswers((prev) => ({ ...prev, [activeQ.id]: idx }))
-                          }
-                          className="flex-1 flex items-start gap-3 text-left cursor-pointer"
-                        >
-                          <span
-                            className={`mt-0.5 w-6 h-6 rounded-md flex items-center justify-center text-xs font-mono font-semibold shrink-0 border ${
-                              isSelected
-                                ? 'bg-[#DC2626] text-white border-[#DC2626]'
-                                : 'bg-[#121216] text-zinc-300 border-zinc-700'
-                            }`}
-                          >
-                            {letter}
-                          </span>
-                          <span
-                            className={`text-sm leading-relaxed ${
-                              eliminated ? 'line-through text-zinc-500' : 'text-zinc-200'
-                            }`}
-                          >
-                            {optText}
-                          </span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleToggleEliminate(activeQ.id, idx)}
-                          aria-label={`Riscar alternativa ${letter}`}
-                          className={`p-1.5 rounded-md shrink-0 cursor-pointer ${
-                            eliminated
-                              ? 'text-zinc-100 bg-zinc-700'
-                              : 'text-zinc-500 hover:text-zinc-200 hover:bg-zinc-800'
+                      <button
+                        type="button"
+                        role="radio"
+                        aria-checked={isSelected}
+                        onClick={() => setPendingDraftOption(idx)}
+                        className="flex-1 text-left px-4 py-3.5 sm:py-4 flex items-start gap-3.5 cursor-pointer"
+                      >
+                        <span
+                          className={`w-7 h-7 rounded-lg text-xs font-mono font-bold flex items-center justify-center shrink-0 mt-0.5 ${
+                            isSelected
+                              ? 'bg-[#DC2626] text-white border border-red-500'
+                              : 'bg-[#1C1C22] text-zinc-200 border border-zinc-700'
                           }`}
                         >
-                          <Scissors className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
+                          {letter}
+                        </span>
+                        <span
+                          className={`flex-1 text-sm sm:text-[15px] leading-relaxed ${
+                            eliminated ? 'line-through text-zinc-500' : 'text-zinc-100'
+                          }`}
+                        >
+                          {optText}
+                        </span>
+                        {isSaved && (
+                          <span className="text-[11px] font-medium text-emerald-400 shrink-0 self-center">
+                            Respondida
+                          </span>
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleToggleEliminate(activeQ.id, idx)}
+                        aria-label={`Riscar alternativa ${letter}`}
+                        title={eliminated ? 'Desfazer risco' : 'Riscar alternativa'}
+                        className={`px-3.5 border-l border-zinc-800/80 transition-colors cursor-pointer ${
+                          eliminated
+                            ? 'text-red-400 bg-red-500/10'
+                            : 'text-zinc-500 hover:text-zinc-200 hover:bg-zinc-800/60'
+                        }`}
+                      >
+                        <Scissors className="w-3.5 h-3.5" />
+                      </button>
                     </div>
                   );
                 })}
               </div>
+            </article>
+          )}
+        </main>
 
-              <div className="pt-3 border-t border-zinc-800/80 flex items-center justify-between gap-3">
+        {/* Minimal Bottom Action Bar: Anterior | Responder | Próxima */}
+        <footer className="border-t border-zinc-800/90 bg-[#0E0E11] px-4 sm:px-8 py-3.5 shrink-0">
+          <div className="max-w-3xl mx-auto flex items-center justify-between gap-2 sm:gap-4">
+            <button
+              type="button"
+              disabled={currentIdx === 0}
+              onClick={() => handleNavigateQuestion(currentIdx - 1)}
+              className="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2.5 text-xs sm:text-sm font-medium text-zinc-200 bg-[#18181D] border border-zinc-700 rounded-lg hover:bg-zinc-800 disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer"
+            >
+              <ChevronLeft className="w-4 h-4 shrink-0" />
+              <span>Questão anterior</span>
+            </button>
+
+            <button
+              type="button"
+              disabled={selectedVisualOption === null || (savedChoice === selectedVisualOption && pendingDraftOption === null)}
+              onClick={handleConfirmSimuladoAnswer}
+              className="px-6 sm:px-8 py-2.5 text-xs sm:text-sm font-semibold text-white bg-[#DC2626] rounded-lg hover:bg-[#B91C1C] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+            >
+              {savedChoice !== undefined && pendingDraftOption === null ? 'Respondida' : 'Responder'}
+            </button>
+
+            {currentIdx < examQuestions.length - 1 ? (
+              <button
+                type="button"
+                onClick={() => handleNavigateQuestion(currentIdx + 1)}
+                className="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2.5 text-xs sm:text-sm font-medium text-zinc-200 bg-[#18181D] border border-zinc-700 rounded-lg hover:bg-zinc-800 transition-colors cursor-pointer"
+              >
+                <span>Próxima questão</span>
+                <ChevronRight className="w-4 h-4 shrink-0" />
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  if (unansweredCount > 0) {
+                    setShowFinishConfirm(true);
+                  } else {
+                    finalizeExam(false);
+                  }
+                }}
+                className="px-4 py-2.5 text-xs sm:text-sm font-semibold text-white bg-[#DC2626] rounded-lg hover:bg-[#B91C1C] transition-colors cursor-pointer"
+              >
+                Finalizar Prova
+              </button>
+            )}
+          </div>
+        </footer>
+
+        {/* On-Demand Answer Map Modal (Hidden by default for zero distractors) */}
+        {showAnswerMapModal && (
+          <div
+            className="fixed inset-0 z-[110] bg-black/75 backdrop-blur-xs flex items-center justify-center p-4"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Cartão-Resposta do Simulado"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setShowAnswerMapModal(false);
+            }}
+          >
+            <div className="bg-[#121216] border border-zinc-800 rounded-xl w-full max-w-md p-5 space-y-4">
+              <div className="flex items-center justify-between gap-2 pb-3 border-b border-zinc-800">
+                <div>
+                  <h2 className="text-sm font-semibold text-zinc-50">Cartão-Resposta</h2>
+                  <p className="text-xs text-zinc-400">
+                    {answeredCount} respondidas · {unansweredCount} em branco
+                  </p>
+                </div>
                 <button
                   type="button"
-                  disabled={currentIdx === 0}
-                  onClick={() => setCurrentIdx((i) => Math.max(0, i - 1))}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-zinc-200 bg-[#18181D] border border-zinc-700 rounded-lg hover:bg-zinc-800 disabled:opacity-40 cursor-pointer"
+                  onClick={() => setShowAnswerMapModal(false)}
+                  aria-label="Fechar cartão-resposta"
+                  className="p-1.5 text-zinc-400 hover:text-zinc-100 rounded-lg cursor-pointer"
                 >
-                  <ChevronLeft className="w-4 h-4" />
-                  <span>Anterior</span>
+                  <X className="w-4 h-4" />
                 </button>
-
-                {currentIdx < examQuestions.length - 1 ? (
-                  <button
-                    type="button"
-                    onClick={() => setCurrentIdx((i) => Math.min(examQuestions.length - 1, i + 1))}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#DC2626] rounded-lg hover:bg-[#B91C1C] cursor-pointer"
-                  >
-                    <span>Próxima questão</span>
-                    <ChevronRight className="w-4 h-4" />
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (unansweredCount > 0) {
-                        setShowFinishConfirm(true);
-                      } else {
-                        finalizeExam(false);
-                      }
-                    }}
-                    className="px-4 py-2 text-xs font-semibold text-white bg-[#DC2626] rounded-lg hover:bg-[#B91C1C] cursor-pointer"
-                  >
-                    Finalizar e Ver Relatório
-                  </button>
-                )}
               </div>
-            </article>
-
-            {/* Right Sidebar: Cartão-Resposta */}
-            <aside className="lg:col-span-4 bg-[#121216] border border-zinc-800 rounded-xl p-5 space-y-4">
-              <div>
-                <h2 className="text-sm font-semibold text-zinc-50">Cartão-Resposta</h2>
-                <p className="text-xs text-zinc-400 mt-0.5">
-                  Clique em qualquer número para navegar rapidamente pela prova.
-                </p>
-              </div>
-
-              <div className="grid grid-cols-5 gap-2">
+              <div className="grid grid-cols-5 gap-2 max-h-72 overflow-y-auto">
                 {examQuestions.map((q, idx) => {
                   const isCurrent = idx === currentIdx;
-                  const isAnswered = answers[q.id] !== undefined;
-                  const isFlagged = Boolean(flaggedIds[q.id]);
-
-                  let btnClass = 'bg-[#18181D] border-zinc-800 text-zinc-300 hover:border-zinc-600';
-                  if (isCurrent) {
-                    btnClass = 'bg-[#DC2626] border-[#DC2626] text-white font-semibold';
-                  } else if (isFlagged) {
-                    btnClass = 'bg-amber-500/15 border-amber-500/50 text-amber-300';
-                  } else if (isAnswered) {
-                    btnClass = 'bg-red-600/15 border-red-500/40 text-red-300 font-semibold';
-                  }
-
+                  const isAns = answers[q.id] !== undefined;
                   return (
                     <button
                       key={q.id}
                       type="button"
-                      onClick={() => setCurrentIdx(idx)}
-                      aria-label={`Ir para questão ${idx + 1}${isAnswered ? ', respondida' : ', em branco'}${isFlagged ? ', marcada para revisão' : ''}`}
-                      className={`h-10 rounded-lg border text-xs font-mono tabular-nums transition-colors cursor-pointer ${btnClass}`}
+                      onClick={() => {
+                        handleNavigateQuestion(idx);
+                        setShowAnswerMapModal(false);
+                      }}
+                      className={`h-10 rounded-lg border text-xs font-mono tabular-nums transition-colors cursor-pointer ${
+                        isCurrent
+                          ? 'bg-[#DC2626] border-[#DC2626] text-white font-semibold'
+                          : isAns
+                            ? 'bg-red-600/15 border-red-500/40 text-red-300 font-semibold'
+                            : 'bg-[#18181D] border-zinc-800 text-zinc-300 hover:border-zinc-600'
+                      }`}
                     >
                       {idx + 1}
                     </button>
                   );
                 })}
               </div>
-
-              <div className="pt-3 border-t border-zinc-800/80 space-y-1.5 text-xs text-zinc-400">
-                <div className="flex items-center justify-between">
-                  <span>Respondidas</span>
-                  <span className="font-mono tabular-nums font-medium text-zinc-100">
-                    {answeredCount}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span>Em branco</span>
-                  <span className="font-mono tabular-nums font-medium text-zinc-100">
-                    {unansweredCount}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span>Marcadas p/ revisão</span>
-                  <span className="font-mono tabular-nums font-medium text-zinc-100">
-                    {Object.values(flaggedIds).filter(Boolean).length}
-                  </span>
-                </div>
-              </div>
-            </aside>
+            </div>
           </div>
         )}
       </div>
     );
+
+    return typeof document !== 'undefined' ? createPortal(examFullscreen, document.body) : examFullscreen;
   }
 
   // =========================================================================
@@ -781,27 +877,63 @@ export const SimuladosView: React.FC<SimuladosViewProps> = ({
                           · {q.institution} · {q.year} · {SPECIALTY_MAP[q.specialty].label} ·{' '}
                           {q.subtopic}
                         </div>
-                        <span
-                          className={`inline-flex items-center gap-1 text-xs font-semibold ${
-                            isCorrect ? 'text-emerald-400' : 'text-rose-400'
-                          }`}
-                        >
-                          {isCorrect ? (
-                            <>
-                              <CheckCircle2 className="w-3.5 h-3.5" />
-                              <span>Acerto</span>
-                            </>
-                          ) : (
-                            <>
-                              <XCircle className="w-3.5 h-3.5" />
-                              <span>
-                                {chosen === undefined
-                                  ? `Em branco (Gabarito: ${OPTION_LETTERS[q.correctIndex]})`
-                                  : `Marcou ${OPTION_LETTERS[chosen]} (Gabarito: ${OPTION_LETTERS[q.correctIndex]})`}
-                              </span>
-                            </>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span
+                            className={`inline-flex items-center gap-1 text-xs font-semibold ${
+                              isCorrect ? 'text-emerald-400' : 'text-rose-400'
+                            }`}
+                          >
+                            {isCorrect ? (
+                              <>
+                                <CheckCircle2 className="w-3.5 h-3.5" />
+                                <span>Acerto</span>
+                              </>
+                            ) : (
+                              <>
+                                <XCircle className="w-3.5 h-3.5" />
+                                <span>
+                                  {chosen === undefined
+                                    ? `Em branco (Gabarito: ${OPTION_LETTERS[q.correctIndex]})`
+                                    : `Marcou ${OPTION_LETTERS[chosen]} (Gabarito: ${OPTION_LETTERS[q.correctIndex]})`}
+                                </span>
+                              </>
+                            )}
+                          </span>
+
+                          {!isCorrect && onCreateFlashcardFromQuestion && (
+                            createdFlashcardIds[q.id] ? (
+                              <div className="flex items-center gap-1.5">
+                                <span className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-emerald-300 bg-emerald-500/15 border border-emerald-500/35 rounded-lg">
+                                  <CheckCircle2 className="w-3.5 h-3.5" />
+                                  <span>Flashcard criado</span>
+                                </span>
+                                {onNavigate && (
+                                  <button
+                                    type="button"
+                                    onClick={() => onNavigate('flashcards')}
+                                    className="px-2.5 py-1 text-xs font-medium text-zinc-100 bg-[#18181D] border border-zinc-700 rounded-lg hover:border-red-500/50 cursor-pointer"
+                                  >
+                                    Abrir
+                                  </button>
+                                )}
+                              </div>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const ok = onCreateFlashcardFromQuestion(q);
+                                  if (ok) {
+                                    setCreatedFlashcardIds((prev) => ({ ...prev, [q.id]: true }));
+                                  }
+                                }}
+                                className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold text-white bg-[#DC2626] rounded-lg hover:bg-[#B91C1C] transition-colors cursor-pointer"
+                              >
+                                <Layers className="w-3.5 h-3.5" />
+                                <span>Transformar erro em flashcard</span>
+                              </button>
+                            )
                           )}
-                        </span>
+                        </div>
                       </div>
 
                       <p className="text-sm text-zinc-200 leading-relaxed whitespace-pre-line">

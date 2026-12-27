@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Plus, Search, Trash2, X } from 'lucide-react';
+import { FileDown, Plus, Search, Trash2, X } from 'lucide-react';
 import type { ClinicalNote, SpecialtyId } from '../types/study';
 import {
   FIELD_LIMITS,
@@ -12,12 +12,14 @@ interface NotesViewProps {
   notes: ClinicalNote[];
   onCreateNote: (input: Omit<ClinicalNote, 'id' | 'updatedDate'>) => void;
   onDeleteNote: (noteId: string) => void;
+  onExportNotesPdf?: () => void;
 }
 
 export const NotesView: React.FC<NotesViewProps> = ({
   notes,
   onCreateNote,
   onDeleteNote,
+  onExportNotesPdf,
 }) => {
   const [specialtyFilter, setSpecialtyFilter] = useState<SpecialtyId | 'todas'>('todas');
   const [searchQuery, setSearchQuery] = useState('');
@@ -76,17 +78,29 @@ export const NotesView: React.FC<NotesViewProps> = ({
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => {
-            setShowForm((s) => !s);
-            setFormError(null);
-          }}
-          className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#DC2626] rounded-lg hover:bg-[#B91C1C] whitespace-nowrap shrink-0 cursor-pointer"
-        >
-          {showForm ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
-          <span>{showForm ? 'Fechar formulário' : 'Nova Anotação'}</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          {onExportNotesPdf && notes.length > 0 && (
+            <button
+              type="button"
+              onClick={onExportNotesPdf}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-zinc-200 bg-[#18181D] border border-zinc-700 rounded-lg hover:border-red-500/50 hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <FileDown className="w-4 h-4 text-red-400" />
+              <span>Exportar PDF</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => {
+              setShowForm((s) => !s);
+              setFormError(null);
+            }}
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#DC2626] rounded-lg hover:bg-[#B91C1C] whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            {showForm ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+            <span>{showForm ? 'Fechar formulário' : 'Nova Anotação'}</span>
+          </button>
+        </div>
       </div>
 
       {/* Filters */}

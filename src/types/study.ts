@@ -7,6 +7,17 @@ export type SpecialtyId =
 
 export type DayOfWeek = 'seg' | 'ter' | 'qua' | 'qui' | 'sex' | 'sab' | 'dom';
 
+export type StudySessionMode = 'pomodoro' | 'cronometro' | 'manual';
+
+export interface StudySession {
+  id: string;
+  specialty: SpecialtyId;
+  mode: StudySessionMode;
+  topic: string;
+  durationSeconds: number;
+  studyDate: string; // YYYY-MM-DD
+}
+
 export type ActiveTab =
   | 'painel'
   | 'aproveitamento'
@@ -14,8 +25,10 @@ export type ActiveTab =
   | 'erros'
   | 'simulados'
   | 'flashcards'
+  | 'pomodoro'
   | 'caderno'
   | 'cronograma';
+
 
 export type DifficultyLevel = 'baixa' | 'media' | 'alta';
 

@@ -1,12 +1,14 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import {
   AlertCircle,
   BarChart3,
   BookOpen,
   Calendar,
+  Clock,
   FilePlus2,
   FileText,
+  HardDriveDownload,
   Layers,
   LayoutDashboard,
   Lock,
@@ -29,20 +31,36 @@ import type {
   SimuladoResult,
   SpecialtyId,
   StudyActivityEntry,
+  StudySession,
+  StudySessionMode,
   StudyTask,
   UserStudyProfile,
 } from './types/study';
 import {
+  SPECIALTY_MAP,
   buildErrorNotebookSummary,
+  buildFlashcardDraftFromQuestion,
+  buildSpacedReviewTasks,
   calculateNextSM2Review,
+  deduplicateSpacedReviewTasks,
+  formatDurationMMSS,
+  formatStudyDurationPtBr,
   getLocalDateString,
+  validateStudySessionInput,
   type QuestionDraftInput,
 } from './utils/studyEngine';
+import {
+  buildClinicalNotebookPrintHtml,
+  buildErrorNotebookPrintHtml,
+  printHtmlAsPdf,
+  type FlashcardDraftInput,
+} from './utils/importExport';
 import { auth, signInWithGooglePopup, signOutUser } from './lib/firebase';
 import {
   deleteFlashcardFromFirestore,
   deleteNoteFromFirestore,
   deleteQuestionFromFirestore,
+  deleteStudySessionFromFirestore,
   deleteStudyTaskFromFirestore,
   deleteTopicBoxFromFirestore,
   fetchUserWorkspaceFromFirestore,
@@ -53,6 +71,7 @@ import {
   saveNoteToFirestore,
   saveQuestionToFirestore,
   saveSimuladoToFirestore,
+  saveStudySessionToFirestore,
   saveStudyTaskToFirestore,
   saveTopicBoxToFirestore,
   updateUserProfileDoc,
@@ -65,9 +84,12 @@ import { QuestionBankView } from './components/QuestionBankView';
 import { ErrorNotebookView } from './components/ErrorNotebookView';
 import { QuestionEditorModal } from './components/QuestionEditorModal';
 import { SimuladosView } from './components/SimuladosView';
+import { PomodoroView, type LiveTimerSnapshot } from './components/PomodoroView';
 import { FlashcardsView } from './components/FlashcardsView';
 import { NotesView } from './components/NotesView';
 import { PlannerView } from './components/PlannerView';
+import { BackupExportModal } from './components/BackupExportModal';
+import { OfflineIndicator, PWAInstallButton } from './components/PWAInstallButton';
 import { AuthModal } from './components/AuthModal';
 import { AccessGateScreen } from './components/AccessGateScreen';
 import {
@@ -85,6 +107,7 @@ const NAV_ITEMS: { id: ActiveTab; label: string; icon: React.ComponentType<{ cla
   { id: 'questoes', label: 'Banco de Questões', icon: BookOpen },
   { id: 'erros', label: 'Caderno de Erros', icon: AlertCircle },
   { id: 'simulados', label: 'Simulados', icon: Timer },
+  { id: 'pomodoro', label: 'Foco & Pomodoro', icon: Clock },
   { id: 'flashcards', label: 'Flashcards', icon: Layers },
   { id: 'caderno', label: 'Caderno Clínico', icon: FileText },
   { id: 'cronograma', label: 'Cronograma 2027', icon: Calendar },
@@ -96,10 +119,23 @@ const TAB_TITLES: Record<ActiveTab, string> = {
   questoes: 'Banco de Questões',
   erros: 'Caderno de Erros',
   simulados: 'Simulados Cronometrados',
+  pomodoro: 'Cronômetro & Pomodoro',
   flashcards: 'Revisão Espaçada',
   caderno: 'Caderno Clínico',
   cronograma: 'Cronograma 2027',
 };
+
+interface InternalTimerState {
+  mode: 'pomodoro' | 'cronometro';
+  specialty: SpecialtyId;
+  topic: string;
+  phase: 'focus' | 'break';
+  pomodoroFocusMinutes: number;
+  pomodoroBreakMinutes: number;
+  isRunning: boolean;
+  accumulatedSeconds: number;
+  startedAtMs: number | null;
+}
 
 function MedResidenciaShell({ onLockSite }: { onLockSite: () => void }) {
   const [workspace, setWorkspace] = useState<LocalWorkspaceState>(() => loadLocalWorkspace());
@@ -108,11 +144,27 @@ function MedResidenciaShell({ onLockSite }: { onLockSite: () => void }) {
   const [errorSpecialtyFilter, setErrorSpecialtyFilter] = useState<SpecialtyId | 'todas'>('todas');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  // Question modal state
+  // Question modal & Backup modal state
   const [questionModalOpen, setQuestionModalOpen] = useState(false);
   const [questionModalMode, setQuestionModalMode] = useState<'single' | 'import'>('single');
   const [editingQuestion, setEditingQuestion] = useState<MedicalQuestion | null>(null);
   const [questionPrefill, setQuestionPrefill] = useState<QuestionPrefillContext | null>(null);
+  const [backupModalOpen, setBackupModalOpen] = useState(false);
+
+  // Persistent Live Pomodoro / Stopwatch State (survives tab switches)
+  const [timerState, setTimerState] = useState<InternalTimerState>({
+    mode: 'pomodoro',
+    specialty: 'clinica_medica',
+    topic: '',
+    phase: 'focus',
+    pomodoroFocusMinutes: 25,
+    pomodoroBreakMinutes: 5,
+    isRunning: false,
+    accumulatedSeconds: 0,
+    startedAtMs: null,
+  });
+  const [nowMs, setNowMs] = useState(() => Date.now());
+  const [timerCompletionNotice, setTimerCompletionNotice] = useState<string | null>(null);
 
   // Auth & Cloud Sync state
   const [user, setUser] = useState<User | null>(null);
@@ -157,6 +209,7 @@ function MedResidenciaShell({ onLockSite }: { onLockSite: () => void }) {
             simulados: remote.simulados && remote.simulados.length > 0 ? remote.simulados : prev.simulados,
             notes: remote.notes ?? prev.notes,
             tasks: remote.tasks ?? prev.tasks,
+            studySessions: remote.studySessions ?? prev.studySessions,
           }));
         } catch (err) {
           setSyncError(err instanceof Error ? err : new Error(String(err)));
@@ -166,6 +219,244 @@ function MedResidenciaShell({ onLockSite }: { onLockSite: () => void }) {
     return unsubscribe;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // =========================================================================
+  // STUDY SESSIONS & LIVE POMODORO / STOPWATCH ENGINE
+  // =========================================================================
+  const handleLogStudySession = useCallback(
+    (input: {
+      specialty: SpecialtyId;
+      mode: StudySessionMode;
+      topic: string;
+      durationSeconds: number;
+      studyDate: string;
+    }): string | null => {
+      const err = validateStudySessionInput(input);
+      if (err) return err;
+
+      const session: StudySession = {
+        id: `sess-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        specialty: input.specialty,
+        mode: input.mode,
+        topic: input.topic.trim(),
+        durationSeconds: Math.round(input.durationSeconds),
+        studyDate: input.studyDate,
+      };
+
+      setWorkspace((prev) => ({
+        ...prev,
+        studySessions: [session, ...(prev.studySessions ?? [])],
+      }));
+
+      if (user) {
+        void saveStudySessionToFirestore(user.uid, session).catch((e) =>
+          setSyncError(e instanceof Error ? e : new Error(String(e))),
+        );
+      }
+
+      return null;
+    },
+    [user],
+  );
+
+  const handleDeleteStudySession = (sessionId: string) => {
+    setWorkspace((prev) => ({
+      ...prev,
+      studySessions: (prev.studySessions ?? []).filter((s) => s.id !== sessionId),
+    }));
+    if (user) {
+      void deleteStudySessionFromFirestore(user.uid, sessionId).catch((e) =>
+        setSyncError(e instanceof Error ? e : new Error(String(e))),
+      );
+    }
+  };
+
+  // 1-second tick while timer is running
+  useEffect(() => {
+    if (!timerState.isRunning) return;
+    setNowMs(Date.now());
+    const id = window.setInterval(() => {
+      setNowMs(Date.now());
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [timerState.isRunning]);
+
+  const rawElapsedSeconds =
+    timerState.accumulatedSeconds +
+    (timerState.isRunning && timerState.startedAtMs !== null
+      ? Math.max(0, Math.floor((nowMs - timerState.startedAtMs) / 1000))
+      : 0);
+
+  const pomodoroTargetSeconds =
+    (timerState.phase === 'focus'
+      ? timerState.pomodoroFocusMinutes
+      : timerState.pomodoroBreakMinutes) * 60;
+
+  const timerElapsedSeconds =
+    timerState.mode === 'pomodoro'
+      ? Math.min(rawElapsedSeconds, pomodoroTargetSeconds)
+      : rawElapsedSeconds;
+
+  const timerRemainingSeconds =
+    timerState.mode === 'pomodoro'
+      ? Math.max(0, pomodoroTargetSeconds - timerElapsedSeconds)
+      : 0;
+
+  // Auto-complete Pomodoro block when countdown hits 0
+  useEffect(() => {
+    if (
+      !timerState.isRunning ||
+      timerState.mode !== 'pomodoro' ||
+      rawElapsedSeconds < pomodoroTargetSeconds
+    ) {
+      return;
+    }
+
+    if (timerState.phase === 'focus') {
+      const focusSeconds = timerState.pomodoroFocusMinutes * 60;
+      handleLogStudySession({
+        specialty: timerState.specialty,
+        mode: 'pomodoro',
+        topic: timerState.topic,
+        durationSeconds: focusSeconds,
+        studyDate: getLocalDateString(),
+      });
+      setTimerCompletionNotice(
+        `Ciclo Pomodoro concluído! ${formatStudyDurationPtBr(focusSeconds)} registrados em ${SPECIALTY_MAP[timerState.specialty].label}.`,
+      );
+      setTimerState((prev) => ({
+        ...prev,
+        isRunning: false,
+        phase: 'break',
+        accumulatedSeconds: 0,
+        startedAtMs: null,
+      }));
+    } else {
+      setTimerCompletionNotice('Pausa finalizada! Pronto para iniciar o próximo bloco de foco.');
+      setTimerState((prev) => ({
+        ...prev,
+        isRunning: false,
+        phase: 'focus',
+        accumulatedSeconds: 0,
+        startedAtMs: null,
+      }));
+    }
+  }, [
+    timerState.isRunning,
+    timerState.mode,
+    timerState.phase,
+    timerState.pomodoroFocusMinutes,
+    timerState.specialty,
+    timerState.topic,
+    rawElapsedSeconds,
+    pomodoroTargetSeconds,
+    handleLogStudySession,
+  ]);
+
+  const liveTimerSnapshot: LiveTimerSnapshot = {
+    mode: timerState.mode,
+    specialty: timerState.specialty,
+    topic: timerState.topic,
+    phase: timerState.phase,
+    pomodoroFocusMinutes: timerState.pomodoroFocusMinutes,
+    pomodoroBreakMinutes: timerState.pomodoroBreakMinutes,
+    isRunning: timerState.isRunning,
+    elapsedSeconds: timerElapsedSeconds,
+    remainingSeconds: timerRemainingSeconds,
+  };
+
+  const handleTimerStartPause = () => {
+    const now = Date.now();
+    setNowMs(now);
+    setTimerState((prev) => {
+      if (prev.isRunning) {
+        const delta =
+          prev.startedAtMs !== null ? Math.max(0, Math.floor((now - prev.startedAtMs) / 1000)) : 0;
+        return {
+          ...prev,
+          isRunning: false,
+          accumulatedSeconds: prev.accumulatedSeconds + delta,
+          startedAtMs: null,
+        };
+      }
+      return {
+        ...prev,
+        isRunning: true,
+        startedAtMs: now,
+      };
+    });
+  };
+
+  const handleTimerReset = () => {
+    setTimerState((prev) => ({
+      ...prev,
+      isRunning: false,
+      accumulatedSeconds: 0,
+      startedAtMs: null,
+    }));
+  };
+
+  const handleTimerModeChange = (mode: 'pomodoro' | 'cronometro') => {
+    setTimerState((prev) =>
+      prev.mode === mode
+        ? prev
+        : {
+            ...prev,
+            mode,
+            phase: 'focus',
+            isRunning: false,
+            accumulatedSeconds: 0,
+            startedAtMs: null,
+          },
+    );
+  };
+
+  const handleTimerPresetChange = (focusMinutes: number, breakMinutes: number) => {
+    setTimerState((prev) => ({
+      ...prev,
+      pomodoroFocusMinutes: focusMinutes,
+      pomodoroBreakMinutes: breakMinutes,
+      isRunning: false,
+      accumulatedSeconds: 0,
+      startedAtMs: null,
+    }));
+  };
+
+  const handleTimerSwitchPhase = (phase: 'focus' | 'break') => {
+    setTimerState((prev) => ({
+      ...prev,
+      phase,
+      isRunning: false,
+      accumulatedSeconds: 0,
+      startedAtMs: null,
+    }));
+  };
+
+  const handleFinishAndLogTimer = (): boolean => {
+    if (timerElapsedSeconds < 60) return false;
+    if (timerState.mode === 'pomodoro' && timerState.phase === 'break') return false;
+
+    const loggedSeconds = timerElapsedSeconds;
+    const err = handleLogStudySession({
+      specialty: timerState.specialty,
+      mode: timerState.mode,
+      topic: timerState.topic,
+      durationSeconds: loggedSeconds,
+      studyDate: getLocalDateString(),
+    });
+    if (err) return false;
+
+    setTimerCompletionNotice(
+      `Sessão salva! ${formatStudyDurationPtBr(loggedSeconds)} registrados em ${SPECIALTY_MAP[timerState.specialty].label}.`,
+    );
+    setTimerState((prev) => ({
+      ...prev,
+      isRunning: false,
+      accumulatedSeconds: 0,
+      startedAtMs: null,
+    }));
+    return true;
+  };
 
   const handleOpenAuthModal = (mode: 'login' | 'signup') => {
     setAuthModalMode(mode);
@@ -508,7 +799,7 @@ function MedResidenciaShell({ onLockSite }: { onLockSite: () => void }) {
     topic: string;
   }) => {
     const newCard: Flashcard = {
-      id: `fc-${Date.now()}`,
+      id: `fc-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
       front: input.front,
       back: input.back,
       specialty: input.specialty,
@@ -525,6 +816,43 @@ function MedResidenciaShell({ onLockSite }: { onLockSite: () => void }) {
       void saveFlashcardToFirestore(user.uid, newCard, true).catch((err) =>
         setSyncError(err instanceof Error ? err : new Error(String(err))),
       );
+    }
+  };
+
+  const handleCreateFlashcardFromQuestion = (question: MedicalQuestion): boolean => {
+    const draft = buildFlashcardDraftFromQuestion(question);
+    handleCreateFlashcard(draft);
+    return true;
+  };
+
+  const handleImportFlashcardsBatch = (drafts: FlashcardDraftInput[]) => {
+    const today = getLocalDateString();
+    const baseTs = Date.now();
+    const newCards: Flashcard[] = drafts.map((d, idx) => ({
+      id: `fc-${baseTs}-${idx}`,
+      front: d.front,
+      back: d.back,
+      specialty: d.specialty,
+      subarea: d.subarea,
+      topic: d.topic,
+      isCustom: true,
+      easeFactor: 2.5,
+      intervalDays: 0,
+      repetitions: 0,
+      nextReviewDate: today,
+    }));
+
+    setWorkspace((prev) => ({
+      ...prev,
+      flashcards: [...newCards, ...prev.flashcards],
+    }));
+
+    if (user) {
+      for (const card of newCards) {
+        void saveFlashcardToFirestore(user.uid, card, true).catch((err) =>
+          setSyncError(err instanceof Error ? err : new Error(String(err))),
+        );
+      }
     }
   };
 
@@ -569,7 +897,7 @@ function MedResidenciaShell({ onLockSite }: { onLockSite: () => void }) {
   const handleCreateTask = (input: Omit<StudyTask, 'id' | 'completed'>) => {
     const newTask: StudyTask = {
       ...input,
-      id: `task-${Date.now()}`,
+      id: `task-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
       completed: false,
     };
     setWorkspace((prev) => ({ ...prev, tasks: [...prev.tasks, newTask] }));
@@ -578,6 +906,39 @@ function MedResidenciaShell({ onLockSite }: { onLockSite: () => void }) {
         setSyncError(err instanceof Error ? err : new Error(String(err))),
       );
     }
+  };
+
+  const handleScheduleSpacedReviews = (input: {
+    topic: string;
+    specialty: SpecialtyId;
+    baseDate?: string;
+    durationMinutes?: number;
+  }): number => {
+    const rawDrafts = buildSpacedReviewTasks(input);
+    const reviewDrafts = deduplicateSpacedReviewTasks(workspace.tasks, rawDrafts);
+    if (reviewDrafts.length === 0) return 0;
+
+    const baseTs = Date.now();
+    const newTasks: StudyTask[] = reviewDrafts.map((draft, idx) => ({
+      ...draft,
+      id: `task-rev-${baseTs}-${idx}`,
+      completed: false,
+    }));
+
+    setWorkspace((prev) => ({
+      ...prev,
+      tasks: [...prev.tasks, ...newTasks],
+    }));
+
+    if (user) {
+      for (const task of newTasks) {
+        void saveStudyTaskToFirestore(user.uid, task, true).catch((err) =>
+          setSyncError(err instanceof Error ? err : new Error(String(err))),
+        );
+      }
+    }
+
+    return newTasks.length;
   };
 
   const handleToggleTask = (taskId: string) => {
@@ -611,10 +972,61 @@ function MedResidenciaShell({ onLockSite }: { onLockSite: () => void }) {
     }
   };
 
+  const handleRestoreWorkspace = (
+    nextWorkspace: LocalWorkspaceState,
+    _mode: 'merge' | 'replace',
+  ) => {
+    setWorkspace(nextWorkspace);
+    if (user) {
+      void updateUserProfileDoc(user.uid, nextWorkspace.profile).catch(() => {});
+      for (const q of nextWorkspace.questions) {
+        void saveQuestionToFirestore(user.uid, q, true).catch(() => {});
+      }
+      for (const b of nextWorkspace.customTopics) {
+        void saveTopicBoxToFirestore(user.uid, b).catch(() => {});
+      }
+      for (const a of Object.values(nextWorkspace.attempts)) {
+        if (a.attemptsCount > 0) {
+          void saveAttemptToFirestore(user.uid, a, true).catch(() => {});
+        }
+      }
+      for (const f of nextWorkspace.flashcards) {
+        void saveFlashcardToFirestore(user.uid, f, true).catch(() => {});
+      }
+      for (const s of nextWorkspace.simulados) {
+        void saveSimuladoToFirestore(user.uid, s).catch(() => {});
+      }
+      for (const n of nextWorkspace.notes) {
+        void saveNoteToFirestore(user.uid, n, true).catch(() => {});
+      }
+      for (const t of nextWorkspace.tasks) {
+        void saveStudyTaskToFirestore(user.uid, t, true).catch(() => {});
+      }
+      for (const sess of nextWorkspace.studySessions ?? []) {
+        void saveStudySessionToFirestore(user.uid, sess).catch(() => {});
+      }
+    }
+  };
+
+  const handleExportClinicalNotebookPdf = () => {
+    printHtmlAsPdf(buildClinicalNotebookPrintHtml(workspace.notes));
+  };
+
+  const handleExportErrorNotebookPdf = () => {
+    printHtmlAsPdf(buildErrorNotebookPrintHtml(workspace.questions, workspace.attempts));
+  };
+
   const pendingErrorsCount = buildErrorNotebookSummary(
     workspace.questions,
     workspace.attempts,
   ).totalPending;
+
+  const showHeaderTimerPill =
+    (timerState.isRunning || timerElapsedSeconds > 0) && activeTab !== 'pomodoro';
+  const headerTimerClock =
+    timerState.mode === 'pomodoro'
+      ? formatDurationMMSS(timerRemainingSeconds)
+      : formatDurationMMSS(timerElapsedSeconds);
 
   const handleNavigate = (tab: ActiveTab) => {
     setActiveTab(tab);
@@ -638,7 +1050,7 @@ function MedResidenciaShell({ onLockSite }: { onLockSite: () => void }) {
     <div className="min-h-screen bg-[#09090B] text-zinc-100 flex">
       {/* Desktop Sidebar (256px) */}
       <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-[#0E0E11] border-r border-zinc-800/90 z-30">
-        <div className="h-16 px-4 flex items-center border-b border-zinc-800/90">
+        <div className="h-16 px-4 flex items-center border-b border-zinc-800/90 shrink-0">
           <button
             type="button"
             onClick={() => handleNavigate('painel')}
@@ -655,11 +1067,12 @@ function MedResidenciaShell({ onLockSite }: { onLockSite: () => void }) {
           </button>
         </div>
 
-        <nav aria-label="Navegação principal" className="flex-1 px-3 py-4 space-y-1">
+        <nav aria-label="Navegação principal" className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
             const showErrorCount = item.id === 'erros' && pendingErrorsCount > 0;
+            const showLiveDot = item.id === 'pomodoro' && timerState.isRunning;
             return (
               <button
                 key={item.id}
@@ -681,13 +1094,16 @@ function MedResidenciaShell({ onLockSite }: { onLockSite: () => void }) {
                     {pendingErrorsCount}
                   </span>
                 )}
+                {showLiveDot && (
+                  <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse shrink-0" />
+                )}
               </button>
             );
           })}
         </nav>
 
         {/* Cloud Sync Account Area */}
-        <div className="p-4 border-t border-zinc-800/90 space-y-2.5">
+        <div className="p-4 border-t border-zinc-800/90 space-y-2.5 shrink-0">
           {authLoading ? (
             <div className="text-xs text-zinc-500">Verificando conta...</div>
           ) : user ? (
@@ -743,7 +1159,7 @@ function MedResidenciaShell({ onLockSite }: { onLockSite: () => void }) {
             onClick={() => setMobileMenuOpen(false)}
           />
           <div className="relative w-72 max-w-[85vw] bg-[#0E0E11] h-full flex flex-col border-r border-zinc-800 z-10">
-            <div className="h-14 px-4 flex items-center justify-between border-b border-zinc-800">
+            <div className="h-14 px-4 flex items-center justify-between border-b border-zinc-800 shrink-0">
               <span className="inline-flex items-center gap-2.5 text-base font-bold tracking-tight text-zinc-50">
                 <span className="w-10 h-10 flex items-center justify-center shrink-0">
                   <img
@@ -763,11 +1179,12 @@ function MedResidenciaShell({ onLockSite }: { onLockSite: () => void }) {
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <nav aria-label="Menu mobile" className="flex-1 p-3 space-y-1">
+            <nav aria-label="Menu mobile" className="flex-1 overflow-y-auto p-3 space-y-1">
               {NAV_ITEMS.map((item) => {
                 const Icon = item.icon;
                 const isActive = activeTab === item.id;
                 const showErrorCount = item.id === 'erros' && pendingErrorsCount > 0;
+                const showLiveDot = item.id === 'pomodoro' && timerState.isRunning;
                 return (
                   <button
                     key={item.id}
@@ -788,11 +1205,14 @@ function MedResidenciaShell({ onLockSite }: { onLockSite: () => void }) {
                         {pendingErrorsCount}
                       </span>
                     )}
+                    {showLiveDot && (
+                      <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse shrink-0" />
+                    )}
                   </button>
                 );
               })}
             </nav>
-            <div className="p-4 border-t border-zinc-800">
+            <div className="p-4 border-t border-zinc-800 shrink-0">
               {user ? (
                 <div className="space-y-2">
                   <div className="min-w-0">
@@ -852,7 +1272,7 @@ function MedResidenciaShell({ onLockSite }: { onLockSite: () => void }) {
         </div>
 
         {/* Clean 3-Zone Top Bar */}
-        <header className="sticky top-0 z-20 h-14 lg:h-16 bg-[#09090B]/92 backdrop-blur-md border-b border-zinc-800/90 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+        <header className="sticky top-0 z-20 h-14 lg:h-16 bg-[#09090B]/92 backdrop-blur-md border-b border-zinc-800/90 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
@@ -875,7 +1295,36 @@ function MedResidenciaShell({ onLockSite }: { onLockSite: () => void }) {
             </span>
           </div>
 
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
+            {showHeaderTimerPill && (
+              <button
+                type="button"
+                onClick={() => handleNavigate('pomodoro')}
+                data-testid="header-live-timer"
+                title="Abrir Cronômetro / Pomodoro"
+                className="inline-flex items-center gap-2 px-2.5 py-1.5 text-xs font-mono tabular-nums font-semibold text-zinc-100 bg-red-600/15 border border-red-500/40 rounded-lg hover:bg-red-600/25 transition-colors cursor-pointer"
+              >
+                <span
+                  className={`w-2 h-2 rounded-full ${
+                    timerState.isRunning ? 'bg-red-500 animate-pulse' : 'bg-amber-400'
+                  }`}
+                />
+                <span>{headerTimerClock}</span>
+                <span className="hidden sm:inline text-zinc-400 font-sans font-medium">
+                  {SPECIALTY_MAP[timerState.specialty].shortLabel}
+                </span>
+              </button>
+            )}
+            <PWAInstallButton variant="icon" />
+            <button
+              type="button"
+              onClick={() => setBackupModalOpen(true)}
+              aria-label="Abrir Backup e exportação em PDF"
+              title="Backup & PDF"
+              className="p-2 text-zinc-400 hover:text-zinc-100 bg-[#121216] border border-zinc-800 hover:border-red-500/50 rounded-lg transition-colors cursor-pointer"
+            >
+              <HardDriveDownload className="w-4 h-4" />
+            </button>
             <button
               type="button"
               onClick={onLockSite}
@@ -888,10 +1337,11 @@ function MedResidenciaShell({ onLockSite }: { onLockSite: () => void }) {
             <button
               type="button"
               onClick={() => handleOpenNewQuestion('single')}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#DC2626] rounded-lg hover:bg-[#B91C1C] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 text-xs font-semibold text-white bg-[#DC2626] rounded-lg hover:bg-[#B91C1C] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <FilePlus2 className="w-3.5 h-3.5" />
-              <span>Adicionar Questão</span>
+              <span className="hidden sm:inline">Adicionar Questão</span>
+              <span className="sm:hidden">Questão</span>
             </button>
           </div>
         </header>
@@ -907,6 +1357,7 @@ function MedResidenciaShell({ onLockSite }: { onLockSite: () => void }) {
               flashcards={workspace.flashcards}
               simulados={workspace.simulados}
               tasks={workspace.tasks}
+              studySessions={workspace.studySessions ?? []}
               onNavigate={handleNavigate}
               onFilterSpecialtyInBank={handleFilterSpecialtyInBank}
               onOpenNewQuestion={() => handleOpenNewQuestion('single')}
@@ -919,6 +1370,7 @@ function MedResidenciaShell({ onLockSite }: { onLockSite: () => void }) {
               activityLog={workspace.activityLog}
               attempts={workspace.attempts}
               simulados={workspace.simulados}
+              studySessions={workspace.studySessions ?? []}
               onNavigate={handleNavigate}
             />
           )}
@@ -937,6 +1389,9 @@ function MedResidenciaShell({ onLockSite }: { onLockSite: () => void }) {
               onCreateTopicBox={handleCreateTopicBox}
               onDeleteTopicBox={handleDeleteTopicBox}
               onOpenErrorNotebook={handleOpenErrorNotebook}
+              onCreateFlashcardFromQuestion={handleCreateFlashcardFromQuestion}
+              onScheduleSpacedReviews={handleScheduleSpacedReviews}
+              onNavigate={handleNavigate}
             />
           )}
 
@@ -948,6 +1403,8 @@ function MedResidenciaShell({ onLockSite }: { onLockSite: () => void }) {
               onAnswerQuestion={handleAnswerQuestion}
               onToggleFlag={handleToggleFlag}
               onNavigate={handleNavigate}
+              onCreateFlashcardFromQuestion={handleCreateFlashcardFromQuestion}
+              onExportErrorPdf={handleExportErrorNotebookPdf}
             />
           )}
 
@@ -958,6 +1415,33 @@ function MedResidenciaShell({ onLockSite }: { onLockSite: () => void }) {
               onCompleteSimulado={handleCompleteSimulado}
               onOpenNewQuestion={() => handleOpenNewQuestion('single')}
               onOpenErrorNotebook={() => handleOpenErrorNotebook('todas')}
+              onCreateFlashcardFromQuestion={handleCreateFlashcardFromQuestion}
+              onNavigate={handleNavigate}
+            />
+          )}
+
+          {activeTab === 'pomodoro' && (
+            <PomodoroView
+              sessions={workspace.studySessions ?? []}
+              timer={liveTimerSnapshot}
+              lastCompletionNotice={timerCompletionNotice}
+              onDismissNotice={() => setTimerCompletionNotice(null)}
+              onChangeMode={handleTimerModeChange}
+              onChangeSpecialty={(spec) =>
+                setTimerState((prev) => ({ ...prev, specialty: spec }))
+              }
+              onChangeTopic={(topic) =>
+                setTimerState((prev) => ({ ...prev, topic }))
+              }
+              onChangePomodoroPreset={handleTimerPresetChange}
+              onSwitchPhase={handleTimerSwitchPhase}
+              onStartPause={handleTimerStartPause}
+              onReset={handleTimerReset}
+              onFinishAndLogTimer={handleFinishAndLogTimer}
+              onLogManualSession={handleLogStudySession}
+              onDeleteSession={handleDeleteStudySession}
+              onScheduleSpacedReviews={handleScheduleSpacedReviews}
+              onNavigate={handleNavigate}
             />
           )}
 
@@ -968,6 +1452,7 @@ function MedResidenciaShell({ onLockSite }: { onLockSite: () => void }) {
               onRateFlashcard={handleRateFlashcard}
               onCreateFlashcard={handleCreateFlashcard}
               onDeleteFlashcard={handleDeleteFlashcard}
+              onImportFlashcardsBatch={handleImportFlashcardsBatch}
               onCreateTopicBox={handleCreateTopicBox}
               onDeleteTopicBox={handleDeleteTopicBox}
             />
@@ -978,6 +1463,7 @@ function MedResidenciaShell({ onLockSite }: { onLockSite: () => void }) {
               notes={workspace.notes}
               onCreateNote={handleCreateNote}
               onDeleteNote={handleDeleteNote}
+              onExportNotesPdf={handleExportClinicalNotebookPdf}
             />
           )}
 
@@ -988,6 +1474,7 @@ function MedResidenciaShell({ onLockSite }: { onLockSite: () => void }) {
               onCreateTask={handleCreateTask}
               onToggleTask={handleToggleTask}
               onDeleteTask={handleDeleteTask}
+              onScheduleSpacedReviews={handleScheduleSpacedReviews}
             />
           )}
         </main>
@@ -1004,6 +1491,16 @@ function MedResidenciaShell({ onLockSite }: { onLockSite: () => void }) {
         onClose={() => setQuestionModalOpen(false)}
         onSaveSingle={handleSaveSingleQuestion}
         onImportBatch={handleImportQuestionsBatch}
+      />
+
+      {/* Global Backup & PDF Export Modal */}
+      <BackupExportModal
+        isOpen={backupModalOpen}
+        workspace={workspace}
+        onClose={() => setBackupModalOpen(false)}
+        onRestoreWorkspace={handleRestoreWorkspace}
+        onExportClinicalPdf={handleExportClinicalNotebookPdf}
+        onExportErrorPdf={handleExportErrorNotebookPdf}
       />
 
       {/* Global Entrar / Cadastrar Auth Modal */}
@@ -1051,6 +1548,7 @@ export default function App() {
           onUnlock={handleUnlockSite}
         />
       )}
+      <OfflineIndicator />
     </ErrorBoundary>
   );
 }

@@ -14,6 +14,8 @@ import type {
   SpecialtyMeta,
   SpecialtyStat,
   StudyActivityEntry,
+  StudySession,
+  StudySessionMode,
   StudyTask,
 } from '../types/study';
 import { DEFAULT_MEDICAL_CURRICULUM } from '../data/medicalCurriculum';
@@ -2285,4 +2287,324 @@ export function validateAuthCredentials(input: AuthCredentialsInput): string | n
 
   return null;
 }
+
+// ============================================================================
+// 1-CLICK ERROR -> FLASHCARD BUILDER
+// ============================================================================
+
+function clampTextWithEllipsis(value: string, maxLen: number): string {
+  const cleaned = value.replace(/\s+/g, ' ').trim();
+  if (cleaned.length <= maxLen) return cleaned;
+  return `${cleaned.slice(0, Math.max(0, maxLen - 1)).trimEnd()}…`;
+}
+
+export function buildFlashcardDraftFromQuestion(question: MedicalQuestion): {
+  front: string;
+  back: string;
+  specialty: SpecialtyId;
+  subarea: string;
+  topic: string;
+} {
+  const letters = ['A', 'B', 'C', 'D', 'E'] as const;
+  const subarea = clampTextWithEllipsis(
+    resolveQuestionSubarea(question),
+    FIELD_LIMITS.flashcardSubareaMax,
+  );
+  const topic = clampTextWithEllipsis(
+    resolveQuestionLessonTopic(question),
+    FIELD_LIMITS.flashcardTopicMax,
+  );
+
+  const headerTag = `${question.institution} ${question.year}`.trim();
+  const rawFront = headerTag
+    ? `[${headerTag}] ${question.vignette}`
+    : question.vignette;
+  const front = clampTextWithEllipsis(rawFront, FIELD_LIMITS.flashcardFrontMax);
+
+  const correctLetter = letters[question.correctIndex] ?? 'A';
+  const correctOption = (question.options[question.correctIndex] ?? '').trim();
+  const correctComment = (question.optionComments[question.correctIndex] ?? '').trim();
+  const takeaway = (question.keyTakeaway ?? '').trim();
+
+  const backParts: string[] = [];
+  if (correctOption) {
+    backParts.push(`Gabarito (${correctLetter}): ${correctOption}`);
+  }
+  if (takeaway) {
+    backParts.push(`Ponto-chave: ${takeaway}`);
+  }
+  if (correctComment && correctComment !== takeaway) {
+    backParts.push(correctComment);
+  }
+  const back = clampTextWithEllipsis(
+    backParts.join(' — ') || `Gabarito (${correctLetter})`,
+    FIELD_LIMITS.flashcardBackMax,
+  );
+
+  return {
+    front: front.length >= FIELD_LIMITS.flashcardFrontMin ? front : 'Revisar questão errada',
+    back: back.length >= FIELD_LIMITS.flashcardBackMin ? back : `Gabarito (${correctLetter})`,
+    specialty: question.specialty,
+    subarea: subarea.length >= FIELD_LIMITS.flashcardSubareaMin ? subarea : 'Geral',
+    topic: topic.length >= FIELD_LIMITS.flashcardTopicMin ? topic : 'Tema Geral',
+  };
+}
+
+// ============================================================================
+// POMODORO / NET STUDY HOURS ANALYTICS
+// ============================================================================
+
+export const STUDY_SESSION_LIMITS = {
+  minSeconds: 60,
+  maxSeconds: 43200, // 12 hours
+  topicMax: 100,
+} as const;
+
+export const VALID_STUDY_SESSION_MODES = new Set<StudySessionMode>([
+  'pomodoro',
+  'cronometro',
+  'manual',
+]);
+
+export function formatStudyDurationPtBr(totalSeconds: number): string {
+  const safe = Math.max(0, Math.round(totalSeconds));
+  const totalMinutes = Math.floor(safe / 60);
+  if (totalMinutes === 0) {
+    return safe > 0 ? '< 1 min' : '0 min';
+  }
+  const hours = Math.floor(totalMinutes / 60);
+  const mins = totalMinutes % 60;
+  if (hours === 0) {
+    return `${mins} min`;
+  }
+  if (mins === 0) {
+    return `${hours}h`;
+  }
+  return `${hours}h ${String(mins).padStart(2, '0')}min`;
+}
+
+export function validateStudySessionInput(input: {
+  specialty: SpecialtyId;
+  mode: StudySessionMode;
+  durationSeconds: number;
+  topic?: string;
+  studyDate: string;
+}): string | null {
+  if (!VALID_SPECIALTY_IDS.has(input.specialty)) {
+    return 'Selecione uma grande área médica válida.';
+  }
+  if (!VALID_STUDY_SESSION_MODES.has(input.mode)) {
+    return 'Modo de estudo inválido.';
+  }
+  if (
+    !Number.isFinite(input.durationSeconds) ||
+    input.durationSeconds < STUDY_SESSION_LIMITS.minSeconds
+  ) {
+    return 'Registre pelo menos 1 minuto de estudo líquido.';
+  }
+  if (input.durationSeconds > STUDY_SESSION_LIMITS.maxSeconds) {
+    return 'Uma sessão única pode ter no máximo 12 horas (720 minutos).';
+  }
+  const topic = (input.topic ?? '').trim();
+  if (topic.length > STUDY_SESSION_LIMITS.topicMax) {
+    return `O tema da sessão deve ter no máximo ${STUDY_SESSION_LIMITS.topicMax} caracteres.`;
+  }
+  if (!DATE_PATTERN.test(input.studyDate)) {
+    return 'Informe uma data válida no formato AAAA-MM-DD.';
+  }
+  return null;
+}
+
+export interface StudyHoursSpecialtyItem {
+  specialty: SpecialtyId;
+  label: string;
+  shortLabel: string;
+  accentColor: string;
+  seconds: number;
+  sessionCount: number;
+  sharePercent: number;
+}
+
+export interface StudyHoursAnalytics {
+  totalSeconds: number;
+  sessionCount: number;
+  averageSessionSeconds: number;
+  bySpecialty: StudyHoursSpecialtyItem[];
+  bySpecialtyMap: Record<SpecialtyId, StudyHoursSpecialtyItem>;
+  byMonthSeconds: Record<number, number>; // 0..11 for selected year
+  byYearSeconds: Record<number, number>;
+}
+
+export function aggregateStudyHoursAnalytics(
+  sessions: StudySession[] = [],
+  options: { year?: number; monthIndex?: number } = {},
+): StudyHoursAnalytics {
+  const byMonthSeconds: Record<number, number> = {};
+  for (let m = 0; m < 12; m += 1) byMonthSeconds[m] = 0;
+  const byYearSeconds: Record<number, number> = {};
+
+  const filtered: StudySession[] = [];
+  for (const s of sessions) {
+    if (!DATE_PATTERN.test(s.studyDate) || !VALID_SPECIALTY_IDS.has(s.specialty)) continue;
+    const secs = Math.max(0, Math.round(s.durationSeconds));
+    const yr = Number(s.studyDate.slice(0, 4));
+    const monthIdx = Number(s.studyDate.slice(5, 7)) - 1;
+
+    byYearSeconds[yr] = (byYearSeconds[yr] ?? 0) + secs;
+    if (options.year !== undefined && yr === options.year && monthIdx >= 0 && monthIdx <= 11) {
+      byMonthSeconds[monthIdx] = (byMonthSeconds[monthIdx] ?? 0) + secs;
+    }
+
+    if (options.year !== undefined && yr !== options.year) continue;
+    if (options.monthIndex !== undefined && monthIdx !== options.monthIndex) continue;
+    filtered.push(s);
+  }
+
+  const secondsBySpec = createEmptyAreaMap();
+  const countBySpec = createEmptyAreaMap();
+  let totalSeconds = 0;
+
+  for (const s of filtered) {
+    const secs = Math.max(0, Math.round(s.durationSeconds));
+    totalSeconds += secs;
+    secondsBySpec[s.specialty] += secs;
+    countBySpec[s.specialty] += 1;
+  }
+
+  const bySpecialty: StudyHoursSpecialtyItem[] = SPECIALTIES.map((spec) => {
+    const secs = secondsBySpec[spec.id];
+    return {
+      specialty: spec.id,
+      label: spec.label,
+      shortLabel: spec.shortLabel,
+      accentColor: spec.accentColor,
+      seconds: secs,
+      sessionCount: countBySpec[spec.id],
+      sharePercent: totalSeconds > 0 ? Math.round((secs / totalSeconds) * 100) : 0,
+    };
+  });
+
+  const bySpecialtyMap = bySpecialty.reduce(
+    (acc, item) => {
+      acc[item.specialty] = item;
+      return acc;
+    },
+    {} as Record<SpecialtyId, StudyHoursSpecialtyItem>,
+  );
+
+  return {
+    totalSeconds,
+    sessionCount: filtered.length,
+    averageSessionSeconds:
+      filtered.length > 0 ? Math.round(totalSeconds / filtered.length) : 0,
+    bySpecialty,
+    bySpecialtyMap,
+    byMonthSeconds,
+    byYearSeconds,
+  };
+}
+
+// ============================================================================
+// AUTOMATIC SPACED REVIEW SCHEDULER (1 / 7 / 15 / 30 DAYS IN CRONOGRAMA 2027)
+// ============================================================================
+
+export const SPACED_REVIEW_INTERVALS = [1, 7, 15, 30] as const;
+
+export function resolveAnchorDateForPlanner(dateStr?: string): string {
+  if (dateStr && isValidCalendarDateForYear(dateStr, PLANNER_YEAR)) {
+    return dateStr;
+  }
+  const today = getLocalDateString();
+  if (isValidCalendarDateForYear(today, PLANNER_YEAR)) {
+    return today;
+  }
+  return `${PLANNER_YEAR}-01-01`;
+}
+
+export function buildSpacedReviewTasks(input: {
+  topic: string;
+  specialty: SpecialtyId;
+  baseDate?: string;
+  durationMinutes?: number;
+}): Omit<StudyTask, 'id' | 'completed'>[] {
+  const cleanTopic = input.topic.replace(/\s+/g, ' ').trim() || 'Tema estudado';
+  const anchor = resolveAnchorDateForPlanner(input.baseDate);
+  const safeDuration = Math.min(
+    FIELD_LIMITS.taskDurationMax,
+    Math.max(FIELD_LIMITS.taskDurationMin, Math.round(input.durationMinutes ?? 30)),
+  );
+  const maxDate = `${PLANNER_YEAR}-12-31`;
+
+  return SPACED_REVIEW_INTERVALS.map((offsetDays) => {
+    const rawDate = addDaysToDateString(anchor, offsetDays);
+    const scheduledDate = rawDate > maxDate ? maxDate : rawDate;
+    const prefix = `Revisão ${offsetDays}d: `;
+    const maxTopicChars = FIELD_LIMITS.taskTitleMax - prefix.length;
+    const title = `${prefix}${clampTextWithEllipsis(cleanTopic, maxTopicChars)}`;
+
+    return {
+      title,
+      specialty: input.specialty,
+      dayOfWeek: getDayOfWeekFromDateString(scheduledDate),
+      scheduledDate,
+      durationMinutes: safeDuration,
+    };
+  });
+}
+
+export function isSpacedReviewTaskTitle(title: string): boolean {
+  return /^revis[aã]o\s+\d+\s*d\s*:/i.test(title.trim());
+}
+
+export function deduplicateSpacedReviewTasks(
+  existingTasks: Pick<StudyTask, 'title' | 'dayOfWeek' | 'scheduledDate'>[],
+  candidates: Omit<StudyTask, 'id' | 'completed'>[],
+): Omit<StudyTask, 'id' | 'completed'>[] {
+  const existingKeys = new Set<string>();
+  for (const task of existingTasks) {
+    const dateKey = resolveTaskScheduledDate(task);
+    const titleKey = normalizeTopicKey(task.title);
+    existingKeys.add(`${dateKey}::${titleKey}`);
+  }
+
+  return candidates.filter((cand) => {
+    const key = `${cand.scheduledDate}::${normalizeTopicKey(cand.title)}`;
+    if (existingKeys.has(key)) return false;
+    existingKeys.add(key);
+    return true;
+  });
+}
+
+export function calculateDashboardStudyHours(
+  sessions: StudySession[] = [],
+  todayStr: string = getLocalDateString(),
+): {
+  todaySeconds: number;
+  weekSeconds: number;
+  monthSeconds: number;
+} {
+  const { start: weekStart, end: weekEnd } = getWeekBoundsForDate(todayStr);
+  const monthPrefix = todayStr.slice(0, 7);
+
+  let todaySeconds = 0;
+  let weekSeconds = 0;
+  let monthSeconds = 0;
+
+  for (const s of sessions) {
+    if (!DATE_PATTERN.test(s.studyDate)) continue;
+    const secs = Math.max(0, Math.round(s.durationSeconds));
+    if (s.studyDate === todayStr) {
+      todaySeconds += secs;
+    }
+    if (s.studyDate >= weekStart && s.studyDate <= weekEnd) {
+      weekSeconds += secs;
+    }
+    if (s.studyDate.startsWith(monthPrefix)) {
+      monthSeconds += secs;
+    }
+  }
+
+  return { todaySeconds, weekSeconds, monthSeconds };
+}
+
 

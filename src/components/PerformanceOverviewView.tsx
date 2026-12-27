@@ -3,6 +3,7 @@ import {
   BarChart3,
   BookOpen,
   Calendar,
+  Clock,
   Layers,
   Timer,
 } from 'lucide-react';
@@ -11,12 +12,15 @@ import type {
   QuestionAttempt,
   SimuladoResult,
   StudyActivityEntry,
+  StudySession,
 } from '../types/study';
 import {
   SPECIALTIES,
   SPECIALTY_MAP,
+  aggregateStudyHoursAnalytics,
   buildQuestionsChartSeries,
   buildYearlyPerformanceAnalytics,
+  formatStudyDurationPtBr,
   getLocalDateString,
 } from '../utils/studyEngine';
 
@@ -24,6 +28,7 @@ interface PerformanceOverviewViewProps {
   activityLog: StudyActivityEntry[];
   attempts: Record<string, QuestionAttempt>;
   simulados: SimuladoResult[];
+  studySessions?: StudySession[];
   onNavigate: (tab: ActiveTab) => void;
 }
 
@@ -39,6 +44,7 @@ export const PerformanceOverviewView: React.FC<PerformanceOverviewViewProps> = (
   activityLog,
   attempts,
   simulados,
+  studySessions = [],
   onNavigate,
 }) => {
   const today = getLocalDateString();
@@ -64,6 +70,34 @@ export const PerformanceOverviewView: React.FC<PerformanceOverviewViewProps> = (
     analytics.byYear[selectedYear] ?? analytics.byYear[analytics.availableYears[0]];
   const activeMonthRow =
     activeYearSummary?.months[selectedMonthIndex] ?? activeYearSummary?.months[0];
+
+  const studyHoursForScope = useMemo(
+    () =>
+      aggregateStudyHoursAnalytics(
+        studySessions,
+        breakdownMode === 'mensal' && activeYearSummary
+          ? { year: activeYearSummary.year }
+          : {},
+      ),
+    [studySessions, breakdownMode, activeYearSummary],
+  );
+
+  const studyHoursYearMeta = useMemo(
+    () =>
+      aggregateStudyHoursAnalytics(studySessions, {
+        year: activeYearSummary?.year ?? selectedYear,
+      }),
+    [studySessions, activeYearSummary?.year, selectedYear],
+  );
+
+  const activeMonthStudyHours = useMemo(
+    () =>
+      aggregateStudyHoursAnalytics(studySessions, {
+        year: activeYearSummary?.year ?? selectedYear,
+        monthIndex: selectedMonthIndex,
+      }),
+    [studySessions, activeYearSummary?.year, selectedYear, selectedMonthIndex],
+  );
 
   const chartData = useMemo(
     () =>
@@ -186,11 +220,11 @@ export const PerformanceOverviewView: React.FC<PerformanceOverviewViewProps> = (
         </div>
       </div>
 
-      {/* Selected Year 4-KPI Summary Strip */}
+      {/* Selected Year 5-KPI Summary Strip (including Net Study Hours) */}
       {activeYearSummary && (
         <section
           aria-label={`Resumo anual de ${activeYearSummary.year}`}
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 bg-[#121216] border border-zinc-800 rounded-xl divide-y sm:divide-y-0 sm:divide-x divide-zinc-800"
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 bg-[#121216] border border-zinc-800 rounded-xl divide-y sm:divide-y-0 sm:divide-x divide-zinc-800"
         >
           <div className="p-5">
             <div className="text-xs font-medium text-zinc-400">
@@ -292,8 +326,87 @@ export const PerformanceOverviewView: React.FC<PerformanceOverviewViewProps> = (
               );
             })()}
           </div>
+
+          <div className="p-5">
+            <div className="text-xs font-medium text-zinc-400">
+              Horas Líquidas ({breakdownMode === 'mensal' ? activeYearSummary.year : 'Acumulado'})
+            </div>
+            <div
+              data-testid="overview-net-hours-kpi"
+              className="mt-2 flex items-baseline gap-2"
+            >
+              <span className="text-2xl font-bold font-mono tabular-nums text-zinc-50">
+                {formatStudyDurationPtBr(studyHoursForScope.totalSeconds)}
+              </span>
+            </div>
+            <div className="mt-1.5 text-xs text-zinc-500 tabular-nums">
+              {studyHoursForScope.sessionCount}{' '}
+              {studyHoursForScope.sessionCount === 1 ? 'sessão registrada' : 'sessões registradas'}
+            </div>
+          </div>
         </section>
       )}
+
+      {/* Horas Líquidas por Grande Área */}
+      <section
+        aria-label="Horas líquidas por grande área médica"
+        className="bg-[#121216] border border-zinc-800 rounded-xl p-6 space-y-4"
+      >
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 className="text-base font-semibold text-zinc-50">
+              Horas Líquidas por Grande Área ({breakdownMode === 'mensal' && activeYearSummary ? activeYearSummary.year : 'Acumulado'})
+            </h2>
+            <p className="text-xs text-zinc-400 mt-0.5">
+              Tempo real cronometrado no Pomodoro, Cronômetro Livre ou Registro Manual.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => onNavigate('pomodoro')}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-zinc-200 bg-[#18181D] border border-zinc-700 rounded-lg hover:border-red-500/50 hover:text-white transition-colors self-start sm:self-auto shrink-0 cursor-pointer"
+          >
+            <Clock className="w-3.5 h-3.5 text-red-400" />
+            <span>Abrir Cronômetro / Pomodoro</span>
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          {studyHoursForScope.bySpecialty.map((item) => (
+            <div
+              key={item.specialty}
+              className="relative bg-[#18181D] border border-zinc-800 rounded-lg p-4 overflow-hidden space-y-2"
+            >
+              <div
+                aria-hidden="true"
+                className="absolute inset-x-0 top-0 h-[2px]"
+                style={{ backgroundColor: item.accentColor }}
+              />
+              <div className="text-xs font-semibold text-zinc-200 truncate">{item.shortLabel}</div>
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="text-lg font-bold font-mono tabular-nums text-zinc-50">
+                  {formatStudyDurationPtBr(item.seconds)}
+                </span>
+                <span className="text-xs font-mono tabular-nums text-zinc-400">
+                  {item.sharePercent}%
+                </span>
+              </div>
+              <div className="h-1.5 w-full bg-zinc-800 rounded-full overflow-hidden">
+                <div
+                  className="h-full rounded-full"
+                  style={{
+                    width: `${item.sharePercent}%`,
+                    backgroundColor: item.accentColor,
+                  }}
+                />
+              </div>
+              <div className="text-[11px] font-mono tabular-nums text-zinc-500">
+                {item.sessionCount} {item.sessionCount === 1 ? 'sessão' : 'sessões'}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
 
       {/* =====================================================================
           VIEW 1: POR MÊS (12 Meses do Ano Selecionado + Detalhe do Mês)
@@ -326,7 +439,8 @@ export const PerformanceOverviewView: React.FC<PerformanceOverviewViewProps> = (
                     <th className="py-3 px-4">Aproveitamento</th>
                     <th className="py-3 px-4 text-right">Questões</th>
                     <th className="py-3 px-4 text-right">Simulados</th>
-                    <th className="py-3 px-5 text-right">Revisão Espaçada</th>
+                    <th className="py-3 px-4 text-right">Revisão Espaçada</th>
+                    <th className="py-3 px-5 text-right">Horas Líquidas</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-zinc-800/70 text-sm">
@@ -409,11 +523,22 @@ export const PerformanceOverviewView: React.FC<PerformanceOverviewViewProps> = (
                           )}
                         </td>
 
-                        <td className="py-3.5 px-5 text-right font-mono tabular-nums text-xs sm:text-sm whitespace-nowrap">
+                        <td className="py-3.5 px-4 text-right font-mono tabular-nums text-xs sm:text-sm whitespace-nowrap">
                           <span className={row.metrics.flashcardReviews > 0 ? 'text-red-400 font-semibold' : 'text-zinc-600'}>
                             {row.metrics.flashcardReviews}
                           </span>
                           <span className="text-zinc-500 text-xs ml-1">rev.</span>
+                        </td>
+
+                        <td className="py-3.5 px-5 text-right font-mono tabular-nums text-xs sm:text-sm whitespace-nowrap">
+                          {(() => {
+                            const mSecs = studyHoursYearMeta.byMonthSeconds[row.monthIndex] ?? 0;
+                            return (
+                              <span className={mSecs > 0 ? 'text-zinc-100 font-semibold' : 'text-zinc-600'}>
+                                {mSecs > 0 ? formatStudyDurationPtBr(mSecs) : '—'}
+                              </span>
+                            );
+                          })()}
                         </td>
                       </tr>
                     );
@@ -437,7 +562,10 @@ export const PerformanceOverviewView: React.FC<PerformanceOverviewViewProps> = (
                   <p className="text-xs text-zinc-400 mt-0.5 tabular-nums">
                     {activeMonthRow.metrics.questionsAnswered} questões ·{' '}
                     {activeMonthRow.metrics.simuladosCount} simulados ·{' '}
-                    {activeMonthRow.metrics.flashcardReviews} revisões espaçadas
+                    {activeMonthRow.metrics.flashcardReviews} revisões espaçadas ·{' '}
+                    <span className="text-zinc-200 font-mono">
+                      {formatStudyDurationPtBr(activeMonthStudyHours.totalSeconds)} líquidas
+                    </span>
                   </p>
                 </div>
 
@@ -464,6 +592,7 @@ export const PerformanceOverviewView: React.FC<PerformanceOverviewViewProps> = (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
                 {SPECIALTIES.map((spec) => {
                   const s = activeMonthRow.metrics.bySpecialty[spec.id];
+                  const specHours = activeMonthStudyHours.bySpecialtyMap[spec.id];
                   const meta = SPECIALTY_MAP[spec.id];
                   return (
                     <div
@@ -488,6 +617,12 @@ export const PerformanceOverviewView: React.FC<PerformanceOverviewViewProps> = (
                       </div>
                       <div className="mt-1 text-[11px] font-mono tabular-nums text-zinc-500">
                         {formatHitsMisses(s.correct, s.incorrect)}
+                      </div>
+                      <div className="mt-2 pt-2 border-t border-zinc-800/80 flex items-center justify-between text-[11px] font-mono tabular-nums text-zinc-400">
+                        <span>Horas líquidas</span>
+                        <span className={specHours.seconds > 0 ? 'text-zinc-200 font-semibold' : 'text-zinc-600'}>
+                          {specHours.seconds > 0 ? formatStudyDurationPtBr(specHours.seconds) : '—'}
+                        </span>
                       </div>
                     </div>
                   );
@@ -578,6 +713,21 @@ export const PerformanceOverviewView: React.FC<PerformanceOverviewViewProps> = (
                         {m.flashcardReviews}
                       </div>
                       <div className="mt-0.5 text-[11px] text-zinc-500">flashcards revisados</div>
+                    </div>
+
+                    <div className="col-span-2 bg-[#18181D] border border-zinc-800/90 rounded-lg p-3.5 flex items-center justify-between gap-3">
+                      <div>
+                        <div className="text-xs text-zinc-400 inline-flex items-center gap-1">
+                          <Clock className="w-3 h-3 text-red-400" />
+                          <span>Horas Líquidas em {year}</span>
+                        </div>
+                        <div className="mt-0.5 text-[11px] text-zinc-500">
+                          Pomodoro, cronômetro livre e registros manuais
+                        </div>
+                      </div>
+                      <div className="text-xl font-bold font-mono tabular-nums text-zinc-50">
+                        {formatStudyDurationPtBr(studyHoursYearMeta.byYearSeconds[year] ?? 0)}
+                      </div>
                     </div>
                   </div>
                 </div>

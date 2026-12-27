@@ -23,6 +23,7 @@ import type {
   SimuladoResult,
   SpecialtyId,
   StudyActivityEntry,
+  StudySession,
   StudyTask,
   UserStudyProfile,
 } from '../types/study';
@@ -30,12 +31,14 @@ import {
   FIELD_LIMITS,
   SPECIALTY_MAP,
   calculateDashboardPeriodStats,
+  calculateDashboardStudyHours,
   calculateOverallStats,
   calculateQuestionStreak,
   calculateSpecialtyStats,
   calculateWeeklyStudyProgress,
   daysUntilDate,
   formatDurationMMSS,
+  formatStudyDurationPtBr,
   getLocalDateString,
   getWeakestSpecialty,
   isCardDue,
@@ -50,6 +53,7 @@ interface DashboardViewProps {
   flashcards: Flashcard[];
   simulados: SimuladoResult[];
   tasks: StudyTask[];
+  studySessions?: StudySession[];
   onNavigate: (tab: ActiveTab) => void;
   onFilterSpecialtyInBank: (specialty: SpecialtyId) => void;
   onOpenNewQuestion: () => void;
@@ -67,6 +71,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   flashcards,
   simulados,
   tasks,
+  studySessions = [],
   onNavigate,
   onFilterSpecialtyInBank,
   onOpenNewQuestion,
@@ -90,6 +95,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   ];
   const streak = calculateQuestionStreak(attempts, simulados, mergedQuestionDates, today);
   const periodStats = calculateDashboardPeriodStats(activityLog, attempts, simulados, today);
+  const studyHours = calculateDashboardStudyHours(studySessions, today);
   const specialtyStats = calculateSpecialtyStats(questions, attempts);
   const weakest = getWeakestSpecialty(specialtyStats);
   const dueFlashcards = flashcards.filter((c) => isCardDue(c, today));
@@ -663,6 +669,26 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     </div>
                     <div className="text-xs text-zinc-400 tabular-nums">
                       {dueFlashcards.length} pendentes para hoje
+                    </div>
+                  </div>
+                </div>
+                <ArrowRight className="w-4 h-4 text-zinc-500 shrink-0" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onNavigate('pomodoro')}
+                className="w-full flex items-center justify-between px-3.5 py-2.5 text-left rounded-lg bg-[#18181D] border border-zinc-800 hover:border-red-500/40 hover:bg-[#1E1A1C] transition-colors cursor-pointer"
+              >
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <Clock className="w-4 h-4 text-red-400 shrink-0" />
+                  <div className="min-w-0">
+                    <div className="text-sm font-medium text-zinc-100 truncate">
+                      Foco &amp; Pomodoro
+                    </div>
+                    <div className="text-xs text-zinc-400 font-mono tabular-nums">
+                      Hoje: {formatStudyDurationPtBr(studyHours.todaySeconds)} · Semana:{' '}
+                      {formatStudyDurationPtBr(studyHours.weekSeconds)}
                     </div>
                   </div>
                 </div>

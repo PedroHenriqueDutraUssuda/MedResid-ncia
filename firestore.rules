@@ -282,6 +282,24 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidStudySession(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'specialty', 'mode', 'topic', 'durationSeconds', 'studyDate', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'specialty', 'mode', 'topic', 'durationSeconds', 'studyDate', 'createdAt'
+        ])
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && isValidId(data.ownerId)
+        && isValidSpecialty(data.specialty)
+        && data.mode in ['pomodoro', 'cronometro', 'manual']
+        && data.topic is string && data.topic.size() <= 100
+        && data.durationSeconds is number && data.durationSeconds >= 60 && data.durationSeconds <= 43200
+        && isValidDateStr(data.studyDate)
+        && data.createdAt is timestamp;
+    }
+
     // ======================== COLLECTION RULES ========================
 
     // 1. User Study Profile (Master Parent Document)
@@ -466,6 +484,19 @@ service cloud.firestore {
             ])
           );
         allow delete: if isVerifiedOwner(userId) && isValidId(taskId) && existing().ownerId == request.auth.uid;
+      }
+
+      // 8. Logged Net Study Hours Sessions (Pomodoro / Stopwatch / Manual)
+      match /studySessions/{sessionId} {
+        allow get: if isOwner(userId) && isValidId(sessionId) && resource.data.ownerId == request.auth.uid;
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(sessionId)
+          && isValidStudySession(incoming(), userId)
+          && incoming().createdAt == request.time
+          && hasParentProfile(userId);
+        allow update: if false;
+        allow delete: if isVerifiedOwner(userId) && isValidId(sessionId) && existing().ownerId == request.auth.uid;
       }
     }
   }

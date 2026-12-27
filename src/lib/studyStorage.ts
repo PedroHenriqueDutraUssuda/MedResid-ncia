@@ -20,6 +20,7 @@ import type {
   QuestionAttempt,
   SimuladoResult,
   StudyActivityEntry,
+  StudySession,
   StudyTask,
   UserStudyProfile,
 } from '../types/study';
@@ -53,6 +54,7 @@ export interface LocalWorkspaceState {
   simulados: SimuladoResult[];
   notes: ClinicalNote[];
   tasks: StudyTask[];
+  studySessions: StudySession[];
   demoContentCleared?: boolean;
 }
 
@@ -91,6 +93,7 @@ export function getDefaultLocalWorkspace(): LocalWorkspaceState {
     simulados: [...INITIAL_SIMULADOS],
     notes: createInitialNotes(today),
     tasks: createInitialStudyTasks(),
+    studySessions: [],
     demoContentCleared: true,
   };
 }
@@ -180,6 +183,19 @@ export function loadLocalWorkspace(): LocalWorkspaceState {
       simulados: Array.isArray(parsed.simulados) ? parsed.simulados : defaults.simulados,
       notes: Array.isArray(parsed.notes) ? parsed.notes : defaults.notes,
       tasks: normalizedTasks,
+      studySessions: Array.isArray(parsed.studySessions)
+        ? parsed.studySessions.filter(
+            (s): s is StudySession =>
+              Boolean(
+                s &&
+                  typeof s.id === 'string' &&
+                  typeof s.durationSeconds === 'number' &&
+                  s.durationSeconds >= 60 &&
+                  typeof s.studyDate === 'string' &&
+                  DATE_PATTERN.test(s.studyDate),
+              ),
+          )
+        : [],
       demoContentCleared: true,
     };
   } catch {
@@ -272,8 +288,9 @@ export async function fetchUserWorkspaceFromFirestore(
   const simuladosPath = `users/${uid}/simulados`;
   const notesPath = `users/${uid}/notes`;
   const tasksPath = `users/${uid}/studyTasks`;
+  const sessionsPath = `users/${uid}/studySessions`;
 
-  const [qSnap, bSnap, aSnap, fSnap, sSnap, nSnap, tSnap] = await Promise.all([
+  const [qSnap, bSnap, aSnap, fSnap, sSnap, nSnap, tSnap, sessSnap] = await Promise.all([
     getDocs(query(collection(db, questionsPath), where('ownerId', '==', uid), limit(200))).catch(
       (err) => handleFirestoreError(err, OperationType.LIST, questionsPath),
     ),
@@ -294,6 +311,9 @@ export async function fetchUserWorkspaceFromFirestore(
     ),
     getDocs(query(collection(db, tasksPath), where('ownerId', '==', uid), limit(100))).catch(
       (err) => handleFirestoreError(err, OperationType.LIST, tasksPath),
+    ),
+    getDocs(query(collection(db, sessionsPath), where('ownerId', '==', uid), limit(200))).catch(
+      (err) => handleFirestoreError(err, OperationType.LIST, sessionsPath),
     ),
   ]);
 
@@ -426,6 +446,21 @@ export async function fetchUserWorkspaceFromFirestore(
     };
   });
 
+  const studySessions: StudySession[] = sessSnap.docs
+    .map((d) => {
+      const data = d.data();
+      return {
+        id: d.id,
+        specialty: data.specialty,
+        mode: data.mode ?? 'pomodoro',
+        topic: String(data.topic ?? ''),
+        durationSeconds: Number(data.durationSeconds ?? 0),
+        studyDate: String(data.studyDate ?? getLocalDateString()),
+      };
+    })
+    .filter((s) => s.durationSeconds >= 60)
+    .sort((a, b) => b.studyDate.localeCompare(a.studyDate));
+
   return {
     profile,
     questions,
@@ -435,6 +470,7 @@ export async function fetchUserWorkspaceFromFirestore(
     simulados,
     notes: notes.length > 0 ? notes : undefined,
     tasks: tasks.length > 0 ? tasks : undefined,
+    studySessions: studySessions.length > 0 ? studySessions : undefined,
   };
 }
 
@@ -722,3 +758,37 @@ export async function deleteStudyTaskFromFirestore(uid: string, taskId: string):
     handleFirestoreError(error, OperationType.DELETE, path);
   }
 }
+
+export async function saveStudySessionToFirestore(
+  uid: string,
+  session: StudySession,
+): Promise<void> {
+  const path = `users/${uid}/studySessions/${session.id}`;
+  const ref = doc(db, 'users', uid, 'studySessions', session.id);
+  try {
+    await setDoc(ref, {
+      ownerId: uid,
+      specialty: session.specialty,
+      mode: session.mode,
+      topic: session.topic.slice(0, 100),
+      durationSeconds: Math.min(43200, Math.max(60, Math.round(session.durationSeconds))),
+      studyDate: session.studyDate,
+      createdAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, path);
+  }
+}
+
+export async function deleteStudySessionFromFirestore(
+  uid: string,
+  sessionId: string,
+): Promise<void> {
+  const path = `users/${uid}/studySessions/${sessionId}`;
+  try {
+    await deleteDoc(doc(db, 'users', uid, 'studySessions', sessionId));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+

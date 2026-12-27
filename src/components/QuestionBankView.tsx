@@ -3,6 +3,7 @@ import {
   ArrowLeft,
   Bookmark,
   BookOpen,
+  CalendarPlus,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
@@ -12,6 +13,7 @@ import {
   FolderPlus,
   Layers,
   ListFilter,
+  Maximize2,
   Pencil,
   RotateCcw,
   Scissors,
@@ -20,7 +22,9 @@ import {
   X,
   XCircle,
 } from 'lucide-react';
+import { QuestionFocusSolver } from './QuestionFocusSolver';
 import type {
+  ActiveTab,
   CustomTopicBox,
   DifficultyLevel,
   MedicalQuestion,
@@ -61,6 +65,14 @@ interface QuestionBankViewProps {
   }) => void;
   onDeleteTopicBox: (boxId: string) => void;
   onOpenErrorNotebook?: (specialty?: SpecialtyId) => void;
+  onCreateFlashcardFromQuestion?: (question: MedicalQuestion) => boolean;
+  onScheduleSpacedReviews?: (input: {
+    topic: string;
+    specialty: SpecialtyId;
+    baseDate?: string;
+    durationMinutes?: number;
+  }) => number;
+  onNavigate?: (tab: ActiveTab) => void;
 }
 
 const OPTION_LETTERS = ['A', 'B', 'C', 'D', 'E'] as const;
@@ -86,8 +98,15 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
   onCreateTopicBox,
   onDeleteTopicBox,
   onOpenErrorNotebook,
+  onCreateFlashcardFromQuestion,
+  onScheduleSpacedReviews,
+  onNavigate,
 }) => {
   const [browseMode, setBrowseMode] = useState<BankBrowseMode>('caixas');
+  const [createdFlashcardIds, setCreatedFlashcardIds] = useState<Record<string, boolean>>({});
+  const [scheduledReviewNotice, setScheduledReviewNotice] = useState<string | null>(null);
+  const [focusSolverOpen, setFocusSolverOpen] = useState(false);
+  const [focusOpenedFromCard, setFocusOpenedFromCard] = useState(false);
 
   // 3-Level Drill-Down Navigation State (Grande Área -> Subárea -> Tema da Aula)
   const [selectedArea, setSelectedArea] = useState<SpecialtyId | null>(
@@ -246,12 +265,16 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
     setNewBoxError(null);
   };
 
-  const goToLessonTopic = (lessonKey: string) => {
+  const goToLessonTopic = (lessonKey: string, hasQuestions = false) => {
     setSelectedLessonKey(lessonKey);
     setViewingAllInSubarea(false);
     setCreatingType(null);
     setNewBoxName('');
     setNewBoxError(null);
+    if (hasQuestions) {
+      setFocusOpenedFromCard(true);
+      setFocusSolverOpen(true);
+    }
   };
 
   const handleGoBackOneLevel = () => {
@@ -370,6 +393,31 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
     if (!activeQuestion || pendingOption === null) return;
     onAnswerQuestion(activeQuestion, pendingOption);
     setIsRetrying(false);
+
+    if (onScheduleSpacedReviews && filteredQuestions.length > 0) {
+      const allCompleted = filteredQuestions.every((q) => {
+        if (q.id === activeQuestion.id) return true;
+        const att = attempts[q.id];
+        return Boolean(att && att.attemptsCount > 0 && att.selectedIndex >= 0);
+      });
+      if (allCompleted) {
+        const topicName =
+          activeLessonNode?.name ??
+          activeSubareaNode?.name ??
+          resolveQuestionLessonTopic(activeQuestion);
+        const spec = activeAreaNode?.specialty ?? activeQuestion.specialty;
+        const count = onScheduleSpacedReviews({
+          topic: topicName,
+          specialty: spec,
+          durationMinutes: 30,
+        });
+        if (count > 0) {
+          setScheduledReviewNotice(
+            `Bloco concluído! Revisões automáticas (1 / 7 / 15 / 30 dias) agendadas para "${topicName}" no Cronograma 2027.`,
+          );
+        }
+      }
+    }
   };
 
   const handleStartRetry = () => {
@@ -442,7 +490,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
             className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-zinc-200 bg-[#18181D] border border-zinc-700 rounded-lg hover:border-red-500/50 hover:bg-zinc-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <FileJson className="w-4 h-4 text-red-400" />
-            <span>Importar JSON</span>
+            <span>Importar em Lote</span>
           </button>
         </div>
       </div>
@@ -835,7 +883,11 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                 {activeSubareaNode.totalQuestions > 0 && (
                   <button
                     type="button"
-                    onClick={() => setViewingAllInSubarea(true)}
+                    onClick={() => {
+                      setViewingAllInSubarea(true);
+                      setFocusOpenedFromCard(true);
+                      setFocusSolverOpen(true);
+                    }}
                     className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-zinc-200 bg-[#18181D] border border-zinc-700 rounded-lg hover:border-red-500/50 hover:bg-zinc-800 transition-colors whitespace-nowrap cursor-pointer"
                   >
                     <BookOpen className="w-3.5 h-3.5 text-red-400" />
@@ -955,7 +1007,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                   >
                     <button
                       type="button"
-                      onClick={() => goToLessonTopic(topic.key)}
+                      onClick={() => goToLessonTopic(topic.key, topic.totalQuestions > 0)}
                       className="flex-1 text-left p-5 flex flex-col justify-between gap-4 cursor-pointer"
                     >
                       <div className="flex items-start justify-between gap-3 pr-6">
@@ -1255,7 +1307,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                       className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-zinc-200 bg-[#18181D] border border-zinc-700 rounded-lg hover:bg-zinc-800 transition-colors cursor-pointer"
                     >
                       <FileJson className="w-4 h-4 text-red-400" />
-                      <span>Importar lote em JSON</span>
+                      <span>Importar em lote (Texto / CSV / JSON)</span>
                     </button>
                   )}
                 </div>
@@ -1286,7 +1338,11 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                       <li key={q.id}>
                         <button
                           type="button"
-                          onClick={() => handleSelectQuestion(q.id)}
+                          onClick={() => {
+                            handleSelectQuestion(q.id);
+                            setFocusOpenedFromCard(false);
+                            setFocusSolverOpen(true);
+                          }}
                           className={`w-full text-left px-4 py-3.5 transition-colors cursor-pointer ${
                             isSelected ? 'bg-red-600/12' : 'hover:bg-zinc-900/70'
                           }`}
@@ -1342,7 +1398,41 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                       </h2>
                     </div>
 
-                    <div className="flex items-center gap-1.5 shrink-0">
+                    <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setFocusOpenedFromCard(false);
+                          setFocusSolverOpen(true);
+                        }}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-[#DC2626] rounded-lg hover:bg-[#B91C1C] transition-colors cursor-pointer"
+                      >
+                        <Maximize2 className="w-3.5 h-3.5" />
+                        <span>Responder em tela cheia</span>
+                      </button>
+                      {onScheduleSpacedReviews && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const lessonName = resolveQuestionLessonTopic(activeQuestion);
+                            const count = onScheduleSpacedReviews({
+                              topic: lessonName,
+                              specialty: activeQuestion.specialty,
+                              durationMinutes: 30,
+                            });
+                            if (count > 0) {
+                              setScheduledReviewNotice(
+                                `Revisões 1 / 7 / 15 / 30 dias agendadas para "${lessonName}" no Cronograma 2027.`,
+                              );
+                            }
+                          }}
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-zinc-700 bg-[#18181D] text-zinc-200 hover:border-red-500/50 hover:text-white transition-colors cursor-pointer"
+                          title="Agendar revisões automáticas de 1, 7, 15 e 30 dias deste tema no Cronograma 2027"
+                        >
+                          <CalendarPlus className="w-3.5 h-3.5 text-red-400" />
+                          <span>Revisões 1/7/15/30d</span>
+                        </button>
+                      )}
                       <button
                         type="button"
                         onClick={() => onToggleFlag(activeQuestion)}
@@ -1378,6 +1468,34 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                       </button>
                     </div>
                   </div>
+
+                  {scheduledReviewNotice && (
+                    <div
+                      role="status"
+                      className="p-3 bg-emerald-500/10 border border-emerald-500/35 rounded-lg flex flex-wrap items-center justify-between gap-2 text-xs text-emerald-200"
+                    >
+                      <span>{scheduledReviewNotice}</span>
+                      <div className="flex items-center gap-3">
+                        {onNavigate && (
+                          <button
+                            type="button"
+                            onClick={() => onNavigate('cronograma')}
+                            className="font-semibold text-emerald-300 underline hover:text-white cursor-pointer"
+                          >
+                            Abrir Cronograma 2027
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => setScheduledReviewNotice(null)}
+                          aria-label="Fechar aviso de revisão"
+                          className="text-emerald-300/80 hover:text-white cursor-pointer"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  )}
 
                   {confirmDeleteId === activeQuestion.id && (
                     <div className="p-3.5 bg-rose-500/10 border border-rose-500/35 rounded-lg flex flex-wrap items-center justify-between gap-3">
@@ -1555,18 +1673,59 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                               : `Resposta incorreta — Você marcou ${OPTION_LETTERS[activeAttempt.selectedIndex]}, mas o gabarito é ${OPTION_LETTERS[activeQuestion.correctIndex]}`}
                           </div>
                           {!activeAttempt.isCorrect && (
-                            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-rose-200/90">
-                              <span>
-                                Adicionada automaticamente ao Caderno de Erros ({SPECIALTY_MAP[activeQuestion.specialty].shortLabel}).
-                              </span>
-                              {onOpenErrorNotebook && (
-                                <button
-                                  type="button"
-                                  onClick={() => onOpenErrorNotebook(activeQuestion.specialty)}
-                                  className="font-semibold text-red-300 underline hover:text-white cursor-pointer"
-                                >
-                                  Abrir Caderno de Erros
-                                </button>
+                            <div className="space-y-2.5 pt-0.5">
+                              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-rose-200/90">
+                                <span>
+                                  Adicionada automaticamente ao Caderno de Erros ({SPECIALTY_MAP[activeQuestion.specialty].shortLabel}).
+                                </span>
+                                {onOpenErrorNotebook && (
+                                  <button
+                                    type="button"
+                                    onClick={() => onOpenErrorNotebook(activeQuestion.specialty)}
+                                    className="font-semibold text-red-300 underline hover:text-white cursor-pointer"
+                                  >
+                                    Abrir Caderno de Erros
+                                  </button>
+                                )}
+                              </div>
+                              {onCreateFlashcardFromQuestion && (
+                                <div className="flex flex-wrap items-center gap-2">
+                                  {createdFlashcardIds[activeQuestion.id] ? (
+                                    <>
+                                      <span className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-emerald-300 bg-emerald-500/15 border border-emerald-500/35 rounded-lg">
+                                        <CheckCircle2 className="w-3.5 h-3.5" />
+                                        <span>Flashcard criado com área, subárea e tema</span>
+                                      </span>
+                                      {onNavigate && (
+                                        <button
+                                          type="button"
+                                          onClick={() => onNavigate('flashcards')}
+                                          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-zinc-100 bg-[#18181D] border border-zinc-700 rounded-lg hover:border-red-500/50 transition-colors cursor-pointer"
+                                        >
+                                          <Layers className="w-3.5 h-3.5 text-red-400" />
+                                          <span>Ver em Flashcards</span>
+                                        </button>
+                                      )}
+                                    </>
+                                  ) : (
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        const ok = onCreateFlashcardFromQuestion(activeQuestion);
+                                        if (ok) {
+                                          setCreatedFlashcardIds((prev) => ({
+                                            ...prev,
+                                            [activeQuestion.id]: true,
+                                          }));
+                                        }
+                                      }}
+                                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-white bg-[#DC2626] rounded-lg hover:bg-[#B91C1C] transition-colors cursor-pointer"
+                                    >
+                                      <Layers className="w-3.5 h-3.5" />
+                                      <span>Transformar erro em flashcard</span>
+                                    </button>
+                                  )}
+                                </div>
                               )}
                             </div>
                           )}
@@ -1639,6 +1798,39 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
             </div>
           )}
         </div>
+      )}
+
+      {/* Full-Screen Distraction-Free Question Solver */}
+      {focusSolverOpen && filteredQuestions.length > 0 && (
+        <QuestionFocusSolver
+          questions={filteredQuestions}
+          activeIndex={activeIndex >= 0 ? activeIndex : 0}
+          attempts={attempts}
+          onSelectIndex={(nextIdx) => {
+            const target = filteredQuestions[nextIdx];
+            if (target) handleSelectQuestion(target.id);
+          }}
+          onAnswerQuestion={onAnswerQuestion}
+          onCreateFlashcardFromQuestion={onCreateFlashcardFromQuestion}
+          onScheduleSpacedReviews={onScheduleSpacedReviews}
+          blockTopicContext={
+            activeAreaNode && (activeLessonNode || activeSubareaNode)
+              ? {
+                  topic: activeLessonNode?.name ?? activeSubareaNode!.name,
+                  specialty: activeAreaNode.specialty,
+                }
+              : undefined
+          }
+          onNavigate={onNavigate}
+          onBack={() => {
+            setFocusSolverOpen(false);
+            if (focusOpenedFromCard && browseMode === 'caixas') {
+              setSelectedLessonKey(null);
+              setViewingAllInSubarea(false);
+              setFocusOpenedFromCard(false);
+            }
+          }}
+        />
       )}
     </div>
   );

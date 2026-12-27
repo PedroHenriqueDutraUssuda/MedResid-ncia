@@ -7,6 +7,7 @@ import {
   ChevronRight,
   LayoutGrid,
   Plus,
+  Repeat,
   Square,
   Trash2,
 } from 'lucide-react';
@@ -23,6 +24,7 @@ import {
   calculateWeeklyStudyProgress,
   formatDateLongPtBr,
   getDayOfWeekFromDateString,
+  isSpacedReviewTaskTitle,
   resolveTaskScheduledDate,
   validateStudyTaskInput,
 } from '../utils/studyEngine';
@@ -31,6 +33,12 @@ interface PlannerViewProps {
   tasks: StudyTask[];
   examDate?: string;
   onCreateTask: (input: Omit<StudyTask, 'id' | 'completed'>) => void;
+  onScheduleSpacedReviews?: (input: {
+    topic: string;
+    specialty: SpecialtyId;
+    baseDate?: string;
+    durationMinutes?: number;
+  }) => number;
   onToggleTask: (taskId: string) => void;
   onDeleteTask: (taskId: string) => void;
 }
@@ -43,6 +51,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
   tasks,
   examDate,
   onCreateTask,
+  onScheduleSpacedReviews,
   onToggleTask,
   onDeleteTask,
 }) => {
@@ -54,6 +63,8 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
   const [title, setTitle] = useState('');
   const [specialty, setSpecialty] = useState<SpecialtyId>('clinica_medica');
   const [durationMinutes, setDurationMinutes] = useState('60');
+  const [autoScheduleReviews, setAutoScheduleReviews] = useState(true);
+  const [reviewFeedback, setReviewFeedback] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
 
   // Index tasks by exact YYYY-MM-DD date in 2027
@@ -119,16 +130,48 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
       return;
     }
 
+    const cleanTitle = title.trim();
     onCreateTask({
-      title: title.trim(),
+      title: cleanTitle,
       specialty,
       dayOfWeek: getDayOfWeekFromDateString(selectedDate),
       scheduledDate: selectedDate,
       durationMinutes: mins,
     });
+    if (autoScheduleReviews && onScheduleSpacedReviews && !isSpacedReviewTaskTitle(cleanTitle)) {
+      const createdCount = onScheduleSpacedReviews({
+        topic: cleanTitle,
+        specialty,
+        baseDate: selectedDate,
+        durationMinutes: Math.min(60, Math.max(20, Math.round(mins / 2))),
+      });
+      if (createdCount > 0) {
+        setReviewFeedback(
+          `Revisões automáticas (1 / 7 / 15 / 30 dias) agendadas para "${cleanTitle}".`,
+        );
+      }
+    }
     setTitle('');
     setDurationMinutes('60');
     setFormError(null);
+  };
+
+  const handleToggleWithAutoReview = (task: StudyTask) => {
+    const isCompleting = !task.completed;
+    onToggleTask(task.id);
+    if (isCompleting && onScheduleSpacedReviews && !isSpacedReviewTaskTitle(task.title)) {
+      const createdCount = onScheduleSpacedReviews({
+        topic: task.title,
+        specialty: task.specialty,
+        baseDate: resolveTaskScheduledDate(task),
+        durationMinutes: Math.min(60, Math.max(20, Math.round(task.durationMinutes / 2))),
+      });
+      if (createdCount > 0) {
+        setReviewFeedback(
+          `Aula concluída! ${createdCount} revisões automáticas (1 / 7 / 15 / 30 dias) agendadas para "${task.title}".`,
+        );
+      }
+    }
   };
 
   const activeMonthMeta = MONTHS_PT_BR[activeMonth];
@@ -492,10 +535,38 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                     ))}
                   </div>
 
+                  {onScheduleSpacedReviews && (
+                    <label className="flex items-start gap-2.5 p-2.5 rounded-lg bg-[#18181D] border border-zinc-800 hover:border-red-500/40 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={autoScheduleReviews}
+                        onChange={(e) => setAutoScheduleReviews(e.target.checked)}
+                        className="mt-0.5 accent-[#DC2626] rounded cursor-pointer"
+                      />
+                      <span className="text-xs text-zinc-300 leading-snug">
+                        <strong className="text-zinc-100 font-medium">
+                          Revisão programada automática (1 / 7 / 15 / 30 dias)
+                        </strong>
+                        <span className="block text-[11px] text-zinc-400 mt-0.5">
+                          Agenda 4 revisões espaçadas no calendário a partir deste dia.
+                        </span>
+                      </span>
+                    </label>
+                  )}
+
                   {formError && (
                     <p role="alert" className="text-xs font-medium text-rose-400">
                       {formError}
                     </p>
+                  )}
+
+                  {reviewFeedback && (
+                    <div
+                      role="status"
+                      className="p-2.5 bg-emerald-500/10 border border-emerald-500/35 rounded-lg text-xs text-emerald-300"
+                    >
+                      {reviewFeedback}
+                    </div>
                   )}
 
                   <button
@@ -503,7 +574,11 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                     className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-white bg-[#DC2626] rounded-lg hover:bg-[#B91C1C] transition-colors cursor-pointer"
                   >
                     <Plus className="w-4 h-4" />
-                    <span>Adicionar ao dia</span>
+                    <span>
+                      {autoScheduleReviews
+                        ? 'Adicionar aula + revisões 1/7/15/30d'
+                        : 'Adicionar ao dia'}
+                    </span>
                   </button>
                 </form>
               </div>
@@ -529,7 +604,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                         >
                           <button
                             type="button"
-                            onClick={() => onToggleTask(task.id)}
+                            onClick={() => handleToggleWithAutoReview(task)}
                             className="flex items-start gap-2.5 text-left flex-1 min-w-0 cursor-pointer"
                           >
                             {task.completed ? (
@@ -554,14 +629,44 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                             </div>
                           </button>
 
-                          <button
-                            type="button"
-                            onClick={() => onDeleteTask(task.id)}
-                            aria-label={`Remover atividade ${task.title}`}
-                            className="p-1.5 text-zinc-500 hover:text-rose-400 hover:bg-rose-500/10 rounded-md shrink-0 cursor-pointer"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
+                          <div className="flex items-center gap-1 shrink-0">
+                            {onScheduleSpacedReviews && !isSpacedReviewTaskTitle(task.title) && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const count = onScheduleSpacedReviews({
+                                    topic: task.title,
+                                    specialty: task.specialty,
+                                    baseDate: resolveTaskScheduledDate(task),
+                                    durationMinutes: 30,
+                                  });
+                                  if (count > 0) {
+                                    setReviewFeedback(
+                                      `${count} revisões (1 / 7 / 15 / 30d) agendadas para "${task.title}".`,
+                                    );
+                                  } else {
+                                    setReviewFeedback(
+                                      `As revisões 1 / 7 / 15 / 30d de "${task.title}" já estão no Cronograma 2027.`,
+                                    );
+                                  }
+                                }}
+                                title="Agendar revisões automáticas de 1, 7, 15 e 30 dias"
+                                aria-label={`Agendar revisões 1/7/15/30 dias para ${task.title}`}
+                                className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-mono font-medium text-red-300 bg-red-600/10 border border-red-500/30 rounded-md hover:bg-red-600/20 transition-colors cursor-pointer"
+                              >
+                                <Repeat className="w-3 h-3" />
+                                <span>1/7/15/30d</span>
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => onDeleteTask(task.id)}
+                              aria-label={`Remover atividade ${task.title}`}
+                              className="p-1.5 text-zinc-500 hover:text-rose-400 hover:bg-rose-500/10 rounded-md shrink-0 cursor-pointer"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </div>
                         </li>
                       );
                     })}

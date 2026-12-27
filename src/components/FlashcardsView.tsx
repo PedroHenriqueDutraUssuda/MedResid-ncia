@@ -10,8 +10,11 @@ import {
   ListFilter,
   Plus,
   Trash2,
+  Upload,
   X,
 } from 'lucide-react';
+import { FlashcardImportModal } from './FlashcardImportModal';
+import type { FlashcardDraftInput } from '../utils/importExport';
 import type {
   CustomTopicBox,
   Flashcard,
@@ -48,6 +51,7 @@ interface FlashcardsViewProps {
     topic: string;
   }) => void;
   onDeleteFlashcard: (cardId: string) => void;
+  onImportFlashcardsBatch?: (drafts: FlashcardDraftInput[]) => void;
   onCreateTopicBox: (input: {
     specialty: SpecialtyId;
     subarea: string;
@@ -71,6 +75,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
   onRateFlashcard,
   onCreateFlashcard,
   onDeleteFlashcard,
+  onImportFlashcardsBatch,
   onCreateTopicBox,
   onDeleteTopicBox,
 }) => {
@@ -97,6 +102,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
   const [subarea, setSubarea] = useState('');
   const [topic, setTopic] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
+  const [importModalOpen, setImportModalOpen] = useState(false);
 
   const today = getLocalDateString();
 
@@ -392,6 +398,17 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
               <span>Todos os Flashcards</span>
             </button>
           </div>
+
+          {onImportFlashcardsBatch && (
+            <button
+              type="button"
+              onClick={() => setImportModalOpen(true)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-zinc-200 bg-[#18181D] border border-zinc-700 rounded-lg hover:border-red-500/50 hover:bg-zinc-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <Upload className="w-3.5 h-3.5 text-red-400" />
+              <span>Importar em Lote</span>
+            </button>
+          )}
 
           <button
             type="button"
@@ -1340,6 +1357,22 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
             </section>
           )}
         </div>
+      )}
+
+      {onImportFlashcardsBatch && (
+        <FlashcardImportModal
+          isOpen={importModalOpen}
+          defaultSpecialty={
+            activeAreaNode?.specialty ??
+            (specialtyFilter !== 'todas' ? specialtyFilter : 'clinica_medica')
+          }
+          defaultSubarea={activeSubareaNode?.name ?? ''}
+          defaultTopic={activeLessonNode?.name ?? ''}
+          existingFlashcards={flashcards}
+          customTopics={customTopics}
+          onClose={() => setImportModalOpen(false)}
+          onImportBatch={onImportFlashcardsBatch}
+        />
       )}
     </div>
   );

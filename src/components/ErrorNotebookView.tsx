@@ -6,12 +6,16 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  FileDown,
+  Layers,
+  Maximize2,
   RotateCcw,
   Scissors,
   Search,
   Timer,
   XCircle,
 } from 'lucide-react';
+import { QuestionFocusSolver } from './QuestionFocusSolver';
 import type {
   ActiveTab,
   DifficultyLevel,
@@ -33,6 +37,8 @@ interface ErrorNotebookViewProps {
   onAnswerQuestion: (question: MedicalQuestion, selectedIndex: number) => void;
   onToggleFlag: (question: MedicalQuestion) => void;
   onNavigate: (tab: ActiveTab) => void;
+  onCreateFlashcardFromQuestion?: (question: MedicalQuestion) => boolean;
+  onExportErrorPdf?: () => void;
 }
 
 const OPTION_LETTERS = ['A', 'B', 'C', 'D', 'E'] as const;
@@ -57,6 +63,8 @@ export const ErrorNotebookView: React.FC<ErrorNotebookViewProps> = ({
   onAnswerQuestion,
   onToggleFlag,
   onNavigate,
+  onCreateFlashcardFromQuestion,
+  onExportErrorPdf,
 }) => {
   const [selectedArea, setSelectedArea] = useState<SpecialtyId | 'todas'>(initialSpecialty);
   const [statusTab, setStatusTab] = useState<NotebookStatusTab>('pendentes');
@@ -69,6 +77,8 @@ export const ErrorNotebookView: React.FC<ErrorNotebookViewProps> = ({
   const [eliminatedByQuestion, setEliminatedByQuestion] = useState<Record<string, number[]>>({});
   const [sessionOutcomes, setSessionOutcomes] = useState<Record<string, SessionRedoOutcome>>({});
   const [pinnedQuestionIds, setPinnedQuestionIds] = useState<string[]>([]);
+  const [createdFlashcardIds, setCreatedFlashcardIds] = useState<Record<string, boolean>>({});
+  const [focusSolverOpen, setFocusSolverOpen] = useState(false);
 
   useEffect(() => {
     if (initialSpecialty !== 'todas') {
@@ -278,38 +288,50 @@ export const ErrorNotebookView: React.FC<ErrorNotebookViewProps> = ({
           </div>
         </div>
 
-        {/* Status Segmented Tabs */}
-        <div
-          role="tablist"
-          aria-label="Status das questões no caderno de erros"
-          className="inline-flex items-center gap-1 p-1 bg-[#121216] border border-zinc-800 rounded-lg self-start md:self-auto shrink-0"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={statusTab === 'pendentes'}
-            onClick={() => handleSwitchStatusTab('pendentes')}
-            className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer font-mono tabular-nums ${
-              statusTab === 'pendentes'
-                ? 'bg-[#DC2626] text-white'
-                : 'text-zinc-400 hover:text-zinc-100'
-            }`}
+        {/* Status Segmented Tabs + PDF Export */}
+        <div className="flex flex-wrap items-center gap-2.5 self-start md:self-auto shrink-0">
+          {onExportErrorPdf && summary.totalPending > 0 && (
+            <button
+              type="button"
+              onClick={onExportErrorPdf}
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-zinc-200 bg-[#18181D] border border-zinc-700 rounded-lg hover:border-red-500/50 hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <FileDown className="w-3.5 h-3.5 text-red-400" />
+              <span>Exportar PDF</span>
+            </button>
+          )}
+          <div
+            role="tablist"
+            aria-label="Status das questões no caderno de erros"
+            className="inline-flex items-center gap-1 p-1 bg-[#121216] border border-zinc-800 rounded-lg"
           >
-            Pendentes ({summary.totalPending})
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={statusTab === 'superadas'}
-            onClick={() => handleSwitchStatusTab('superadas')}
-            className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer font-mono tabular-nums ${
-              statusTab === 'superadas'
-                ? 'bg-[#DC2626] text-white'
-                : 'text-zinc-400 hover:text-zinc-100'
-            }`}
-          >
-            Superadas ({summary.totalMastered})
-          </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={statusTab === 'pendentes'}
+              onClick={() => handleSwitchStatusTab('pendentes')}
+              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer font-mono tabular-nums ${
+                statusTab === 'pendentes'
+                  ? 'bg-[#DC2626] text-white'
+                  : 'text-zinc-400 hover:text-zinc-100'
+              }`}
+            >
+              Pendentes ({summary.totalPending})
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={statusTab === 'superadas'}
+              onClick={() => handleSwitchStatusTab('superadas')}
+              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer font-mono tabular-nums ${
+                statusTab === 'superadas'
+                  ? 'bg-[#DC2626] text-white'
+                  : 'text-zinc-400 hover:text-zinc-100'
+              }`}
+            >
+              Superadas ({summary.totalMastered})
+            </button>
+          </div>
         </div>
       </div>
 
@@ -561,7 +583,10 @@ export const ErrorNotebookView: React.FC<ErrorNotebookViewProps> = ({
                   <li key={q.id}>
                     <button
                       type="button"
-                      onClick={() => handleSelectQuestion(q.id)}
+                      onClick={() => {
+                        handleSelectQuestion(q.id);
+                        setFocusSolverOpen(true);
+                      }}
                       className={`w-full text-left px-4 py-3.5 transition-colors cursor-pointer ${
                         isSelected ? 'bg-red-600/12' : 'hover:bg-zinc-900/70'
                       }`}
@@ -626,23 +651,61 @@ export const ErrorNotebookView: React.FC<ErrorNotebookViewProps> = ({
                   )}
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => onToggleFlag(activeQuestion)}
-                  aria-label={
-                    activeAttempt?.flagged
-                      ? 'Remover questão dos favoritos'
-                      : 'Marcar questão para revisão'
-                  }
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border transition-colors shrink-0 cursor-pointer ${
-                    activeAttempt?.flagged
-                      ? 'border-amber-500/40 bg-amber-500/15 text-amber-300'
-                      : 'border-zinc-700 bg-[#18181D] text-zinc-300 hover:bg-zinc-800'
-                  }`}
-                >
-                  <Bookmark className="w-3.5 h-3.5" />
-                  <span>{activeAttempt?.flagged ? 'Marcada' : 'Marcar'}</span>
-                </button>
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setFocusSolverOpen(true)}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-zinc-100 bg-[#18181D] border border-zinc-700 rounded-lg hover:border-red-500/50 hover:text-white transition-colors cursor-pointer"
+                  >
+                    <Maximize2 className="w-3.5 h-3.5 text-red-400" />
+                    <span>Tela cheia</span>
+                  </button>
+                  {onCreateFlashcardFromQuestion &&
+                    (createdFlashcardIds[activeQuestion.id] ? (
+                      <button
+                        type="button"
+                        onClick={() => onNavigate('flashcards')}
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/20 transition-colors cursor-pointer"
+                      >
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        <span>Flashcard criado · Ver</span>
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const ok = onCreateFlashcardFromQuestion(activeQuestion);
+                          if (ok) {
+                            setCreatedFlashcardIds((prev) => ({
+                              ...prev,
+                              [activeQuestion.id]: true,
+                            }));
+                          }
+                        }}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-[#DC2626] rounded-lg hover:bg-[#B91C1C] transition-colors cursor-pointer"
+                      >
+                        <Layers className="w-3.5 h-3.5" />
+                        <span>Transformar em flashcard</span>
+                      </button>
+                    ))}
+                  <button
+                    type="button"
+                    onClick={() => onToggleFlag(activeQuestion)}
+                    aria-label={
+                      activeAttempt?.flagged
+                        ? 'Remover questão dos favoritos'
+                        : 'Marcar questão para revisão'
+                    }
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border transition-colors shrink-0 cursor-pointer ${
+                      activeAttempt?.flagged
+                        ? 'border-amber-500/40 bg-amber-500/15 text-amber-300'
+                        : 'border-zinc-700 bg-[#18181D] text-zinc-300 hover:bg-zinc-800'
+                    }`}
+                  >
+                    <Bookmark className="w-3.5 h-3.5" />
+                    <span>{activeAttempt?.flagged ? 'Marcada' : 'Marcar'}</span>
+                  </button>
+                </div>
               </div>
 
               {/* Clinical Vignette */}
@@ -813,6 +876,26 @@ export const ErrorNotebookView: React.FC<ErrorNotebookViewProps> = ({
                           <strong>Ponto-chave:</strong> {activeQuestion.keyTakeaway}
                         </p>
                       )}
+                      {!feedbackIsCorrect && onCreateFlashcardFromQuestion && !createdFlashcardIds[activeQuestion.id] && (
+                        <div className="mt-2.5">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const ok = onCreateFlashcardFromQuestion(activeQuestion);
+                              if (ok) {
+                                setCreatedFlashcardIds((prev) => ({
+                                  ...prev,
+                                  [activeQuestion.id]: true,
+                                }));
+                              }
+                            }}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-[#DC2626] rounded-lg hover:bg-[#B91C1C] transition-colors cursor-pointer"
+                          >
+                            <Layers className="w-3.5 h-3.5" />
+                            <span>Transformar erro em flashcard</span>
+                          </button>
+                        </div>
+                      )}
                     </div>
                   </div>
 
@@ -868,6 +951,24 @@ export const ErrorNotebookView: React.FC<ErrorNotebookViewProps> = ({
             </article>
           )}
         </div>
+      )}
+
+      {/* Full-Screen Distraction-Free Error Redo Solver */}
+      {focusSolverOpen && filteredQuestions.length > 0 && (
+        <QuestionFocusSolver
+          questions={filteredQuestions}
+          activeIndex={activeIndex >= 0 ? activeIndex : 0}
+          attempts={attempts}
+          onSelectIndex={(nextIdx) => {
+            const target = filteredQuestions[nextIdx];
+            if (target) handleSelectQuestion(target.id);
+          }}
+          onAnswerQuestion={onAnswerQuestion}
+          onCreateFlashcardFromQuestion={onCreateFlashcardFromQuestion}
+          onNavigate={onNavigate}
+          onBack={() => setFocusSolverOpen(false)}
+          spoilerFreeMode={statusTab === 'pendentes'}
+        />
       )}
     </div>
   );
