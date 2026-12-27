@@ -9,6 +9,7 @@ import {
   FileText,
   Layers,
   LayoutDashboard,
+  Lock,
   LogIn,
   LogOut,
   Menu,
@@ -68,6 +69,12 @@ import { FlashcardsView } from './components/FlashcardsView';
 import { NotesView } from './components/NotesView';
 import { PlannerView } from './components/PlannerView';
 import { AuthModal } from './components/AuthModal';
+import { AccessGateScreen } from './components/AccessGateScreen';
+import {
+  clearAccessGateUnlock,
+  isAccessGateUnlocked,
+  persistAccessGateUnlock,
+} from './utils/accessGate';
 
 const BRAND_NAME = 'PH. Residência';
 const BRAND_LOGO_URL = `${import.meta.env.BASE_URL}assets/aistudio/1797900501251_84d73398.png`;
@@ -94,7 +101,7 @@ const TAB_TITLES: Record<ActiveTab, string> = {
   cronograma: 'Cronograma 2027',
 };
 
-function MedResidenciaShell() {
+function MedResidenciaShell({ onLockSite }: { onLockSite: () => void }) {
   const [workspace, setWorkspace] = useState<LocalWorkspaceState>(() => loadLocalWorkspace());
   const [activeTab, setActiveTab] = useState<ActiveTab>('painel');
   const [bankSpecialtyFilter, setBankSpecialtyFilter] = useState<SpecialtyId | 'todas'>('todas');
@@ -868,7 +875,16 @@ function MedResidenciaShell() {
             </span>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={onLockSite}
+              aria-label="Bloquear acesso ao site"
+              title="Bloquear acesso ao site"
+              className="p-2 text-zinc-400 hover:text-zinc-100 bg-[#121216] border border-zinc-800 hover:border-zinc-700 rounded-lg transition-colors cursor-pointer"
+            >
+              <Lock className="w-4 h-4" />
+            </button>
             <button
               type="button"
               onClick={() => handleOpenNewQuestion('single')}
@@ -1012,9 +1028,29 @@ function MedResidenciaShell() {
 }
 
 export default function App() {
+  const [siteUnlocked, setSiteUnlocked] = useState<boolean>(() => isAccessGateUnlocked());
+
+  const handleUnlockSite = () => {
+    persistAccessGateUnlock();
+    setSiteUnlocked(true);
+  };
+
+  const handleLockSite = () => {
+    clearAccessGateUnlock();
+    setSiteUnlocked(false);
+  };
+
   return (
     <ErrorBoundary>
-      <MedResidenciaShell />
+      {siteUnlocked ? (
+        <MedResidenciaShell onLockSite={handleLockSite} />
+      ) : (
+        <AccessGateScreen
+          brandName={BRAND_NAME}
+          brandLogoUrl={BRAND_LOGO_URL}
+          onUnlock={handleUnlockSite}
+        />
+      )}
     </ErrorBoundary>
   );
 }
