@@ -36,6 +36,8 @@ import {
 } from '../data/medicalBank';
 import {
   DATE_PATTERN,
+  VALID_SPECIALTY_IDS,
+  getDayOfWeekFromDateString,
   getLocalDateString,
   resolveFlashcardSubarea,
   resolveQuestionSubarea,
@@ -215,35 +217,58 @@ export function saveLocalWorkspace(state: LocalWorkspaceState): void {
 const ensuredProfileUids = new Set<string>();
 const pendingProfilePromises = new Map<string, Promise<UserStudyProfile>>();
 
+function sanitizeUserStudyProfile(profile: UserStudyProfile): UserStudyProfile {
+  const safeTargetSpecialty =
+    String(profile.targetSpecialty ?? '').trim().slice(0, 80) ||
+    DEFAULT_USER_PROFILE.targetSpecialty;
+  const safeTargetExam =
+    String(profile.targetExam ?? '').trim().slice(0, 60) || DEFAULT_USER_PROFILE.targetExam;
+  const rawGoal = Math.round(Number(profile.dailyQuestionGoal));
+  const safeDailyGoal = Number.isFinite(rawGoal)
+    ? Math.min(200, Math.max(5, rawGoal))
+    : DEFAULT_USER_PROFILE.dailyQuestionGoal;
+  const rawExamDate = String(profile.examDate ?? '').trim();
+  const safeExamDate = DATE_PATTERN.test(rawExamDate)
+    ? rawExamDate
+    : DEFAULT_USER_PROFILE.examDate;
+  return {
+    targetSpecialty: safeTargetSpecialty,
+    targetExam: safeTargetExam,
+    dailyQuestionGoal: safeDailyGoal,
+    examDate: safeExamDate,
+  };
+}
+
 export async function ensureUserProfileDoc(
   uid: string,
   profile: UserStudyProfile,
 ): Promise<UserStudyProfile> {
   const path = `users/${uid}`;
   const ref = doc(db, 'users', uid);
+  const safeProfile = sanitizeUserStudyProfile(profile);
   try {
     const snap = await getDoc(ref);
     if (snap.exists()) {
       ensuredProfileUids.add(uid);
       const data = snap.data();
-      return {
-        targetSpecialty: String(data.targetSpecialty ?? profile.targetSpecialty),
-        targetExam: String(data.targetExam ?? profile.targetExam),
-        dailyQuestionGoal: Number(data.dailyQuestionGoal ?? profile.dailyQuestionGoal),
-        examDate: String(data.examDate ?? profile.examDate),
-      };
+      return sanitizeUserStudyProfile({
+        targetSpecialty: String(data.targetSpecialty ?? safeProfile.targetSpecialty),
+        targetExam: String(data.targetExam ?? safeProfile.targetExam),
+        dailyQuestionGoal: Number(data.dailyQuestionGoal ?? safeProfile.dailyQuestionGoal),
+        examDate: String(data.examDate ?? safeProfile.examDate),
+      });
     }
     await setDoc(ref, {
       ownerId: uid,
-      targetSpecialty: profile.targetSpecialty,
-      targetExam: profile.targetExam,
-      dailyQuestionGoal: profile.dailyQuestionGoal,
-      examDate: profile.examDate,
+      targetSpecialty: safeProfile.targetSpecialty,
+      targetExam: safeProfile.targetExam,
+      dailyQuestionGoal: safeProfile.dailyQuestionGoal,
+      examDate: safeProfile.examDate,
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     });
     ensuredProfileUids.add(uid);
-    return profile;
+    return safeProfile;
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
   }
@@ -267,26 +292,29 @@ export async function updateUserProfileDoc(
 ): Promise<void> {
   const path = `users/${uid}`;
   const ref = doc(db, 'users', uid);
+  const safeProfile = sanitizeUserStudyProfile(profile);
   try {
     const snap = await getDoc(ref);
     if (!snap.exists()) {
       await setDoc(ref, {
         ownerId: uid,
-        targetSpecialty: profile.targetSpecialty,
-        targetExam: profile.targetExam,
-        dailyQuestionGoal: profile.dailyQuestionGoal,
-        examDate: profile.examDate,
+        targetSpecialty: safeProfile.targetSpecialty,
+        targetExam: safeProfile.targetExam,
+        dailyQuestionGoal: safeProfile.dailyQuestionGoal,
+        examDate: safeProfile.examDate,
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
       });
+      ensuredProfileUids.add(uid);
     } else {
       await updateDoc(ref, {
-        targetSpecialty: profile.targetSpecialty,
-        targetExam: profile.targetExam,
-        dailyQuestionGoal: profile.dailyQuestionGoal,
-        examDate: profile.examDate,
+        targetSpecialty: safeProfile.targetSpecialty,
+        targetExam: safeProfile.targetExam,
+        dailyQuestionGoal: safeProfile.dailyQuestionGoal,
+        examDate: safeProfile.examDate,
         updatedAt: serverTimestamp(),
       });
+      ensuredProfileUids.add(uid);
     }
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
@@ -731,10 +759,14 @@ function sanitizeStudyTaskFields(task: StudyTask) {
   ).slice(0, 120);
   const safeDuration = Math.min(480, Math.max(15, Math.round(Number(task.durationMinutes) || 60)));
   const safeScheduledDate = resolveTaskScheduledDate(task);
+  const safeSpecialty = VALID_SPECIALTY_IDS.has(task.specialty)
+    ? task.specialty
+    : 'clinica_medica';
+  const safeDayOfWeek = getDayOfWeekFromDateString(safeScheduledDate);
   return {
     title: safeTitle,
-    specialty: task.specialty,
-    dayOfWeek: task.dayOfWeek,
+    specialty: safeSpecialty,
+    dayOfWeek: safeDayOfWeek,
     scheduledDate: safeScheduledDate,
     durationMinutes: safeDuration,
     completed: Boolean(task.completed),
@@ -813,6 +845,7 @@ export async function saveFlashcardToFirestore(
     intervalDays: card.intervalDays,
     repetitions: card.repetitions,
     nextReviewDate: card.nextReviewDate,
+    subarea: safeSubarea,
     updatedAt: serverTimestamp(),
   };
   try {
@@ -935,6 +968,8 @@ export async function saveStudyTaskToFirestore(
     } else {
       await updateDoc(ref, {
         completed: safe.completed,
+        scheduledDate: safe.scheduledDate,
+        dayOfWeek: safe.dayOfWeek,
         updatedAt: serverTimestamp(),
       });
     }

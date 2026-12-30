@@ -5,6 +5,8 @@ import {
   BarChart3,
   BookOpen,
   Calendar,
+  ChevronLeft,
+  ChevronRight,
   Clock,
   FilePlus2,
   FileText,
@@ -164,6 +166,25 @@ function MedResidenciaShell({
   const [bankSpecialtyFilter, setBankSpecialtyFilter] = useState<SpecialtyId | 'todas'>('todas');
   const [errorSpecialtyFilter, setErrorSpecialtyFilter] = useState<SpecialtyId | 'todas'>('todas');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => {
+    try {
+      return window.localStorage.getItem('ph_residencia_sidebar_collapsed') === '1';
+    } catch {
+      return false;
+    }
+  });
+
+  const handleToggleSidebar = () => {
+    setSidebarCollapsed((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem('ph_residencia_sidebar_collapsed', next ? '1' : '0');
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+  };
 
   // Question modal & Backup modal state
   const [questionModalOpen, setQuestionModalOpen] = useState(false);
@@ -1114,27 +1135,27 @@ function MedResidenciaShell({
     if (user) {
       void updateUserProfileDoc(user.uid, nextWorkspace.profile).catch(() => {});
       for (const q of nextWorkspace.questions) {
-        void saveSharedQuestionToFirestore(user.uid, q, true).catch(() => {});
+        void saveSharedQuestionToFirestore(user.uid, q, false).catch(() => {});
       }
       for (const b of nextWorkspace.customTopics) {
         void saveTopicBoxToFirestore(user.uid, b).catch(() => {});
       }
       for (const a of Object.values(nextWorkspace.attempts)) {
         if (a.attemptsCount > 0) {
-          void saveAttemptToFirestore(user.uid, a, true).catch(() => {});
+          void saveAttemptToFirestore(user.uid, a, false).catch(() => {});
         }
       }
       for (const f of nextWorkspace.flashcards) {
-        void saveFlashcardToFirestore(user.uid, f, true).catch(() => {});
+        void saveFlashcardToFirestore(user.uid, f, false).catch(() => {});
       }
       for (const s of nextWorkspace.simulados) {
         void saveSimuladoToFirestore(user.uid, s).catch(() => {});
       }
       for (const n of nextWorkspace.notes) {
-        void saveNoteToFirestore(user.uid, n, true).catch(() => {});
+        void saveNoteToFirestore(user.uid, n, false).catch(() => {});
       }
       for (const t of nextWorkspace.tasks) {
-        void saveStudyTaskToFirestore(user.uid, t, true).catch(() => {});
+        void saveStudyTaskToFirestore(user.uid, t, false).catch(() => {});
       }
       for (const sess of nextWorkspace.studySessions ?? []) {
         void saveStudySessionToFirestore(user.uid, sess).catch(() => {});
@@ -1182,26 +1203,60 @@ function MedResidenciaShell({
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#09090B] text-slate-900 dark:text-zinc-100 flex transition-colors">
-      {/* Desktop Sidebar (256px) */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-white dark:bg-[#0E0E11] border-r border-slate-200 dark:border-zinc-800/90 z-30 transition-colors">
-        <div className="h-16 px-4 flex items-center border-b border-slate-200 dark:border-zinc-800/90 shrink-0">
+      {/* Desktop Sidebar (256px expanded / 72px collapsed) */}
+      <aside
+        aria-label="Barra lateral"
+        className={`hidden lg:flex lg:flex-col lg:fixed lg:inset-y-0 bg-white dark:bg-[#0E0E11] border-r border-slate-200 dark:border-zinc-800/90 z-30 transition-[width,background-color,border-color] duration-200 ${
+          sidebarCollapsed ? 'lg:w-[72px]' : 'lg:w-64'
+        }`}
+      >
+        {/* Collapse / Expand Edge Arrow Button */}
+        <button
+          type="button"
+          onClick={handleToggleSidebar}
+          data-testid="sidebar-collapse-toggle"
+          aria-expanded={!sidebarCollapsed}
+          aria-label={sidebarCollapsed ? 'Expandir barra lateral' : 'Encolher barra lateral'}
+          title={sidebarCollapsed ? 'Expandir barra lateral' : 'Encolher barra lateral'}
+          className="absolute -right-3.5 top-5 z-40 w-7 h-7 rounded-full flex items-center justify-center bg-white dark:bg-[#18181D] border border-slate-200 dark:border-zinc-700 text-slate-500 dark:text-zinc-400 hover:text-blue-600 dark:hover:text-red-400 hover:border-blue-400 dark:hover:border-red-500/60 shadow-sm transition-colors cursor-pointer"
+        >
+          {sidebarCollapsed ? (
+            <ChevronRight className="w-4 h-4" />
+          ) : (
+            <ChevronLeft className="w-4 h-4" />
+          )}
+        </button>
+
+        <div
+          className={`h-16 flex items-center border-b border-slate-200 dark:border-zinc-800/90 shrink-0 ${
+            sidebarCollapsed ? 'justify-center px-2' : 'px-4'
+          }`}
+        >
           <button
             type="button"
             onClick={() => handleNavigate('painel')}
+            title={BRAND_NAME}
             className="inline-flex items-center gap-2.5 text-base font-bold tracking-tight text-slate-900 dark:text-zinc-50 whitespace-nowrap shrink-0 cursor-pointer group"
           >
-            <span className="w-11 h-11 flex items-center justify-center shrink-0">
+            <span
+              className={`${
+                sidebarCollapsed ? 'w-10 h-10' : 'w-11 h-11'
+              } flex items-center justify-center shrink-0`}
+            >
               <img
                 src={BRAND_LOGO_URL}
                 alt={`Logotipo ${BRAND_NAME}`}
                 className="w-full h-full object-contain [filter:hue-rotate(215deg)_saturate(1.25)] dark:[filter:none] drop-shadow-[0_2px_8px_rgba(37,99,235,0.22)] dark:drop-shadow-[0_0_8px_rgba(220,38,38,0.28)] group-hover:scale-105 transition-transform"
               />
             </span>
-            <span>{BRAND_NAME}</span>
+            {!sidebarCollapsed && <span>{BRAND_NAME}</span>}
           </button>
         </div>
 
-        <nav aria-label="Navegação principal" className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
+        <nav
+          aria-label="Navegação principal"
+          className={`flex-1 overflow-y-auto py-4 space-y-1 ${sidebarCollapsed ? 'px-2' : 'px-3'}`}
+        >
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
@@ -1213,23 +1268,30 @@ function MedResidenciaShell({
                 type="button"
                 onClick={() => handleNavigate(item.id)}
                 aria-current={isActive ? 'page' : undefined}
-                className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 text-sm font-medium rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+                aria-label={sidebarCollapsed ? item.label : undefined}
+                title={sidebarCollapsed ? item.label : undefined}
+                className={`relative w-full flex items-center ${
+                  sidebarCollapsed ? 'justify-center px-2 py-2.5' : 'justify-between gap-2 px-3 py-2.5'
+                } text-sm font-medium rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
                   isActive
                     ? 'bg-blue-50 dark:bg-red-600/15 text-blue-700 dark:text-red-400 border border-blue-200 dark:border-red-500/25'
                     : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 hover:bg-slate-100 dark:hover:bg-zinc-900 border border-transparent'
                 }`}
               >
-                <span className="inline-flex items-center gap-3 min-w-0">
+                <span className={`inline-flex items-center ${sidebarCollapsed ? '' : 'gap-3 min-w-0'}`}>
                   <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-blue-600 dark:text-red-500' : ''}`} />
-                  <span className="truncate">{item.label}</span>
+                  {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
                 </span>
-                {showErrorCount && (
+                {!sidebarCollapsed && showErrorCount && (
                   <span className="text-xs font-mono tabular-nums font-semibold text-red-600 dark:text-red-400 shrink-0">
                     {pendingErrorsCount}
                   </span>
                 )}
-                {showLiveDot && (
+                {!sidebarCollapsed && showLiveDot && (
                   <span className="w-2 h-2 rounded-full bg-blue-600 dark:bg-red-500 animate-pulse shrink-0" />
+                )}
+                {sidebarCollapsed && (showErrorCount || showLiveDot) && (
+                  <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-red-500 dark:bg-red-500" />
                 )}
               </button>
             );
@@ -1237,26 +1299,54 @@ function MedResidenciaShell({
         </nav>
 
         {/* Cloud Sync Account Area */}
-        <div className="p-4 border-t border-slate-200 dark:border-zinc-800/90 space-y-2.5 shrink-0">
+        <div
+          className={`border-t border-slate-200 dark:border-zinc-800/90 space-y-2.5 shrink-0 ${
+            sidebarCollapsed ? 'p-2.5' : 'p-4'
+          }`}
+        >
           {authLoading ? (
-            <div className="text-xs text-slate-500 dark:text-zinc-500">Verificando conta...</div>
+            <div className="text-xs text-slate-500 dark:text-zinc-500 text-center">
+              {sidebarCollapsed ? '...' : 'Verificando conta...'}
+            </div>
           ) : user ? (
-            <div className="space-y-2">
-              <div className="min-w-0">
-                <div className="text-xs font-semibold text-slate-900 dark:text-zinc-100 truncate">
-                  {accountDisplayName || user.displayName || 'Minha conta'}
-                </div>
-                <div className="text-xs text-slate-500 dark:text-zinc-400 truncate">{user.email}</div>
-              </div>
+            sidebarCollapsed ? (
               <button
                 type="button"
                 onClick={handleSignOut}
-                className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium text-slate-700 dark:text-zinc-300 bg-slate-50 dark:bg-[#18181D] border border-slate-200 dark:border-zinc-700/80 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-800 hover:text-slate-900 dark:hover:text-zinc-50 transition-colors cursor-pointer"
+                aria-label="Sair da conta"
+                title={`Sair (${user.email || 'Minha conta'})`}
+                className="w-full flex items-center justify-center p-2.5 text-slate-600 dark:text-zinc-300 bg-slate-50 dark:bg-[#18181D] border border-slate-200 dark:border-zinc-700/80 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-800 hover:text-slate-900 dark:hover:text-zinc-50 transition-colors cursor-pointer"
               >
-                <LogOut className="w-3.5 h-3.5" />
-                <span>Sair da conta</span>
+                <LogOut className="w-4 h-4" />
               </button>
-            </div>
+            ) : (
+              <div className="space-y-2">
+                <div className="min-w-0">
+                  <div className="text-xs font-semibold text-slate-900 dark:text-zinc-100 truncate">
+                    {accountDisplayName || user.displayName || 'Minha conta'}
+                  </div>
+                  <div className="text-xs text-slate-500 dark:text-zinc-400 truncate">{user.email}</div>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleSignOut}
+                  className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium text-slate-700 dark:text-zinc-300 bg-slate-50 dark:bg-[#18181D] border border-slate-200 dark:border-zinc-700/80 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-800 hover:text-slate-900 dark:hover:text-zinc-50 transition-colors cursor-pointer"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                  <span>Sair da conta</span>
+                </button>
+              </div>
+            )
+          ) : sidebarCollapsed ? (
+            <button
+              type="button"
+              onClick={() => handleOpenAuthModal('login')}
+              aria-label="Entrar na conta"
+              title="Entrar na conta"
+              className="w-full flex items-center justify-center p-2.5 text-white bg-blue-600 dark:bg-[#DC2626] rounded-lg hover:bg-blue-700 dark:hover:bg-[#B91C1C] transition-colors cursor-pointer"
+            >
+              <LogIn className="w-4 h-4" />
+            </button>
           ) : (
             <div className="space-y-2">
               <p className="text-xs text-slate-500 dark:text-zinc-400 leading-relaxed">
@@ -1390,11 +1480,17 @@ function MedResidenciaShell({
       )}
 
       {/* Main Workspace Column */}
-      <div className="relative flex-1 lg:pl-64 flex flex-col min-w-0">
+      <div
+        className={`relative flex-1 flex flex-col min-w-0 transition-[padding] duration-200 ${
+          sidebarCollapsed ? 'lg:pl-[72px]' : 'lg:pl-64'
+        }`}
+      >
         {/* Subtle Full-Page Brand Logo Watermark (Dark mode only for clean white light canvas) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none select-none fixed inset-0 lg:left-64 z-[15] hidden dark:flex items-center justify-center overflow-hidden"
+          className={`pointer-events-none select-none fixed inset-0 z-[15] hidden dark:flex items-center justify-center overflow-hidden transition-[left] duration-200 ${
+            sidebarCollapsed ? 'lg:left-[72px]' : 'lg:left-64'
+          }`}
         >
           <div className="w-[420px] h-[420px] sm:w-[540px] sm:h-[540px] lg:w-[620px] lg:h-[620px] max-w-[85vw] max-h-[80vh] flex items-center justify-center rounded-full bg-[radial-gradient(circle_at_center,rgba(220,38,38,0.05)_0%,transparent_68%)]">
             <img

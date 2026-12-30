@@ -348,7 +348,7 @@ service cloud.firestore {
 
     // 0. Global Shared Medical Question Bank (readable by all users; zero PII)
     match /sharedQuestions/{questionId} {
-      allow get: if isValidId(questionId) && resource.data.visibility == 'public';
+      allow get: if isValidId(questionId) && (resource == null || resource.data.visibility == 'public');
       allow list: if resource.data.visibility == 'public';
       allow create: if isAuthenticatedAccount()
         && isValidId(questionId)
@@ -414,7 +414,7 @@ service cloud.firestore {
             'institution', 'year', 'specialty', 'subarea', 'subtopic', 'difficulty',
             'vignette', 'options', 'optionComments', 'correctIndex', 'keyTakeaway', 'updatedAt'
           ]);
-        allow delete: if isVerifiedOwner(userId) && isValidId(questionId) && existing().ownerId == request.auth.uid;
+        allow delete: if isVerifiedOwner(userId) && isValidId(questionId) && (resource == null || existing().ownerId == request.auth.uid);
       }
 
       // 2b. User-Defined Custom Subarea & Lesson Topic Boxes
@@ -437,7 +437,7 @@ service cloud.firestore {
           && incoming().diff(existing()).affectedKeys().hasOnly([
             'subarea', 'lessonTopic', 'updatedAt'
           ]);
-        allow delete: if isVerifiedOwner(userId) && isValidId(boxId) && existing().ownerId == request.auth.uid;
+        allow delete: if isVerifiedOwner(userId) && isValidId(boxId) && (resource == null || existing().ownerId == request.auth.uid);
       }
 
       // 3. Question Attempts & Bookmarks
@@ -461,7 +461,7 @@ service cloud.firestore {
           && incoming().diff(existing()).affectedKeys().hasOnly([
             'selectedIndex', 'isCorrect', 'flagged', 'attemptsCount', 'wrongCount', 'answeredDate', 'updatedAt'
           ]);
-        allow delete: if isVerifiedOwner(userId) && isValidId(attemptId) && existing().ownerId == request.auth.uid;
+        allow delete: if isVerifiedOwner(userId) && isValidId(attemptId) && (resource == null || existing().ownerId == request.auth.uid);
       }
 
       // 4. SM-2 Spaced Repetition Flashcards
@@ -484,14 +484,14 @@ service cloud.firestore {
           && hasParentProfile(userId)
           && (
             incoming().diff(existing()).affectedKeys().hasOnly([
-              'easeFactor', 'intervalDays', 'repetitions', 'nextReviewDate', 'updatedAt'
+              'easeFactor', 'intervalDays', 'repetitions', 'nextReviewDate', 'subarea', 'updatedAt'
             ])
             ||
             incoming().diff(existing()).affectedKeys().hasOnly([
               'front', 'back', 'specialty', 'subarea', 'topic', 'updatedAt'
             ])
           );
-        allow delete: if isVerifiedOwner(userId) && isValidId(cardId) && existing().ownerId == request.auth.uid;
+        allow delete: if isVerifiedOwner(userId) && isValidId(cardId) && (resource == null || existing().ownerId == request.auth.uid);
       }
 
       // 5. Completed Timed Simulados (Terminal State Locked)
@@ -504,7 +504,7 @@ service cloud.firestore {
           && incoming().createdAt == request.time
           && hasParentProfile(userId);
         allow update: if false;
-        allow delete: if isVerifiedOwner(userId) && isValidId(simuladoId) && existing().ownerId == request.auth.uid;
+        allow delete: if isVerifiedOwner(userId) && isValidId(simuladoId) && (resource == null || existing().ownerId == request.auth.uid);
       }
 
       // 6. Clinical Study Notes
@@ -527,7 +527,7 @@ service cloud.firestore {
           && incoming().diff(existing()).affectedKeys().hasOnly([
             'title', 'specialty', 'topic', 'content', 'highYieldPearl', 'updatedAt'
           ]);
-        allow delete: if isVerifiedOwner(userId) && isValidId(noteId) && existing().ownerId == request.auth.uid;
+        allow delete: if isVerifiedOwner(userId) && isValidId(noteId) && (resource == null || existing().ownerId == request.auth.uid);
       }
 
       // 7. Weekly Study Schedule Tasks
@@ -548,13 +548,13 @@ service cloud.firestore {
           && incoming().updatedAt == request.time
           && hasParentProfile(userId)
           && (
-            incoming().diff(existing()).affectedKeys().hasOnly(['completed', 'updatedAt'])
+            incoming().diff(existing()).affectedKeys().hasOnly(['completed', 'scheduledDate', 'dayOfWeek', 'updatedAt'])
             ||
             incoming().diff(existing()).affectedKeys().hasOnly([
               'title', 'specialty', 'dayOfWeek', 'scheduledDate', 'durationMinutes', 'updatedAt'
             ])
           );
-        allow delete: if isVerifiedOwner(userId) && isValidId(taskId) && existing().ownerId == request.auth.uid;
+        allow delete: if isVerifiedOwner(userId) && isValidId(taskId) && (resource == null || existing().ownerId == request.auth.uid);
       }
 
       // 8. Logged Net Study Hours Sessions (Pomodoro / Stopwatch / Manual)
@@ -567,7 +567,7 @@ service cloud.firestore {
           && incoming().createdAt == request.time
           && hasParentProfile(userId);
         allow update: if false;
-        allow delete: if isVerifiedOwner(userId) && isValidId(sessionId) && existing().ownerId == request.auth.uid;
+        allow delete: if isVerifiedOwner(userId) && isValidId(sessionId) && (resource == null || existing().ownerId == request.auth.uid);
       }
     }
   }
