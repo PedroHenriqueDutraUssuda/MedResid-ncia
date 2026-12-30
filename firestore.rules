@@ -395,7 +395,7 @@ service cloud.firestore {
 
       // 2. User-Added Medical Questions
       match /questions/{questionId} {
-        allow get: if isOwner(userId) && isValidId(questionId) && resource.data.ownerId == request.auth.uid;
+        allow get: if isOwner(userId) && isValidId(questionId) && (resource == null || resource.data.ownerId == request.auth.uid);
         allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
         allow create: if isVerifiedOwner(userId)
           && isValidId(questionId)
@@ -419,7 +419,7 @@ service cloud.firestore {
 
       // 2b. User-Defined Custom Subarea & Lesson Topic Boxes
       match /topicBoxes/{boxId} {
-        allow get: if isOwner(userId) && isValidId(boxId) && resource.data.ownerId == request.auth.uid;
+        allow get: if isOwner(userId) && isValidId(boxId) && (resource == null || resource.data.ownerId == request.auth.uid);
         allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
         allow create: if isVerifiedOwner(userId)
           && isValidId(boxId)
@@ -442,7 +442,7 @@ service cloud.firestore {
 
       // 3. Question Attempts & Bookmarks
       match /questionAttempts/{attemptId} {
-        allow get: if isOwner(userId) && isValidId(attemptId) && resource.data.ownerId == request.auth.uid;
+        allow get: if isOwner(userId) && isValidId(attemptId) && (resource == null || resource.data.ownerId == request.auth.uid);
         allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
         allow create: if isVerifiedOwner(userId)
           && isValidId(attemptId)
@@ -466,7 +466,7 @@ service cloud.firestore {
 
       // 4. SM-2 Spaced Repetition Flashcards
       match /flashcards/{cardId} {
-        allow get: if isOwner(userId) && isValidId(cardId) && resource.data.ownerId == request.auth.uid;
+        allow get: if isOwner(userId) && isValidId(cardId) && (resource == null || resource.data.ownerId == request.auth.uid);
         allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
         allow create: if isVerifiedOwner(userId)
           && isValidId(cardId)
@@ -496,7 +496,7 @@ service cloud.firestore {
 
       // 5. Completed Timed Simulados (Terminal State Locked)
       match /simulados/{simuladoId} {
-        allow get: if isOwner(userId) && isValidId(simuladoId) && resource.data.ownerId == request.auth.uid;
+        allow get: if isOwner(userId) && isValidId(simuladoId) && (resource == null || resource.data.ownerId == request.auth.uid);
         allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
         allow create: if isVerifiedOwner(userId)
           && isValidId(simuladoId)
@@ -509,7 +509,7 @@ service cloud.firestore {
 
       // 6. Clinical Study Notes
       match /notes/{noteId} {
-        allow get: if isOwner(userId) && isValidId(noteId) && resource.data.ownerId == request.auth.uid;
+        allow get: if isOwner(userId) && isValidId(noteId) && (resource == null || resource.data.ownerId == request.auth.uid);
         allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
         allow create: if isVerifiedOwner(userId)
           && isValidId(noteId)
@@ -532,7 +532,7 @@ service cloud.firestore {
 
       // 7. Weekly Study Schedule Tasks
       match /studyTasks/{taskId} {
-        allow get: if isOwner(userId) && isValidId(taskId) && resource.data.ownerId == request.auth.uid;
+        allow get: if isOwner(userId) && isValidId(taskId) && (resource == null || resource.data.ownerId == request.auth.uid);
         allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
         allow create: if isVerifiedOwner(userId)
           && isValidId(taskId)
@@ -559,7 +559,7 @@ service cloud.firestore {
 
       // 8. Logged Net Study Hours Sessions (Pomodoro / Stopwatch / Manual)
       match /studySessions/{sessionId} {
-        allow get: if isOwner(userId) && isValidId(sessionId) && resource.data.ownerId == request.auth.uid;
+        allow get: if isOwner(userId) && isValidId(sessionId) && (resource == null || resource.data.ownerId == request.auth.uid);
         allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
         allow create: if isVerifiedOwner(userId)
           && isValidId(sessionId)

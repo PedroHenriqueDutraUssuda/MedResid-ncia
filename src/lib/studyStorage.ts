@@ -212,6 +212,9 @@ export function saveLocalWorkspace(state: LocalWorkspaceState): void {
   }
 }
 
+const ensuredProfileUids = new Set<string>();
+const pendingProfilePromises = new Map<string, Promise<UserStudyProfile>>();
+
 export async function ensureUserProfileDoc(
   uid: string,
   profile: UserStudyProfile,
@@ -221,6 +224,7 @@ export async function ensureUserProfileDoc(
   try {
     const snap = await getDoc(ref);
     if (snap.exists()) {
+      ensuredProfileUids.add(uid);
       const data = snap.data();
       return {
         targetSpecialty: String(data.targetSpecialty ?? profile.targetSpecialty),
@@ -238,10 +242,23 @@ export async function ensureUserProfileDoc(
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     });
+    ensuredProfileUids.add(uid);
     return profile;
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
   }
+}
+
+async function ensureParentProfileReady(uid: string): Promise<void> {
+  if (ensuredProfileUids.has(uid)) return;
+  let pending = pendingProfilePromises.get(uid);
+  if (!pending) {
+    pending = ensureUserProfileDoc(uid, { ...DEFAULT_USER_PROFILE }).finally(() => {
+      pendingProfilePromises.delete(uid);
+    });
+    pendingProfilePromises.set(uid, pending);
+  }
+  await pending;
 }
 
 export async function updateUserProfileDoc(
@@ -310,7 +327,7 @@ export async function fetchUserWorkspaceFromFirestore(
     getDocs(query(collection(db, notesPath), where('ownerId', '==', uid), limit(150))).catch(
       (err) => handleFirestoreError(err, OperationType.LIST, notesPath),
     ),
-    getDocs(query(collection(db, tasksPath), where('ownerId', '==', uid), limit(100))).catch(
+    getDocs(query(collection(db, tasksPath), where('ownerId', '==', uid), limit(500))).catch(
       (err) => handleFirestoreError(err, OperationType.LIST, tasksPath),
     ),
     getDocs(query(collection(db, sessionsPath), where('ownerId', '==', uid), limit(200))).catch(
@@ -682,6 +699,7 @@ export async function saveTopicBoxToFirestore(uid: string, box: CustomTopicBox):
   const path = `users/${uid}/topicBoxes/${box.id}`;
   const ref = doc(db, 'users', uid, 'topicBoxes', box.id);
   try {
+    await ensureParentProfileReady(uid);
     await setDoc(ref, {
       ownerId: uid,
       specialty: box.specialty,
@@ -704,39 +722,62 @@ export async function deleteTopicBoxFromFirestore(uid: string, boxId: string): P
   }
 }
 
+function sanitizeStudyTaskFields(task: StudyTask) {
+  const trimmedTitle = String(task.title ?? '').replace(/\s+/g, ' ').trim();
+  const safeTitle = (
+    trimmedTitle.length >= 3
+      ? trimmedTitle
+      : `${trimmedTitle || 'Estudo'} (meta)`.trim()
+  ).slice(0, 120);
+  const safeDuration = Math.min(480, Math.max(15, Math.round(Number(task.durationMinutes) || 60)));
+  const safeScheduledDate = resolveTaskScheduledDate(task);
+  return {
+    title: safeTitle,
+    specialty: task.specialty,
+    dayOfWeek: task.dayOfWeek,
+    scheduledDate: safeScheduledDate,
+    durationMinutes: safeDuration,
+    completed: Boolean(task.completed),
+  };
+}
+
 export async function saveAttemptToFirestore(
   uid: string,
   attempt: QuestionAttempt,
-  _isNew: boolean,
+  isNew: boolean,
 ): Promise<void> {
   const path = `users/${uid}/questionAttempts/${attempt.questionId}`;
   const ref = doc(db, 'users', uid, 'questionAttempts', attempt.questionId);
+  const wrongCount = attempt.wrongCount ?? (attempt.attemptsCount > 0 && !attempt.isCorrect ? 1 : 0);
+  const createPayload = {
+    ownerId: uid,
+    questionId: attempt.questionId,
+    specialty: attempt.specialty,
+    selectedIndex: attempt.selectedIndex,
+    isCorrect: attempt.isCorrect,
+    flagged: attempt.flagged,
+    attemptsCount: attempt.attemptsCount,
+    wrongCount,
+    answeredDate: attempt.answeredDate,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  };
+  const updatePayload = {
+    selectedIndex: attempt.selectedIndex,
+    isCorrect: attempt.isCorrect,
+    flagged: attempt.flagged,
+    attemptsCount: attempt.attemptsCount,
+    wrongCount,
+    answeredDate: attempt.answeredDate,
+    updatedAt: serverTimestamp(),
+  };
   try {
-    const snap = await getDoc(ref);
-    if (!snap.exists()) {
-      await setDoc(ref, {
-        ownerId: uid,
-        questionId: attempt.questionId,
-        specialty: attempt.specialty,
-        selectedIndex: attempt.selectedIndex,
-        isCorrect: attempt.isCorrect,
-        flagged: attempt.flagged,
-        attemptsCount: attempt.attemptsCount,
-        wrongCount: attempt.wrongCount ?? (attempt.attemptsCount > 0 && !attempt.isCorrect ? 1 : 0),
-        answeredDate: attempt.answeredDate,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      });
+    await ensureParentProfileReady(uid);
+    const existsInCloud = !isNew && (await getDoc(ref)).exists();
+    if (!existsInCloud) {
+      await setDoc(ref, createPayload);
     } else {
-      await updateDoc(ref, {
-        selectedIndex: attempt.selectedIndex,
-        isCorrect: attempt.isCorrect,
-        flagged: attempt.flagged,
-        attemptsCount: attempt.attemptsCount,
-        wrongCount: attempt.wrongCount ?? (attempt.attemptsCount > 0 && !attempt.isCorrect ? 1 : 0),
-        answeredDate: attempt.answeredDate,
-        updatedAt: serverTimestamp(),
-      });
+      await updateDoc(ref, updatePayload);
     }
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
@@ -746,38 +787,41 @@ export async function saveAttemptToFirestore(
 export async function saveFlashcardToFirestore(
   uid: string,
   card: Flashcard,
-  _isNew: boolean,
+  isNew: boolean,
 ): Promise<void> {
   const path = `users/${uid}/flashcards/${card.id}`;
   const ref = doc(db, 'users', uid, 'flashcards', card.id);
   const safeSubarea = resolveFlashcardSubarea(card);
+  const createPayload = {
+    ownerId: uid,
+    cardId: card.id,
+    front: card.front,
+    back: card.back,
+    specialty: card.specialty,
+    subarea: safeSubarea,
+    topic: card.topic,
+    isCustom: card.isCustom,
+    easeFactor: card.easeFactor,
+    intervalDays: card.intervalDays,
+    repetitions: card.repetitions,
+    nextReviewDate: card.nextReviewDate,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  };
+  const updatePayload = {
+    easeFactor: card.easeFactor,
+    intervalDays: card.intervalDays,
+    repetitions: card.repetitions,
+    nextReviewDate: card.nextReviewDate,
+    updatedAt: serverTimestamp(),
+  };
   try {
-    const snap = await getDoc(ref);
-    if (!snap.exists()) {
-      await setDoc(ref, {
-        ownerId: uid,
-        cardId: card.id,
-        front: card.front,
-        back: card.back,
-        specialty: card.specialty,
-        subarea: safeSubarea,
-        topic: card.topic,
-        isCustom: card.isCustom,
-        easeFactor: card.easeFactor,
-        intervalDays: card.intervalDays,
-        repetitions: card.repetitions,
-        nextReviewDate: card.nextReviewDate,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      });
+    await ensureParentProfileReady(uid);
+    const existsInCloud = !isNew && (await getDoc(ref)).exists();
+    if (!existsInCloud) {
+      await setDoc(ref, createPayload);
     } else {
-      await updateDoc(ref, {
-        easeFactor: card.easeFactor,
-        intervalDays: card.intervalDays,
-        repetitions: card.repetitions,
-        nextReviewDate: card.nextReviewDate,
-        updatedAt: serverTimestamp(),
-      });
+      await updateDoc(ref, updatePayload);
     }
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
@@ -800,6 +844,7 @@ export async function saveSimuladoToFirestore(
   const path = `users/${uid}/simulados/${simulado.id}`;
   const ref = doc(db, 'users', uid, 'simulados', simulado.id);
   try {
+    await ensureParentProfileReady(uid);
     await setDoc(ref, {
       ownerId: uid,
       title: simulado.title,
@@ -824,32 +869,35 @@ export async function saveSimuladoToFirestore(
 export async function saveNoteToFirestore(
   uid: string,
   note: ClinicalNote,
-  _isNew: boolean,
+  isNew: boolean,
 ): Promise<void> {
   const path = `users/${uid}/notes/${note.id}`;
   const ref = doc(db, 'users', uid, 'notes', note.id);
+  const createPayload = {
+    ownerId: uid,
+    title: note.title,
+    specialty: note.specialty,
+    topic: note.topic,
+    content: note.content,
+    highYieldPearl: note.highYieldPearl,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  };
+  const updatePayload = {
+    title: note.title,
+    specialty: note.specialty,
+    topic: note.topic,
+    content: note.content,
+    highYieldPearl: note.highYieldPearl,
+    updatedAt: serverTimestamp(),
+  };
   try {
-    const snap = await getDoc(ref);
-    if (!snap.exists()) {
-      await setDoc(ref, {
-        ownerId: uid,
-        title: note.title,
-        specialty: note.specialty,
-        topic: note.topic,
-        content: note.content,
-        highYieldPearl: note.highYieldPearl,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      });
+    await ensureParentProfileReady(uid);
+    const existsInCloud = !isNew && (await getDoc(ref)).exists();
+    if (!existsInCloud) {
+      await setDoc(ref, createPayload);
     } else {
-      await updateDoc(ref, {
-        title: note.title,
-        specialty: note.specialty,
-        topic: note.topic,
-        content: note.content,
-        highYieldPearl: note.highYieldPearl,
-        updatedAt: serverTimestamp(),
-      });
+      await updateDoc(ref, updatePayload);
     }
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
@@ -868,27 +916,25 @@ export async function deleteNoteFromFirestore(uid: string, noteId: string): Prom
 export async function saveStudyTaskToFirestore(
   uid: string,
   task: StudyTask,
-  _isNew: boolean,
+  isNew: boolean,
 ): Promise<void> {
   const path = `users/${uid}/studyTasks/${task.id}`;
   const ref = doc(db, 'users', uid, 'studyTasks', task.id);
+  const safe = sanitizeStudyTaskFields(task);
+  const createPayload = {
+    ownerId: uid,
+    ...safe,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  };
   try {
-    const snap = await getDoc(ref);
-    if (!snap.exists()) {
-      await setDoc(ref, {
-        ownerId: uid,
-        title: task.title,
-        specialty: task.specialty,
-        dayOfWeek: task.dayOfWeek,
-        scheduledDate: resolveTaskScheduledDate(task),
-        durationMinutes: task.durationMinutes,
-        completed: task.completed,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      });
+    await ensureParentProfileReady(uid);
+    const existsInCloud = !isNew && (await getDoc(ref)).exists();
+    if (!existsInCloud) {
+      await setDoc(ref, createPayload);
     } else {
       await updateDoc(ref, {
-        completed: task.completed,
+        completed: safe.completed,
         updatedAt: serverTimestamp(),
       });
     }
@@ -913,6 +959,7 @@ export async function saveStudySessionToFirestore(
   const path = `users/${uid}/studySessions/${session.id}`;
   const ref = doc(db, 'users', uid, 'studySessions', session.id);
   try {
+    await ensureParentProfileReady(uid);
     await setDoc(ref, {
       ownerId: uid,
       specialty: session.specialty,

@@ -147,9 +147,13 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
       });
       if (createdCount > 0) {
         setReviewFeedback(
-          `Revisões automáticas (1 / 7 / 15 / 30 dias) agendadas para "${cleanTitle}".`,
+          `Atividade salva + ${createdCount} revisões automáticas (1 / 7 / 15 / 30 dias) agendadas para "${cleanTitle}".`,
         );
+      } else {
+        setReviewFeedback(`Atividade "${cleanTitle}" adicionada ao calendário.`);
       }
+    } else {
+      setReviewFeedback(`Atividade "${cleanTitle}" adicionada ao calendário.`);
     }
     setTitle('');
     setDurationMinutes('60');
@@ -266,7 +270,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                     <span
                       className={`text-[10px] font-mono tabular-nums ${
                         isSelected
-                          ? 'text-blue-900 dark:text-red-100'
+                          ? 'text-blue-100 dark:text-red-100'
                           : count > 0
                             ? 'text-blue-600 dark:text-red-400'
                             : 'text-slate-500 dark:text-zinc-600'
@@ -660,7 +664,10 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                             )}
                             <button
                               type="button"
-                              onClick={() => onDeleteTask(task.id)}
+                              onClick={() => {
+                                setReviewFeedback(null);
+                                onDeleteTask(task.id);
+                              }}
                               aria-label={`Remover atividade ${task.title}`}
                               className="p-1.5 text-slate-500 dark:text-zinc-500 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 rounded-md shrink-0 cursor-pointer"
                             >

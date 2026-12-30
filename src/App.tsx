@@ -1049,13 +1049,13 @@ function MedResidenciaShell({
     durationMinutes?: number;
   }): number => {
     const rawDrafts = buildSpacedReviewTasks(input);
-    const reviewDrafts = deduplicateSpacedReviewTasks(workspace.tasks, rawDrafts);
+    const reviewDrafts = deduplicateSpacedReviewTasks(workspaceRef.current.tasks, rawDrafts);
     if (reviewDrafts.length === 0) return 0;
 
     const baseTs = Date.now();
     const newTasks: StudyTask[] = reviewDrafts.map((draft, idx) => ({
       ...draft,
-      id: `task-rev-${baseTs}-${idx}`,
+      id: `task-rev-${baseTs}-${idx}-${Math.random().toString(36).slice(2, 5)}`,
       completed: false,
     }));
 
