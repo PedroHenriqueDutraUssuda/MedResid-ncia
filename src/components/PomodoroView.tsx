@@ -193,10 +193,10 @@ export const PomodoroView: React.FC<PomodoroViewProps> = ({
       {/* Header Row */}
       <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-zinc-50">
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-zinc-50">
             Cronômetro &amp; Pomodoro
           </h1>
-          <p className="text-sm text-zinc-400 mt-1">
+          <p className="text-sm text-slate-600 dark:text-zinc-400 mt-1">
             Registre suas horas líquidas por grande área médica. O cronômetro continua ativo mesmo se você navegar para Questões ou Flashcards.
           </p>
         </div>
@@ -206,9 +206,9 @@ export const PomodoroView: React.FC<PomodoroViewProps> = ({
             <button
               type="button"
               onClick={() => onNavigate('aproveitamento')}
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-zinc-200 bg-[#18181D] border border-zinc-700 rounded-lg hover:border-red-500/50 hover:text-white transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-800 dark:text-zinc-200 bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg hover:border-blue-400 dark:hover:border-red-500/50 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
             >
-              <Clock className="w-3.5 h-3.5 text-red-400" />
+              <Clock className="w-3.5 h-3.5 text-blue-600 dark:text-red-400" />
               <span>Ver no Aproveitamento Geral</span>
             </button>
           )}
@@ -216,7 +216,7 @@ export const PomodoroView: React.FC<PomodoroViewProps> = ({
           <div
             role="tablist"
             aria-label="Modo de registro de horas líquidas"
-            className="inline-flex items-center p-1 bg-[#121216] border border-zinc-800 rounded-lg"
+            className="inline-flex items-center p-1 bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800 rounded-lg"
           >
             <button
               type="button"
@@ -228,8 +228,8 @@ export const PomodoroView: React.FC<PomodoroViewProps> = ({
               }}
               className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                 activeTab === 'timer' && timer.mode === 'pomodoro'
-                  ? 'bg-[#DC2626] text-white'
-                  : 'text-zinc-400 hover:text-zinc-100'
+                  ? 'bg-blue-600 dark:bg-[#DC2626] text-white'
+                  : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100'
               }`}
             >
               Pomodoro
@@ -244,8 +244,8 @@ export const PomodoroView: React.FC<PomodoroViewProps> = ({
               }}
               className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                 activeTab === 'timer' && timer.mode === 'cronometro'
-                  ? 'bg-[#DC2626] text-white'
-                  : 'text-zinc-400 hover:text-zinc-100'
+                  ? 'bg-blue-600 dark:bg-[#DC2626] text-white'
+                  : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100'
               }`}
             >
               Cronômetro Livre
@@ -257,8 +257,8 @@ export const PomodoroView: React.FC<PomodoroViewProps> = ({
               onClick={() => setActiveTab('manual')}
               className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                 activeTab === 'manual'
-                  ? 'bg-[#DC2626] text-white'
-                  : 'text-zinc-400 hover:text-zinc-100'
+                  ? 'bg-blue-600 dark:bg-[#DC2626] text-white'
+                  : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100'
               }`}
             >
               Registro Manual
@@ -271,10 +271,10 @@ export const PomodoroView: React.FC<PomodoroViewProps> = ({
       {lastCompletionNotice && (
         <div
           role="status"
-          className="p-4 bg-emerald-500/10 border border-emerald-500/35 rounded-xl flex flex-wrap items-center justify-between gap-3 text-sm text-emerald-200"
+          className="p-4 bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/35 rounded-xl flex flex-wrap items-center justify-between gap-3 text-sm text-emerald-800 dark:text-emerald-200"
         >
           <div className="flex items-center gap-2.5">
-            <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
+            <CheckCircle2 className="w-5 h-5 text-emerald-700 dark:text-emerald-400 shrink-0" />
             <span>{lastCompletionNotice}</span>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -293,7 +293,7 @@ export const PomodoroView: React.FC<PomodoroViewProps> = ({
                     );
                   }
                 }}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-[#DC2626] rounded-lg hover:bg-[#B91C1C] cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-blue-600 dark:bg-[#DC2626] rounded-lg hover:bg-blue-700 dark:hover:bg-[#B91C1C] cursor-pointer"
               >
                 <CalendarPlus className="w-3.5 h-3.5" />
                 <span>Agendar revisões 1/7/15/30d</span>
@@ -302,7 +302,7 @@ export const PomodoroView: React.FC<PomodoroViewProps> = ({
             <button
               type="button"
               onClick={onDismissNotice}
-              className="px-2.5 py-1.5 text-xs text-emerald-300 hover:text-white cursor-pointer"
+              className="px-2.5 py-1.5 text-xs text-emerald-700 dark:text-emerald-300 hover:text-slate-900 dark:hover:text-white cursor-pointer"
             >
               Fechar
             </button>
@@ -313,14 +313,14 @@ export const PomodoroView: React.FC<PomodoroViewProps> = ({
       {reviewScheduledMsg && (
         <div
           role="status"
-          className="p-3.5 bg-red-600/10 border border-red-500/35 rounded-xl flex flex-wrap items-center justify-between gap-2 text-xs text-red-200"
+          className="p-3.5 bg-blue-50/80 dark:bg-red-600/10 border border-blue-200 dark:border-red-500/35 rounded-xl flex flex-wrap items-center justify-between gap-2 text-xs text-blue-800 dark:text-red-200"
         >
           <span>{reviewScheduledMsg}</span>
           {onNavigate && (
             <button
               type="button"
               onClick={() => onNavigate('cronograma')}
-              className="font-semibold text-red-300 underline hover:text-white cursor-pointer"
+              className="font-semibold text-blue-700 dark:text-red-300 underline hover:text-slate-900 dark:hover:text-white cursor-pointer"
             >
               Abrir Cronograma 2027
             </button>
@@ -331,13 +331,13 @@ export const PomodoroView: React.FC<PomodoroViewProps> = ({
       {/* Main 2-Column Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left: Timer Stage or Manual Log Form */}
-        <section className="lg:col-span-7 bg-[#121216] border border-zinc-800 rounded-xl p-6 sm:p-8 space-y-6">
+        <section className="lg:col-span-7 bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800 rounded-xl p-6 sm:p-8 space-y-6">
           {activeTab === 'timer' ? (
             <>
               {/* Grande Área Selector */}
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-medium text-zinc-400">
+                  <span className="text-xs font-medium text-slate-600 dark:text-zinc-400">
                     Grande Área em estudo
                   </span>
                   <span
@@ -358,8 +358,8 @@ export const PomodoroView: React.FC<PomodoroViewProps> = ({
                         aria-pressed={isSelected}
                         className={`relative px-3 py-2.5 rounded-lg border text-xs font-medium transition-colors text-left overflow-hidden cursor-pointer ${
                           isSelected
-                            ? 'bg-red-600/15 border-red-500/50 text-zinc-50 font-semibold'
-                            : 'bg-[#18181D] border-zinc-800 text-zinc-400 hover:text-zinc-100 hover:border-zinc-700'
+                            ? 'bg-blue-50 dark:bg-red-600/15 border-blue-300 dark:border-red-500/50 text-slate-900 dark:text-zinc-50 font-semibold'
+                            : 'bg-slate-50 dark:bg-[#18181D] border-slate-200 dark:border-zinc-800 text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 hover:border-slate-300 dark:hover:border-zinc-700'
                         }`}
                       >
                         <span
@@ -378,7 +378,7 @@ export const PomodoroView: React.FC<PomodoroViewProps> = ({
               <div>
                 <label
                   htmlFor="pomodoro-topic-input"
-                  className="block text-xs font-medium text-zinc-400 mb-1.5"
+                  className="block text-xs font-medium text-slate-600 dark:text-zinc-400 mb-1.5"
                 >
                   Tema / Aula (opcional)
                 </label>
@@ -389,21 +389,21 @@ export const PomodoroView: React.FC<PomodoroViewProps> = ({
                   placeholder="Ex.: Síndrome Coronariana Aguda, Pré-eclâmpsia, ATLS..."
                   value={timer.topic}
                   onChange={(e) => onChangeTopic(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-sm bg-[#18181D] border border-zinc-700 rounded-lg text-zinc-100 placeholder:text-zinc-500 focus:border-red-500 focus:outline-none"
+                  className="w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:border-blue-500 dark:focus:border-red-500 focus:outline-none"
                 />
               </div>
 
               {/* Pomodoro Phase + Presets */}
               {timer.mode === 'pomodoro' && (
                 <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                  <div className="inline-flex items-center p-1 bg-[#18181D] border border-zinc-800 rounded-lg">
+                  <div className="inline-flex items-center p-1 bg-slate-50 dark:bg-[#18181D] border border-slate-200 dark:border-zinc-800 rounded-lg">
                     <button
                       type="button"
                       onClick={() => onSwitchPhase('focus')}
                       className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer ${
                         timer.phase === 'focus'
-                          ? 'bg-[#DC2626] text-white'
-                          : 'text-zinc-400 hover:text-zinc-100'
+                          ? 'bg-blue-600 dark:bg-[#DC2626] text-white'
+                          : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100'
                       }`}
                     >
                       <Timer className="w-3.5 h-3.5" />
@@ -415,7 +415,7 @@ export const PomodoroView: React.FC<PomodoroViewProps> = ({
                       className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer ${
                         timer.phase === 'break'
                           ? 'bg-emerald-600 text-white'
-                          : 'text-zinc-400 hover:text-zinc-100'
+                          : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100'
                       }`}
                     >
                       <Coffee className="w-3.5 h-3.5" />
@@ -439,8 +439,8 @@ export const PomodoroView: React.FC<PomodoroViewProps> = ({
                           }}
                           className={`px-2.5 py-1.5 text-xs font-mono tabular-nums rounded-md border transition-colors cursor-pointer ${
                             active
-                              ? 'bg-red-600/20 border-red-500/50 text-red-300 font-semibold'
-                              : 'bg-[#18181D] border-zinc-800 text-zinc-400 hover:text-zinc-100'
+                              ? 'bg-blue-100 dark:bg-red-600/20 border-blue-300 dark:border-red-500/50 text-blue-700 dark:text-red-300 font-semibold'
+                              : 'bg-slate-50 dark:bg-[#18181D] border-slate-200 dark:border-zinc-800 text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100'
                           }`}
                         >
                           {preset.label}
@@ -452,8 +452,8 @@ export const PomodoroView: React.FC<PomodoroViewProps> = ({
               )}
 
               {/* Big Tabular Clock Display */}
-              <div className="bg-[#0C0C0F] border border-zinc-800/90 rounded-xl p-6 sm:p-8 text-center space-y-5">
-                <div className="text-xs font-medium text-zinc-400">
+              <div className="bg-slate-50 dark:bg-[#0C0C0F] border border-slate-200 dark:border-zinc-800/90 rounded-xl p-6 sm:p-8 text-center space-y-5">
+                <div className="text-xs font-medium text-slate-600 dark:text-zinc-400">
                   {timer.mode === 'pomodoro'
                     ? timer.phase === 'focus'
                       ? `Bloco de Foco · ${activeSpecMeta.label}`
@@ -464,22 +464,22 @@ export const PomodoroView: React.FC<PomodoroViewProps> = ({
                 <div
                   aria-live="off"
                   data-testid="pomodoro-clock-display"
-                  className="text-5xl sm:text-6xl font-bold font-mono tabular-nums tracking-tight text-zinc-50"
+                  className="text-5xl sm:text-6xl font-bold font-mono tabular-nums tracking-tight text-slate-900 dark:text-zinc-50"
                 >
                   {displayedClock}
                 </div>
 
                 {timer.mode === 'pomodoro' && (
                   <div className="max-w-md mx-auto space-y-1.5">
-                    <div className="h-2 w-full bg-zinc-800 rounded-full overflow-hidden">
+                    <div className="h-2 w-full bg-slate-200/80 dark:bg-zinc-800 rounded-full overflow-hidden">
                       <div
                         className={`h-full rounded-full transition-all ${
-                          timer.phase === 'focus' ? 'bg-[#DC2626]' : 'bg-emerald-500'
+                          timer.phase === 'focus' ? 'bg-blue-600 dark:bg-[#DC2626]' : 'bg-emerald-500'
                         }`}
                         style={{ width: `${pomodoroProgressPercent}%` }}
                       />
                     </div>
-                    <div className="text-[11px] font-mono tabular-nums text-zinc-500">
+                    <div className="text-[11px] font-mono tabular-nums text-slate-500 dark:text-zinc-500">
                       {pomodoroProgressPercent}% concluído
                     </div>
                   </div>
@@ -490,7 +490,7 @@ export const PomodoroView: React.FC<PomodoroViewProps> = ({
                   <button
                     type="button"
                     onClick={onStartPause}
-                    className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-[#DC2626] rounded-lg hover:bg-[#B91C1C] transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-blue-600 dark:bg-[#DC2626] rounded-lg hover:bg-blue-700 dark:hover:bg-[#B91C1C] transition-colors cursor-pointer"
                   >
                     {timer.isRunning ? (
                       <>
@@ -509,7 +509,7 @@ export const PomodoroView: React.FC<PomodoroViewProps> = ({
                     type="button"
                     onClick={onReset}
                     disabled={timer.elapsedSeconds === 0 && !timer.isRunning}
-                    className="inline-flex items-center gap-1.5 px-4 py-3 text-sm font-medium text-zinc-300 bg-[#18181D] border border-zinc-700 rounded-lg hover:bg-zinc-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-4 py-3 text-sm font-medium text-slate-700 dark:text-zinc-300 bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
                   >
                     <RotateCcw className="w-4 h-4" />
                     <span>Zerar</span>
@@ -519,7 +519,7 @@ export const PomodoroView: React.FC<PomodoroViewProps> = ({
                     type="button"
                     onClick={() => onFinishAndLogTimer()}
                     disabled={!canFinishAndLog}
-                    className="inline-flex items-center gap-1.5 px-4 py-3 text-sm font-semibold text-emerald-200 bg-emerald-600/20 border border-emerald-500/40 rounded-lg hover:bg-emerald-600/30 disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-4 py-3 text-sm font-semibold text-emerald-800 dark:text-emerald-200 bg-emerald-50 dark:bg-emerald-600/20 border border-emerald-200 dark:border-emerald-500/40 rounded-lg hover:bg-emerald-100 dark:hover:bg-emerald-600/30 disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer"
                   >
                     <Square className="w-4 h-4" />
                     <span>Finalizar e salvar horas</span>
@@ -527,7 +527,7 @@ export const PomodoroView: React.FC<PomodoroViewProps> = ({
                 </div>
 
                 {!canFinishAndLog && timer.elapsedSeconds > 0 && timer.phase === 'focus' && (
-                  <p className="text-xs text-zinc-500">
+                  <p className="text-xs text-slate-500 dark:text-zinc-500">
                     Complete pelo menos 1 minuto para registrar a sessão nas suas horas líquidas.
                   </p>
                 )}
@@ -537,10 +537,10 @@ export const PomodoroView: React.FC<PomodoroViewProps> = ({
               {timer.mode === 'pomodoro' && (
                 <form
                   onSubmit={handleApplyCustomPreset}
-                  className="flex flex-wrap items-end gap-3 pt-2 border-t border-zinc-800/80"
+                  className="flex flex-wrap items-end gap-3 pt-2 border-t border-slate-200 dark:border-zinc-800/80"
                 >
                   <div>
-                    <label htmlFor="custom-focus-min" className="block text-[11px] text-zinc-400 mb-1">
+                    <label htmlFor="custom-focus-min" className="block text-[11px] text-slate-600 dark:text-zinc-400 mb-1">
                       Foco (min)
                     </label>
                     <input
@@ -550,11 +550,11 @@ export const PomodoroView: React.FC<PomodoroViewProps> = ({
                       max={180}
                       value={customFocusInput}
                       onChange={(e) => setCustomFocusInput(e.target.value)}
-                      className="w-20 px-2.5 py-1.5 text-xs font-mono tabular-nums bg-[#18181D] border border-zinc-700 rounded-lg text-zinc-100 focus:border-red-500 focus:outline-none"
+                      className="w-20 px-2.5 py-1.5 text-xs font-mono tabular-nums bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg text-slate-900 dark:text-zinc-100 focus:border-blue-500 dark:focus:border-red-500 focus:outline-none"
                     />
                   </div>
                   <div>
-                    <label htmlFor="custom-break-min" className="block text-[11px] text-zinc-400 mb-1">
+                    <label htmlFor="custom-break-min" className="block text-[11px] text-slate-600 dark:text-zinc-400 mb-1">
                       Pausa (min)
                     </label>
                     <input
@@ -564,12 +564,12 @@ export const PomodoroView: React.FC<PomodoroViewProps> = ({
                       max={60}
                       value={customBreakInput}
                       onChange={(e) => setCustomBreakInput(e.target.value)}
-                      className="w-20 px-2.5 py-1.5 text-xs font-mono tabular-nums bg-[#18181D] border border-zinc-700 rounded-lg text-zinc-100 focus:border-red-500 focus:outline-none"
+                      className="w-20 px-2.5 py-1.5 text-xs font-mono tabular-nums bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg text-slate-900 dark:text-zinc-100 focus:border-blue-500 dark:focus:border-red-500 focus:outline-none"
                     />
                   </div>
                   <button
                     type="submit"
-                    className="px-3 py-1.5 text-xs font-medium text-zinc-200 bg-[#18181D] border border-zinc-700 rounded-lg hover:border-red-500/50 cursor-pointer"
+                    className="px-3 py-1.5 text-xs font-medium text-slate-800 dark:text-zinc-200 bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg hover:border-blue-400 dark:hover:border-red-500/50 cursor-pointer"
                   >
                     Aplicar tempo personalizado
                   </button>
@@ -580,24 +580,24 @@ export const PomodoroView: React.FC<PomodoroViewProps> = ({
             /* Manual Study Hours Entry Form */
             <form onSubmit={handleSubmitManual} noValidate className="space-y-4">
               <div>
-                <h2 className="text-base font-semibold text-zinc-50">
+                <h2 className="text-base font-semibold text-slate-900 dark:text-zinc-50">
                   Registrar Horas Líquidas Manualmente
                 </h2>
-                <p className="text-xs text-zinc-400 mt-0.5">
+                <p className="text-xs text-slate-600 dark:text-zinc-400 mt-0.5">
                   Estudou por livro, aula presencial ou PDF offline? Lance o tempo líquido direto na grande área correspondente.
                 </p>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label htmlFor="manual-specialty" className="block text-xs font-medium text-zinc-300 mb-1">
+                  <label htmlFor="manual-specialty" className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1">
                     Grande Área
                   </label>
                   <select
                     id="manual-specialty"
                     value={manualSpecialty}
                     onChange={(e) => setManualSpecialty(e.target.value as SpecialtyId)}
-                    className="w-full px-3 py-2 text-sm bg-[#18181D] border border-zinc-700 rounded-lg text-zinc-100 focus:border-red-500 focus:outline-none"
+                    className="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg text-slate-900 dark:text-zinc-100 focus:border-blue-500 dark:focus:border-red-500 focus:outline-none"
                   >
                     {SPECIALTIES.map((s) => (
                       <option key={s.id} value={s.id}>
@@ -608,7 +608,7 @@ export const PomodoroView: React.FC<PomodoroViewProps> = ({
                 </div>
 
                 <div>
-                  <label htmlFor="manual-date" className="block text-xs font-medium text-zinc-300 mb-1">
+                  <label htmlFor="manual-date" className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1">
                     Data do estudo
                   </label>
                   <input
@@ -616,14 +616,14 @@ export const PomodoroView: React.FC<PomodoroViewProps> = ({
                     type="date"
                     value={manualDate}
                     onChange={(e) => setManualDate(e.target.value)}
-                    className="w-full px-3 py-2 text-sm font-mono tabular-nums bg-[#18181D] border border-zinc-700 rounded-lg text-zinc-100 focus:border-red-500 focus:outline-none"
+                    className="w-full px-3 py-2 text-sm font-mono tabular-nums bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg text-slate-900 dark:text-zinc-100 focus:border-blue-500 dark:focus:border-red-500 focus:outline-none"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label htmlFor="manual-minutes" className="block text-xs font-medium text-zinc-300 mb-1">
+                  <label htmlFor="manual-minutes" className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1">
                     Tempo líquido (minutos)
                   </label>
                   <input
@@ -633,7 +633,7 @@ export const PomodoroView: React.FC<PomodoroViewProps> = ({
                     max={720}
                     value={manualMinutes}
                     onChange={(e) => setManualMinutes(e.target.value)}
-                    className="w-full px-3 py-2 text-sm font-mono tabular-nums bg-[#18181D] border border-zinc-700 rounded-lg text-zinc-100 focus:border-red-500 focus:outline-none"
+                    className="w-full px-3 py-2 text-sm font-mono tabular-nums bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg text-slate-900 dark:text-zinc-100 focus:border-blue-500 dark:focus:border-red-500 focus:outline-none"
                   />
                   <div className="flex flex-wrap gap-1.5 mt-2">
                     {[25, 45, 60, 90, 120].map((m) => (
@@ -643,8 +643,8 @@ export const PomodoroView: React.FC<PomodoroViewProps> = ({
                         onClick={() => setManualMinutes(String(m))}
                         className={`px-2 py-1 text-xs font-mono tabular-nums rounded-md border cursor-pointer ${
                           Number(manualMinutes) === m
-                            ? 'bg-red-600/20 border-red-500/50 text-red-300 font-semibold'
-                            : 'bg-[#18181D] border-zinc-800 text-zinc-400 hover:text-zinc-100'
+                            ? 'bg-blue-100 dark:bg-red-600/20 border-blue-300 dark:border-red-500/50 text-blue-700 dark:text-red-300 font-semibold'
+                            : 'bg-slate-50 dark:bg-[#18181D] border-slate-200 dark:border-zinc-800 text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100'
                         }`}
                       >
                         {m} min
@@ -654,7 +654,7 @@ export const PomodoroView: React.FC<PomodoroViewProps> = ({
                 </div>
 
                 <div>
-                  <label htmlFor="manual-topic" className="block text-xs font-medium text-zinc-300 mb-1">
+                  <label htmlFor="manual-topic" className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1">
                     Tema / Assunto (opcional)
                   </label>
                   <input
@@ -664,13 +664,13 @@ export const PomodoroView: React.FC<PomodoroViewProps> = ({
                     placeholder="Ex.: Nefrologia — Glomerulopatias"
                     value={manualTopic}
                     onChange={(e) => setManualTopic(e.target.value)}
-                    className="w-full px-3 py-2 text-sm bg-[#18181D] border border-zinc-700 rounded-lg text-zinc-100 placeholder:text-zinc-500 focus:border-red-500 focus:outline-none"
+                    className="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:border-blue-500 dark:focus:border-red-500 focus:outline-none"
                   />
                 </div>
               </div>
 
               {manualError && (
-                <p role="alert" className="text-xs font-medium text-rose-400">
+                <p role="alert" className="text-xs font-medium text-rose-600 dark:text-rose-400">
                   {manualError}
                 </p>
               )}
@@ -678,7 +678,7 @@ export const PomodoroView: React.FC<PomodoroViewProps> = ({
               {manualSuccess && (
                 <div
                   role="status"
-                  className="p-3 bg-emerald-500/10 border border-emerald-500/35 rounded-lg text-xs text-emerald-300"
+                  className="p-3 bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/35 rounded-lg text-xs text-emerald-700 dark:text-emerald-300"
                 >
                   {manualSuccess}
                 </div>
@@ -686,7 +686,7 @@ export const PomodoroView: React.FC<PomodoroViewProps> = ({
 
               <button
                 type="submit"
-                className="inline-flex items-center gap-1.5 px-5 py-2.5 text-sm font-semibold text-white bg-[#DC2626] rounded-lg hover:bg-[#B91C1C] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-5 py-2.5 text-sm font-semibold text-white bg-blue-600 dark:bg-[#DC2626] rounded-lg hover:bg-blue-700 dark:hover:bg-[#B91C1C] transition-colors cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
                 <span>Registrar Horas Líquidas</span>
@@ -698,23 +698,23 @@ export const PomodoroView: React.FC<PomodoroViewProps> = ({
         {/* Right: Today's Summary + Specialty Breakdown + Recent Log */}
         <aside className="lg:col-span-5 space-y-5">
           {/* Today & Total KPI Card */}
-          <div className="bg-[#121216] border border-zinc-800 rounded-xl grid grid-cols-2 divide-x divide-zinc-800">
+          <div className="bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800 rounded-xl grid grid-cols-2 divide-x divide-slate-200 dark:divide-zinc-800">
             <div className="p-5">
-              <div className="text-xs text-zinc-400">Horas Líquidas Hoje</div>
-              <div className="mt-1.5 text-2xl font-bold font-mono tabular-nums text-red-400">
+              <div className="text-xs text-slate-600 dark:text-zinc-400">Horas Líquidas Hoje</div>
+              <div className="mt-1.5 text-2xl font-bold font-mono tabular-nums text-blue-600 dark:text-red-400">
                 {formatStudyDurationPtBr(todayTotalSeconds)}
               </div>
-              <div className="mt-1 text-xs text-zinc-500 tabular-nums">
+              <div className="mt-1 text-xs text-slate-500 dark:text-zinc-500 tabular-nums">
                 {todaySessions.length}{' '}
                 {todaySessions.length === 1 ? 'sessão hoje' : 'sessões hoje'}
               </div>
             </div>
             <div className="p-5">
-              <div className="text-xs text-zinc-400">Total Acumulado</div>
-              <div className="mt-1.5 text-2xl font-bold font-mono tabular-nums text-zinc-50">
+              <div className="text-xs text-slate-600 dark:text-zinc-400">Total Acumulado</div>
+              <div className="mt-1.5 text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-zinc-50">
                 {formatStudyDurationPtBr(allTimeAnalytics.totalSeconds)}
               </div>
-              <div className="mt-1 text-xs text-zinc-500 tabular-nums">
+              <div className="mt-1 text-xs text-slate-500 dark:text-zinc-500 tabular-nums">
                 {allTimeAnalytics.sessionCount}{' '}
                 {allTimeAnalytics.sessionCount === 1 ? 'sessão total' : 'sessões totais'}
               </div>
@@ -722,23 +722,23 @@ export const PomodoroView: React.FC<PomodoroViewProps> = ({
           </div>
 
           {/* Per-Specialty Distribution */}
-          <div className="bg-[#121216] border border-zinc-800 rounded-xl p-5 space-y-4">
-            <h2 className="text-sm font-semibold text-zinc-50">
+          <div className="bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800 rounded-xl p-5 space-y-4">
+            <h2 className="text-sm font-semibold text-slate-900 dark:text-zinc-50">
               Horas Líquidas por Grande Área
             </h2>
             <div className="space-y-3">
               {allTimeAnalytics.bySpecialty.map((item) => (
                 <div key={item.specialty} className="space-y-1.5">
                   <div className="flex items-center justify-between gap-2 text-xs">
-                    <span className="font-medium text-zinc-200 truncate">{item.label}</span>
-                    <span className="font-mono tabular-nums text-zinc-300 shrink-0">
+                    <span className="font-medium text-slate-800 dark:text-zinc-200 truncate">{item.label}</span>
+                    <span className="font-mono tabular-nums text-slate-700 dark:text-zinc-300 shrink-0">
                       {formatStudyDurationPtBr(item.seconds)}
                       {item.seconds > 0 && (
-                        <span className="text-zinc-500 ml-1.5">({item.sharePercent}%)</span>
+                        <span className="text-slate-500 dark:text-zinc-500 ml-1.5">({item.sharePercent}%)</span>
                       )}
                     </span>
                   </div>
-                  <div className="h-1.5 w-full bg-zinc-800 rounded-full overflow-hidden">
+                  <div className="h-1.5 w-full bg-slate-200/80 dark:bg-zinc-800 rounded-full overflow-hidden">
                     <div
                       className="h-full rounded-full transition-all"
                       style={{
@@ -753,16 +753,16 @@ export const PomodoroView: React.FC<PomodoroViewProps> = ({
           </div>
 
           {/* Recent Study Sessions */}
-          <div className="bg-[#121216] border border-zinc-800 rounded-xl p-5 space-y-3">
-            <h2 className="text-sm font-semibold text-zinc-50">
+          <div className="bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800 rounded-xl p-5 space-y-3">
+            <h2 className="text-sm font-semibold text-slate-900 dark:text-zinc-50">
               Histórico Recente ({recentSessions.length})
             </h2>
             {recentSessions.length === 0 ? (
-              <p className="text-xs text-zinc-500 py-3 leading-relaxed">
+              <p className="text-xs text-slate-500 dark:text-zinc-500 py-3 leading-relaxed">
                 Nenhuma sessão registrada ainda. Inicie o Pomodoro, o Cronômetro Livre ou lance suas horas no Registro Manual.
               </p>
             ) : (
-              <ul className="divide-y divide-zinc-800/70 max-h-72 overflow-y-auto -mx-2 px-2">
+              <ul className="divide-y divide-slate-200/80 dark:divide-zinc-800/70 max-h-72 overflow-y-auto -mx-2 px-2">
                 {recentSessions.map((sess) => {
                   const meta = SPECIALTY_MAP[sess.specialty];
                   return (
@@ -777,17 +777,17 @@ export const PomodoroView: React.FC<PomodoroViewProps> = ({
                             className="w-2 h-2 rounded-xs shrink-0"
                             style={{ backgroundColor: meta.accentColor }}
                           />
-                          <span className="font-semibold text-zinc-100 truncate">
+                          <span className="font-semibold text-slate-900 dark:text-zinc-100 truncate">
                             {meta.shortLabel}
                           </span>
-                          <span className="text-zinc-500">·</span>
-                          <span className="font-mono tabular-nums text-red-400 font-semibold">
+                          <span className="text-slate-500 dark:text-zinc-500">·</span>
+                          <span className="font-mono tabular-nums text-blue-600 dark:text-red-400 font-semibold">
                             {formatStudyDurationPtBr(sess.durationSeconds)}
                           </span>
-                          <span className="text-zinc-500">·</span>
-                          <span className="text-zinc-400">{MODE_BADGE_LABELS[sess.mode]}</span>
+                          <span className="text-slate-500 dark:text-zinc-500">·</span>
+                          <span className="text-slate-600 dark:text-zinc-400">{MODE_BADGE_LABELS[sess.mode]}</span>
                         </div>
-                        <div className="text-zinc-500 mt-0.5 truncate">
+                        <div className="text-slate-500 dark:text-zinc-500 mt-0.5 truncate">
                           <span className="font-mono tabular-nums">{sess.studyDate}</span>
                           {sess.topic ? ` · ${sess.topic}` : ''}
                         </div>
@@ -796,7 +796,7 @@ export const PomodoroView: React.FC<PomodoroViewProps> = ({
                         type="button"
                         onClick={() => onDeleteSession(sess.id)}
                         aria-label={`Excluir sessão de ${meta.label}`}
-                        className="p-1.5 text-zinc-500 hover:text-rose-400 rounded-md shrink-0 cursor-pointer"
+                        className="p-1.5 text-slate-500 dark:text-zinc-500 hover:text-rose-600 dark:hover:text-rose-400 rounded-md shrink-0 cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>

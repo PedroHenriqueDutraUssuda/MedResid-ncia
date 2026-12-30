@@ -371,7 +371,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto"
+      className="fixed inset-0 z-50 bg-slate-900/50 dark:bg-black/75 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto"
       role="dialog"
       aria-modal="true"
       aria-labelledby="question-modal-title"
@@ -381,14 +381,14 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
         }
       }}
     >
-      <div className="bg-[#121216] border border-zinc-800 rounded-xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div className="bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800 rounded-xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden">
         {/* Header */}
-        <div className="px-6 py-4 border-b border-zinc-800 flex items-center justify-between gap-4 shrink-0">
+        <div className="px-6 py-4 border-b border-slate-200 dark:border-zinc-800 flex items-center justify-between gap-4 shrink-0">
           <div>
-            <h2 id="question-modal-title" className="text-lg font-semibold text-zinc-50">
+            <h2 id="question-modal-title" className="text-lg font-semibold text-slate-900 dark:text-zinc-50">
               {editingQuestion ? 'Editar Questão' : 'Adicionar Questões ao Banco'}
             </h2>
-            <p className="text-xs text-zinc-400 mt-0.5">
+            <p className="text-xs text-slate-600 dark:text-zinc-400 mt-0.5">
               Cadastre individualmente ou importe dezenas de questões por texto de prova, CSV/Excel ou JSON.
             </p>
           </div>
@@ -396,7 +396,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Fechar janela"
-            className="p-2 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 rounded-lg transition-colors cursor-pointer"
+            className="p-2 text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 hover:bg-slate-100 dark:hover:bg-zinc-800 rounded-lg transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -405,14 +405,14 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
         {/* Mode Switcher (only when creating new) */}
         {!editingQuestion && (
           <div className="px-6 pt-4 shrink-0">
-            <div className="inline-flex items-center gap-1 p-1 bg-[#18181D] border border-zinc-800 rounded-lg">
+            <div className="inline-flex items-center gap-1 p-1 bg-slate-50 dark:bg-[#18181D] border border-slate-200 dark:border-zinc-800 rounded-lg">
               <button
                 type="button"
                 onClick={() => setMode('single')}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer ${
                   mode === 'single'
-                    ? 'bg-[#DC2626] text-white'
-                    : 'text-zinc-400 hover:text-zinc-100'
+                    ? 'bg-blue-600 dark:bg-[#DC2626] text-white'
+                    : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100'
                 }`}
               >
                 <Plus className="w-3.5 h-3.5" />
@@ -423,8 +423,8 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                 onClick={() => setMode('import')}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer ${
                   mode === 'import'
-                    ? 'bg-[#DC2626] text-white'
-                    : 'text-zinc-400 hover:text-zinc-100'
+                    ? 'bg-blue-600 dark:bg-[#DC2626] text-white'
+                    : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100'
                 }`}
               >
                 <Upload className="w-3.5 h-3.5" />
@@ -437,13 +437,13 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
         {/* Shared Global Bank Notice */}
         <div className="px-6 pt-3 shrink-0">
           {isAuthenticated ? (
-            <div className="px-3.5 py-2 rounded-lg bg-emerald-500/10 border border-emerald-500/25 text-xs text-emerald-300">
+            <div className="px-3.5 py-2 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/25 text-xs text-emerald-700 dark:text-emerald-300">
               {mode === 'import'
                 ? 'As questões importadas serão salvas no Banco Compartilhado e ficarão visíveis para todos os usuários do site.'
                 : 'Esta questão será salva no Banco Compartilhado e ficará visível para todos os usuários do site.'}
             </div>
           ) : (
-            <div className="px-3.5 py-2 rounded-lg bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200 flex flex-wrap items-center justify-between gap-2">
+            <div className="px-3.5 py-2 rounded-lg bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 text-xs text-amber-800 dark:text-amber-200 flex flex-wrap items-center justify-between gap-2">
               <span>
                 Entre na sua conta para publicar no Banco Compartilhado (visível para todos). Sem login, a questão fica salva neste navegador até você entrar.
               </span>
@@ -451,7 +451,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                 <button
                   type="button"
                   onClick={onRequestAuth}
-                  className="px-2.5 py-1 text-xs font-semibold text-white bg-[#DC2626] rounded-md hover:bg-[#B91C1C] transition-colors shrink-0 cursor-pointer"
+                  className="px-2.5 py-1 text-xs font-semibold text-white bg-blue-600 dark:bg-[#DC2626] rounded-md hover:bg-blue-700 dark:hover:bg-[#B91C1C] transition-colors shrink-0 cursor-pointer"
                 >
                   Entrar agora
                 </button>
@@ -467,14 +467,14 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
               {/* Row 1: Specialty, Institution, Year */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <label htmlFor="q-specialty" className="block text-xs font-medium text-zinc-300 mb-1">
+                  <label htmlFor="q-specialty" className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1">
                     Especialidade (Grande Área)
                   </label>
                   <select
                     id="q-specialty"
                     value={specialty}
                     onChange={(e) => setSpecialty(e.target.value as SpecialtyId)}
-                    className="w-full px-3 py-2 text-sm bg-[#18181D] border border-zinc-700 rounded-lg text-zinc-100 focus:border-red-500 focus:outline-none"
+                    className="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg text-slate-900 dark:text-zinc-100 focus:border-blue-500 dark:focus:border-red-500 focus:outline-none"
                   >
                     {SPECIALTIES.map((spec) => (
                       <option key={spec.id} value={spec.id}>
@@ -485,7 +485,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                 </div>
 
                 <div>
-                  <label htmlFor="q-institution" className="block text-xs font-medium text-zinc-300 mb-1">
+                  <label htmlFor="q-institution" className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1">
                     Instituição / Banca
                   </label>
                   <input
@@ -496,7 +496,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                     value={institution}
                     onChange={(e) => setInstitution(e.target.value)}
                     maxLength={FIELD_LIMITS.questionInstitutionMax}
-                    className="w-full px-3 py-2 text-sm bg-[#18181D] border border-zinc-700 rounded-lg text-zinc-100 placeholder:text-zinc-500 focus:border-red-500 focus:outline-none"
+                    className="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:border-blue-500 dark:focus:border-red-500 focus:outline-none"
                   />
                   <datalist id="common-institutions">
                     {COMMON_INSTITUTIONS.map((inst) => (
@@ -506,7 +506,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                 </div>
 
                 <div>
-                  <label htmlFor="q-year" className="block text-xs font-medium text-zinc-300 mb-1">
+                  <label htmlFor="q-year" className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1">
                     Ano da Prova
                   </label>
                   <input
@@ -516,7 +516,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                     max={FIELD_LIMITS.questionYearMax}
                     value={year}
                     onChange={(e) => setYear(e.target.value)}
-                    className="w-full px-3 py-2 text-sm font-mono tabular-nums bg-[#18181D] border border-zinc-700 rounded-lg text-zinc-100 focus:border-red-500 focus:outline-none"
+                    className="w-full px-3 py-2 text-sm font-mono tabular-nums bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg text-slate-900 dark:text-zinc-100 focus:border-blue-500 dark:focus:border-red-500 focus:outline-none"
                   />
                 </div>
               </div>
@@ -524,7 +524,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
               {/* Row 2: Subarea, Lesson Topic & Difficulty */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <label htmlFor="q-subarea" className="block text-xs font-medium text-zinc-300 mb-1">
+                  <label htmlFor="q-subarea" className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1">
                     Subárea
                   </label>
                   <input
@@ -535,7 +535,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                     value={subarea}
                     onChange={(e) => setSubarea(e.target.value)}
                     maxLength={FIELD_LIMITS.questionSubareaMax}
-                    className="w-full px-3 py-2 text-sm bg-[#18181D] border border-zinc-700 rounded-lg text-zinc-100 placeholder:text-zinc-500 focus:border-red-500 focus:outline-none"
+                    className="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:border-blue-500 dark:focus:border-red-500 focus:outline-none"
                   />
                   <datalist id="subarea-suggestions">
                     {subareaSuggestions.map((item) => (
@@ -545,7 +545,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                 </div>
 
                 <div>
-                  <label htmlFor="q-subtopic" className="block text-xs font-medium text-zinc-300 mb-1">
+                  <label htmlFor="q-subtopic" className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1">
                     Tema da Aula
                   </label>
                   <input
@@ -556,7 +556,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                     value={subtopic}
                     onChange={(e) => setSubtopic(e.target.value)}
                     maxLength={FIELD_LIMITS.questionSubtopicMax}
-                    className="w-full px-3 py-2 text-sm bg-[#18181D] border border-zinc-700 rounded-lg text-zinc-100 placeholder:text-zinc-500 focus:border-red-500 focus:outline-none"
+                    className="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:border-blue-500 dark:focus:border-red-500 focus:outline-none"
                   />
                   <datalist id="lesson-suggestions">
                     {lessonSuggestions.map((item) => (
@@ -566,14 +566,14 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                 </div>
 
                 <div>
-                  <label htmlFor="q-difficulty" className="block text-xs font-medium text-zinc-300 mb-1">
+                  <label htmlFor="q-difficulty" className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1">
                     Dificuldade
                   </label>
                   <select
                     id="q-difficulty"
                     value={difficulty}
                     onChange={(e) => setDifficulty(e.target.value as DifficultyLevel)}
-                    className="w-full px-3 py-2 text-sm bg-[#18181D] border border-zinc-700 rounded-lg text-zinc-100 focus:border-red-500 focus:outline-none"
+                    className="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg text-slate-900 dark:text-zinc-100 focus:border-blue-500 dark:focus:border-red-500 focus:outline-none"
                   >
                     <option value="baixa">Baixa</option>
                     <option value="media">Média</option>
@@ -585,10 +585,10 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
               {/* Vignette */}
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label htmlFor="q-vignette" className="block text-xs font-medium text-zinc-300">
+                  <label htmlFor="q-vignette" className="block text-xs font-medium text-slate-700 dark:text-zinc-300">
                     Enunciado / Caso Clínico
                   </label>
-                  <span className="text-xs font-mono tabular-nums text-zinc-500">
+                  <span className="text-xs font-mono tabular-nums text-slate-500 dark:text-zinc-500">
                     {vignette.length}/{FIELD_LIMITS.questionVignetteMax}
                   </span>
                 </div>
@@ -599,27 +599,27 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                   value={vignette}
                   onChange={(e) => setVignette(e.target.value)}
                   maxLength={FIELD_LIMITS.questionVignetteMax}
-                  className="w-full px-3 py-2.5 text-sm bg-[#18181D] border border-zinc-700 rounded-lg text-zinc-100 placeholder:text-zinc-500 leading-relaxed focus:border-red-500 focus:outline-none"
+                  className="w-full px-3 py-2.5 text-sm bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 leading-relaxed focus:border-blue-500 dark:focus:border-red-500 focus:outline-none"
                 />
               </div>
 
               {/* Alternatives + Per-Option Comments */}
               <div className="space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-zinc-800">
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200 dark:border-zinc-800">
                   <div>
-                    <h3 className="text-sm font-semibold text-zinc-50">
+                    <h3 className="text-sm font-semibold text-slate-900 dark:text-zinc-50">
                       Alternativas e Comentários Detalhados
                     </h3>
-                    <p className="text-xs text-zinc-400">
+                    <p className="text-xs text-slate-600 dark:text-zinc-400">
                       Marque o gabarito e explique por que cada alternativa está correta ou incorreta.
                     </p>
                   </div>
-                  <div className="inline-flex items-center gap-1 p-1 bg-[#18181D] border border-zinc-800 rounded-lg">
+                  <div className="inline-flex items-center gap-1 p-1 bg-slate-50 dark:bg-[#18181D] border border-slate-200 dark:border-zinc-800 rounded-lg">
                     <button
                       type="button"
                       onClick={() => handleOptionCountChange(4)}
                       className={`px-2.5 py-1 text-xs font-medium rounded-md cursor-pointer ${
-                        optionCount === 4 ? 'bg-[#DC2626] text-white' : 'text-zinc-400 hover:text-zinc-100'
+                        optionCount === 4 ? 'bg-blue-600 dark:bg-[#DC2626] text-white' : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100'
                       }`}
                     >
                       4 opções (A–D)
@@ -628,7 +628,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                       type="button"
                       onClick={() => handleOptionCountChange(5)}
                       className={`px-2.5 py-1 text-xs font-medium rounded-md cursor-pointer ${
-                        optionCount === 5 ? 'bg-[#DC2626] text-white' : 'text-zinc-400 hover:text-zinc-100'
+                        optionCount === 5 ? 'bg-blue-600 dark:bg-[#DC2626] text-white' : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100'
                       }`}
                     >
                       5 opções (A–E)
@@ -645,18 +645,18 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                         key={letter}
                         className={`p-4 rounded-lg border transition-colors ${
                           isCorrect
-                            ? 'border-emerald-500/50 bg-emerald-500/[0.06]'
-                            : 'border-zinc-800 bg-[#16161B]'
+                            ? 'border-emerald-300 dark:border-emerald-500/50 bg-emerald-500/[0.06]'
+                            : 'border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#16161B]'
                         }`}
                       >
                         <div className="flex items-center justify-between gap-3 mb-2">
                           <label
                             htmlFor={`q-opt-${letter}`}
-                            className="text-xs font-semibold text-zinc-100"
+                            className="text-xs font-semibold text-slate-900 dark:text-zinc-100"
                           >
                             Alternativa {letter}
                           </label>
-                          <label className="inline-flex items-center gap-1.5 text-xs font-medium cursor-pointer text-zinc-300">
+                          <label className="inline-flex items-center gap-1.5 text-xs font-medium cursor-pointer text-slate-700 dark:text-zinc-300">
                             <input
                               type="radio"
                               name="correctOption"
@@ -664,7 +664,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                               onChange={() => setCorrectIndex(idx)}
                               className="accent-emerald-500"
                             />
-                            <span className={isCorrect ? 'text-emerald-400 font-semibold' : ''}>
+                            <span className={isCorrect ? 'text-emerald-700 dark:text-emerald-400 font-semibold' : ''}>
                               {isCorrect ? 'Gabarito (Correta)' : 'Marcar como correta'}
                             </span>
                           </label>
@@ -677,13 +677,13 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                           value={options[idx]}
                           onChange={(e) => handleOptionChange(idx, e.target.value)}
                           maxLength={FIELD_LIMITS.questionOptionMax}
-                          className="w-full px-3 py-2 text-sm bg-[#121216] border border-zinc-700 rounded-lg text-zinc-100 placeholder:text-zinc-500 focus:border-red-500 focus:outline-none"
+                          className="w-full px-3 py-2 text-sm bg-white dark:bg-[#121216] border border-slate-300 dark:border-zinc-700 rounded-lg text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:border-blue-500 dark:focus:border-red-500 focus:outline-none"
                         />
 
                         <div className="mt-2.5">
                           <label
                             htmlFor={`q-comment-${letter}`}
-                            className="block text-xs font-medium text-zinc-400 mb-1"
+                            className="block text-xs font-medium text-slate-600 dark:text-zinc-400 mb-1"
                           >
                             {isCorrect
                               ? `Comentário da alternativa ${letter} (por que está correta)`
@@ -700,7 +700,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                             value={optionComments[idx]}
                             onChange={(e) => handleCommentChange(idx, e.target.value)}
                             maxLength={FIELD_LIMITS.questionCommentMax}
-                            className="w-full px-3 py-2 text-xs sm:text-sm bg-[#121216] border border-zinc-700 rounded-lg text-zinc-100 placeholder:text-zinc-500 leading-relaxed focus:border-red-500 focus:outline-none"
+                            className="w-full px-3 py-2 text-xs sm:text-sm bg-white dark:bg-[#121216] border border-slate-300 dark:border-zinc-700 rounded-lg text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 leading-relaxed focus:border-blue-500 dark:focus:border-red-500 focus:outline-none"
                           />
                         </div>
                       </div>
@@ -711,7 +711,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
 
               {/* Key Takeaway */}
               <div>
-                <label htmlFor="q-takeaway" className="block text-xs font-medium text-zinc-300 mb-1">
+                <label htmlFor="q-takeaway" className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1">
                   Ponto-Chave de Prova (opcional)
                 </label>
                 <input
@@ -721,14 +721,14 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                   value={keyTakeaway}
                   onChange={(e) => setKeyTakeaway(e.target.value)}
                   maxLength={FIELD_LIMITS.questionTakeawayMax}
-                  className="w-full px-3 py-2 text-sm bg-[#18181D] border border-zinc-700 rounded-lg text-zinc-100 placeholder:text-zinc-500 focus:border-red-500 focus:outline-none"
+                  className="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:border-blue-500 dark:focus:border-red-500 focus:outline-none"
                 />
               </div>
 
               {formError && (
                 <div
                   role="alert"
-                  className="p-3 bg-rose-500/10 border border-rose-500/35 rounded-lg text-xs font-medium text-rose-300"
+                  className="p-3 bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/35 rounded-lg text-xs font-medium text-rose-700 dark:text-rose-300"
                 >
                   {formError}
                 </div>
@@ -740,7 +740,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
               <div
                 role="tablist"
                 aria-label="Tipo de importação em lote de questões"
-                className="inline-flex flex-wrap items-center gap-1 p-1 bg-[#18181D] border border-zinc-800 rounded-lg"
+                className="inline-flex flex-wrap items-center gap-1 p-1 bg-slate-50 dark:bg-[#18181D] border border-slate-200 dark:border-zinc-800 rounded-lg"
               >
                 <button
                   type="button"
@@ -752,8 +752,8 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                   }}
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer ${
                     importTab === 'texto'
-                      ? 'bg-[#DC2626] text-white'
-                      : 'text-zinc-400 hover:text-zinc-100'
+                      ? 'bg-blue-600 dark:bg-[#DC2626] text-white'
+                      : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100'
                   }`}
                 >
                   <FileText className="w-3.5 h-3.5" />
@@ -769,8 +769,8 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                   }}
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer ${
                     importTab === 'planilha'
-                      ? 'bg-[#DC2626] text-white'
-                      : 'text-zinc-400 hover:text-zinc-100'
+                      ? 'bg-blue-600 dark:bg-[#DC2626] text-white'
+                      : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100'
                   }`}
                 >
                   <FileSpreadsheet className="w-3.5 h-3.5" />
@@ -786,8 +786,8 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                   }}
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer ${
                     importTab === 'json'
-                      ? 'bg-[#DC2626] text-white'
-                      : 'text-zinc-400 hover:text-zinc-100'
+                      ? 'bg-blue-600 dark:bg-[#DC2626] text-white'
+                      : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100'
                   }`}
                 >
                   <FileJson className="w-3.5 h-3.5" />
@@ -797,20 +797,20 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
 
               {/* Shared Defaults for Texto & Planilha */}
               {importTab !== 'json' && (
-                <div className="p-4 bg-[#16161B] border border-zinc-800 rounded-lg space-y-3">
-                  <div className="text-xs font-semibold text-zinc-200">
+                <div className="p-4 bg-slate-50 dark:bg-[#16161B] border border-slate-200 dark:border-zinc-800 rounded-lg space-y-3">
+                  <div className="text-xs font-semibold text-slate-800 dark:text-zinc-200">
                     Classificação padrão do lote (usada quando não informada no texto ou planilha)
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
-                      <label htmlFor="imp-spec" className="block text-[11px] text-zinc-400 mb-1">
+                      <label htmlFor="imp-spec" className="block text-[11px] text-slate-600 dark:text-zinc-400 mb-1">
                         Grande Área
                       </label>
                       <select
                         id="imp-spec"
                         value={specialty}
                         onChange={(e) => setSpecialty(e.target.value as SpecialtyId)}
-                        className="w-full px-2.5 py-1.5 text-xs bg-[#121216] border border-zinc-700 rounded-md text-zinc-100 focus:border-red-500 focus:outline-none"
+                        className="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-[#121216] border border-slate-300 dark:border-zinc-700 rounded-md text-slate-900 dark:text-zinc-100 focus:border-blue-500 dark:focus:border-red-500 focus:outline-none"
                       >
                         {SPECIALTIES.map((spec) => (
                           <option key={spec.id} value={spec.id}>
@@ -820,7 +820,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                       </select>
                     </div>
                     <div>
-                      <label htmlFor="imp-subarea" className="block text-[11px] text-zinc-400 mb-1">
+                      <label htmlFor="imp-subarea" className="block text-[11px] text-slate-600 dark:text-zinc-400 mb-1">
                         Subárea
                       </label>
                       <input
@@ -830,11 +830,11 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                         placeholder="Ex.: Cardiologia"
                         value={subarea}
                         onChange={(e) => setSubarea(e.target.value)}
-                        className="w-full px-2.5 py-1.5 text-xs bg-[#121216] border border-zinc-700 rounded-md text-zinc-100 placeholder:text-zinc-500 focus:border-red-500 focus:outline-none"
+                        className="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-[#121216] border border-slate-300 dark:border-zinc-700 rounded-md text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:border-blue-500 dark:focus:border-red-500 focus:outline-none"
                       />
                     </div>
                     <div>
-                      <label htmlFor="imp-topic" className="block text-[11px] text-zinc-400 mb-1">
+                      <label htmlFor="imp-topic" className="block text-[11px] text-slate-600 dark:text-zinc-400 mb-1">
                         Tema da Aula
                       </label>
                       <input
@@ -844,13 +844,13 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                         placeholder="Ex.: Síndrome Coronariana Aguda"
                         value={subtopic}
                         onChange={(e) => setSubtopic(e.target.value)}
-                        className="w-full px-2.5 py-1.5 text-xs bg-[#121216] border border-zinc-700 rounded-md text-zinc-100 placeholder:text-zinc-500 focus:border-red-500 focus:outline-none"
+                        className="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-[#121216] border border-slate-300 dark:border-zinc-700 rounded-md text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:border-blue-500 dark:focus:border-red-500 focus:outline-none"
                       />
                     </div>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
-                      <label htmlFor="imp-inst" className="block text-[11px] text-zinc-400 mb-1">
+                      <label htmlFor="imp-inst" className="block text-[11px] text-slate-600 dark:text-zinc-400 mb-1">
                         Banca / Instituição
                       </label>
                       <input
@@ -860,11 +860,11 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                         placeholder="ENARE, USP-SP..."
                         value={institution}
                         onChange={(e) => setInstitution(e.target.value)}
-                        className="w-full px-2.5 py-1.5 text-xs bg-[#121216] border border-zinc-700 rounded-md text-zinc-100 placeholder:text-zinc-500 focus:border-red-500 focus:outline-none"
+                        className="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-[#121216] border border-slate-300 dark:border-zinc-700 rounded-md text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:border-blue-500 dark:focus:border-red-500 focus:outline-none"
                       />
                     </div>
                     <div>
-                      <label htmlFor="imp-year" className="block text-[11px] text-zinc-400 mb-1">
+                      <label htmlFor="imp-year" className="block text-[11px] text-slate-600 dark:text-zinc-400 mb-1">
                         Ano
                       </label>
                       <input
@@ -874,18 +874,18 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                         max={FIELD_LIMITS.questionYearMax}
                         value={year}
                         onChange={(e) => setYear(e.target.value)}
-                        className="w-full px-2.5 py-1.5 text-xs font-mono tabular-nums bg-[#121216] border border-zinc-700 rounded-md text-zinc-100 focus:border-red-500 focus:outline-none"
+                        className="w-full px-2.5 py-1.5 text-xs font-mono tabular-nums bg-white dark:bg-[#121216] border border-slate-300 dark:border-zinc-700 rounded-md text-slate-900 dark:text-zinc-100 focus:border-blue-500 dark:focus:border-red-500 focus:outline-none"
                       />
                     </div>
                     <div>
-                      <label htmlFor="imp-diff" className="block text-[11px] text-zinc-400 mb-1">
+                      <label htmlFor="imp-diff" className="block text-[11px] text-slate-600 dark:text-zinc-400 mb-1">
                         Dificuldade
                       </label>
                       <select
                         id="imp-diff"
                         value={difficulty}
                         onChange={(e) => setDifficulty(e.target.value as DifficultyLevel)}
-                        className="w-full px-2.5 py-1.5 text-xs bg-[#121216] border border-zinc-700 rounded-md text-zinc-100 focus:border-red-500 focus:outline-none"
+                        className="w-full px-2.5 py-1.5 text-xs bg-white dark:bg-[#121216] border border-slate-300 dark:border-zinc-700 rounded-md text-slate-900 dark:text-zinc-100 focus:border-blue-500 dark:focus:border-red-500 focus:outline-none"
                       >
                         <option value="baixa">Baixa</option>
                         <option value="media">Média</option>
@@ -900,10 +900,10 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
               {importTab === 'texto' && (
                 <div className="space-y-2.5">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <span className="text-zinc-400">
-                      Cole enunciado + alternativas (<code className="text-zinc-200 font-mono">A) B) C) D) E)</code>) +{' '}
-                      <code className="text-zinc-200 font-mono">Gabarito: B</code>. Separe questões com{' '}
-                      <code className="text-zinc-200 font-mono">---</code> ou numeração (<code className="text-zinc-200 font-mono">1.</code>, <code className="text-zinc-200 font-mono">2.</code>).
+                    <span className="text-slate-600 dark:text-zinc-400">
+                      Cole enunciado + alternativas (<code className="text-slate-800 dark:text-zinc-200 font-mono">A) B) C) D) E)</code>) +{' '}
+                      <code className="text-slate-800 dark:text-zinc-200 font-mono">Gabarito: B</code>. Separe questões com{' '}
+                      <code className="text-slate-800 dark:text-zinc-200 font-mono">---</code> ou numeração (<code className="text-slate-800 dark:text-zinc-200 font-mono">1.</code>, <code className="text-slate-800 dark:text-zinc-200 font-mono">2.</code>).
                     </span>
                     <button
                       type="button"
@@ -911,7 +911,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                         setRawExamInput(EXAMPLE_RAW_EXAM_TEXT);
                         setImportError(null);
                       }}
-                      className="text-red-400 hover:text-red-300 font-medium hover:underline cursor-pointer shrink-0"
+                      className="text-blue-600 dark:text-red-400 hover:text-blue-700 dark:hover:text-red-300 font-medium hover:underline cursor-pointer shrink-0"
                     >
                       Preencher exemplo (2 questões)
                     </button>
@@ -925,7 +925,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                       setImportError(null);
                     }}
                     placeholder={'1. Enunciado do caso clínico...\nA) Alternativa A\nB) Alternativa B\nC) Alternativa C\nD) Alternativa D\nGabarito: B'}
-                    className="w-full px-3 py-2.5 text-xs sm:text-sm bg-[#18181D] border border-zinc-700 rounded-lg text-zinc-100 placeholder:text-zinc-500 leading-relaxed focus:border-red-500 focus:outline-none"
+                    className="w-full px-3 py-2.5 text-xs sm:text-sm bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 leading-relaxed focus:border-blue-500 dark:focus:border-red-500 focus:outline-none"
                   />
                 </div>
               )}
@@ -933,21 +933,21 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
               {/* Tab 2: CSV / Excel Spreadsheet */}
               {importTab === 'planilha' && (
                 <div className="space-y-4">
-                  <div className="p-4 bg-[#18181D] border border-zinc-800 rounded-lg flex flex-wrap items-center justify-between gap-3">
-                    <p className="text-xs text-zinc-400 leading-relaxed max-w-md">
-                      Colunas aceitas: <code className="text-zinc-200 font-mono">enunciado</code>,{' '}
-                      <code className="text-zinc-200 font-mono">a</code>,{' '}
-                      <code className="text-zinc-200 font-mono">b</code>,{' '}
-                      <code className="text-zinc-200 font-mono">c</code>,{' '}
-                      <code className="text-zinc-200 font-mono">d</code>,{' '}
-                      <code className="text-zinc-200 font-mono">e</code>,{' '}
-                      <code className="text-zinc-200 font-mono">gabarito</code>,{' '}
-                      <code className="text-zinc-200 font-mono">banca</code>,{' '}
-                      <code className="text-zinc-200 font-mono">ano</code>,{' '}
-                      <code className="text-zinc-200 font-mono">especialidade</code>,{' '}
-                      <code className="text-zinc-200 font-mono">subarea</code>,{' '}
-                      <code className="text-zinc-200 font-mono">tema</code>,{' '}
-                      <code className="text-zinc-200 font-mono">comentario</code>.
+                  <div className="p-4 bg-slate-50 dark:bg-[#18181D] border border-slate-200 dark:border-zinc-800 rounded-lg flex flex-wrap items-center justify-between gap-3">
+                    <p className="text-xs text-slate-600 dark:text-zinc-400 leading-relaxed max-w-md">
+                      Colunas aceitas: <code className="text-slate-800 dark:text-zinc-200 font-mono">enunciado</code>,{' '}
+                      <code className="text-slate-800 dark:text-zinc-200 font-mono">a</code>,{' '}
+                      <code className="text-slate-800 dark:text-zinc-200 font-mono">b</code>,{' '}
+                      <code className="text-slate-800 dark:text-zinc-200 font-mono">c</code>,{' '}
+                      <code className="text-slate-800 dark:text-zinc-200 font-mono">d</code>,{' '}
+                      <code className="text-slate-800 dark:text-zinc-200 font-mono">e</code>,{' '}
+                      <code className="text-slate-800 dark:text-zinc-200 font-mono">gabarito</code>,{' '}
+                      <code className="text-slate-800 dark:text-zinc-200 font-mono">banca</code>,{' '}
+                      <code className="text-slate-800 dark:text-zinc-200 font-mono">ano</code>,{' '}
+                      <code className="text-slate-800 dark:text-zinc-200 font-mono">especialidade</code>,{' '}
+                      <code className="text-slate-800 dark:text-zinc-200 font-mono">subarea</code>,{' '}
+                      <code className="text-slate-800 dark:text-zinc-200 font-mono">tema</code>,{' '}
+                      <code className="text-slate-800 dark:text-zinc-200 font-mono">comentario</code>.
                     </p>
                     <button
                       type="button"
@@ -958,29 +958,29 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                           'text/csv;charset=utf-8',
                         )
                       }
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-zinc-200 bg-[#121216] border border-zinc-700 rounded-md hover:border-red-500/50 cursor-pointer shrink-0"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-800 dark:text-zinc-200 bg-white dark:bg-[#121216] border border-slate-300 dark:border-zinc-700 rounded-md hover:border-blue-400 dark:hover:border-red-500/50 cursor-pointer shrink-0"
                     >
-                      <Download className="w-3.5 h-3.5 text-red-400" />
+                      <Download className="w-3.5 h-3.5 text-blue-600 dark:text-red-400" />
                       <span>Baixar modelo CSV</span>
                     </button>
                   </div>
 
-                  <div className="border-2 border-dashed border-zinc-700 rounded-xl p-6 text-center space-y-3 bg-[#151519]">
-                    <Upload className="w-7 h-7 text-red-400 mx-auto" />
+                  <div className="border-2 border-dashed border-slate-300 dark:border-zinc-700 rounded-xl p-6 text-center space-y-3 bg-slate-50 dark:bg-[#151519]">
+                    <Upload className="w-7 h-7 text-blue-600 dark:text-red-400 mx-auto" />
                     <div>
-                      <p className="text-sm font-medium text-zinc-100">
+                      <p className="text-sm font-medium text-slate-900 dark:text-zinc-100">
                         {spreadsheetFileName
                           ? `Arquivo carregado: ${spreadsheetFileName}`
                           : 'Suba sua planilha CSV ou Excel (.xlsx / .xls)'}
                       </p>
-                      <p className="text-xs text-zinc-400 mt-0.5">
+                      <p className="text-xs text-slate-600 dark:text-zinc-400 mt-0.5">
                         Até 50 questões por lote. Compatível com Excel (ponto-e-vírgula) e Google Planilhas (vírgula).
                       </p>
                     </div>
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-[#DC2626] rounded-lg hover:bg-[#B91C1C] cursor-pointer"
+                      className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-blue-600 dark:bg-[#DC2626] rounded-lg hover:bg-blue-700 dark:hover:bg-[#B91C1C] cursor-pointer"
                     >
                       <FileSpreadsheet className="w-4 h-4" />
                       <span>Selecionar planilha CSV / Excel</span>
@@ -1000,9 +1000,9 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
               {/* Tab 3: JSON */}
               {importTab === 'json' && (
                 <div className="space-y-4">
-                  <div className="p-4 bg-[#18181D] border border-zinc-800 rounded-lg space-y-2">
+                  <div className="p-4 bg-slate-50 dark:bg-[#18181D] border border-slate-200 dark:border-zinc-800 rounded-lg space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-xs font-semibold text-zinc-100">
+                      <span className="text-xs font-semibold text-slate-900 dark:text-zinc-100">
                         Formato esperado (até 50 questões por lote)
                       </span>
                       <div className="flex items-center gap-2">
@@ -1012,17 +1012,17 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                             setJsonInput(EXAMPLE_QUESTION_JSON_TEMPLATE);
                             setImportError(null);
                           }}
-                          className="text-xs font-medium text-red-400 hover:text-red-300 hover:underline cursor-pointer"
+                          className="text-xs font-medium text-blue-600 dark:text-red-400 hover:text-blue-700 dark:hover:text-red-300 hover:underline cursor-pointer"
                         >
                           Preencher modelo de estrutura
                         </button>
                         <button
                           type="button"
                           onClick={handleCopyTemplate}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-zinc-200 bg-[#121216] border border-zinc-700 rounded-md hover:bg-zinc-800 cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-800 dark:text-zinc-200 bg-white dark:bg-[#121216] border border-slate-300 dark:border-zinc-700 rounded-md hover:bg-slate-100 dark:hover:bg-zinc-800 cursor-pointer"
                         >
                           {copiedTemplate ? (
-                            <Check className="w-3.5 h-3.5 text-emerald-400" />
+                            <Check className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
                           ) : (
                             <Copy className="w-3.5 h-3.5" />
                           )}
@@ -1030,18 +1030,18 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                         </button>
                       </div>
                     </div>
-                    <p className="text-xs text-zinc-400 leading-relaxed">
-                      Valores aceitos em <code className="font-mono text-zinc-200">specialty</code>:{' '}
-                      <code className="font-mono text-zinc-200">clinica_medica</code>,{' '}
-                      <code className="font-mono text-zinc-200">cirurgia_geral</code>,{' '}
-                      <code className="font-mono text-zinc-200">ginecologia_obstetricia</code>,{' '}
-                      <code className="font-mono text-zinc-200">pediatria</code>,{' '}
-                      <code className="font-mono text-zinc-200">preventiva</code>.
+                    <p className="text-xs text-slate-600 dark:text-zinc-400 leading-relaxed">
+                      Valores aceitos em <code className="font-mono text-slate-800 dark:text-zinc-200">specialty</code>:{' '}
+                      <code className="font-mono text-slate-800 dark:text-zinc-200">clinica_medica</code>,{' '}
+                      <code className="font-mono text-slate-800 dark:text-zinc-200">cirurgia_geral</code>,{' '}
+                      <code className="font-mono text-slate-800 dark:text-zinc-200">ginecologia_obstetricia</code>,{' '}
+                      <code className="font-mono text-slate-800 dark:text-zinc-200">pediatria</code>,{' '}
+                      <code className="font-mono text-slate-800 dark:text-zinc-200">preventiva</code>.
                     </p>
                   </div>
 
                   <div>
-                    <label htmlFor="json-batch-input" className="block text-xs font-medium text-zinc-300 mb-1">
+                    <label htmlFor="json-batch-input" className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1">
                       Cole o JSON das questões
                     </label>
                     <textarea
@@ -1050,7 +1050,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
                       value={jsonInput}
                       onChange={(e) => setJsonInput(e.target.value)}
                       placeholder='[ { "institution": "ENARE", "year": 2025, ... } ]'
-                      className="w-full px-3 py-2.5 text-xs font-mono bg-[#18181D] border border-zinc-700 rounded-lg text-zinc-100 placeholder:text-zinc-500 leading-relaxed focus:border-red-500 focus:outline-none"
+                      className="w-full px-3 py-2.5 text-xs font-mono bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 leading-relaxed focus:border-blue-500 dark:focus:border-red-500 focus:outline-none"
                     />
                   </div>
                 </div>
@@ -1058,8 +1058,8 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
 
               {/* Live Preview Counter */}
               {liveImportPreview.count > 0 && !importError && (
-                <div className="p-3 bg-emerald-500/10 border border-emerald-500/35 rounded-lg flex items-center gap-2 text-xs text-emerald-200 font-mono tabular-nums">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                <div className="p-3 bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/35 rounded-lg flex items-center gap-2 text-xs text-emerald-800 dark:text-emerald-200 font-mono tabular-nums">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
                   <span>
                     {liveImportPreview.count}{' '}
                     {liveImportPreview.count === 1
@@ -1072,7 +1072,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
               {(importError || liveImportPreview.error) && (
                 <div
                   role="alert"
-                  className="p-3 bg-rose-500/10 border border-rose-500/35 rounded-lg text-xs font-medium text-rose-300"
+                  className="p-3 bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/35 rounded-lg text-xs font-medium text-rose-700 dark:text-rose-300"
                 >
                   {importError || liveImportPreview.error}
                 </div>
@@ -1082,11 +1082,11 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-4 border-t border-zinc-800 bg-[#0E0E11] flex items-center justify-end gap-3 shrink-0">
+        <div className="px-6 py-4 border-t border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#0E0E11] flex items-center justify-end gap-3 shrink-0">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 text-sm font-medium text-zinc-300 bg-[#18181D] border border-zinc-700 rounded-lg hover:bg-zinc-800 transition-colors cursor-pointer"
+            className="px-4 py-2 text-sm font-medium text-slate-700 dark:text-zinc-300 bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
           >
             Cancelar
           </button>
@@ -1094,7 +1094,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
             <button
               type="submit"
               form="single-question-form"
-              className="px-5 py-2 text-sm font-semibold text-white bg-[#DC2626] rounded-lg hover:bg-[#B91C1C] transition-colors cursor-pointer"
+              className="px-5 py-2 text-sm font-semibold text-white bg-blue-600 dark:bg-[#DC2626] rounded-lg hover:bg-blue-700 dark:hover:bg-[#B91C1C] transition-colors cursor-pointer"
             >
               {editingQuestion ? 'Salvar Alterações' : 'Salvar Questão'}
             </button>
@@ -1102,7 +1102,7 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
             <button
               type="submit"
               form="import-batch-form"
-              className="px-5 py-2 text-sm font-semibold text-white bg-[#DC2626] rounded-lg hover:bg-[#B91C1C] transition-colors cursor-pointer"
+              className="px-5 py-2 text-sm font-semibold text-white bg-blue-600 dark:bg-[#DC2626] rounded-lg hover:bg-blue-700 dark:hover:bg-[#B91C1C] transition-colors cursor-pointer"
             >
               {liveImportPreview.count > 0
                 ? `Importar ${liveImportPreview.count} ${liveImportPreview.count === 1 ? 'Questão' : 'Questões'}`

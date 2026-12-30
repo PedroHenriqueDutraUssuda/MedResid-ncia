@@ -33,16 +33,16 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-[#09090B] flex items-center justify-center p-6">
-          <div className="max-w-lg w-full bg-[#121216] border border-zinc-800 rounded-xl p-8">
-            <h1 className="text-xl font-semibold text-zinc-50">
+        <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#09090B] flex items-center justify-center p-6">
+          <div className="max-w-lg w-full bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800 rounded-xl p-8 shadow-sm dark:shadow-none">
+            <h1 className="text-xl font-semibold text-slate-900 dark:text-zinc-50">
               Algo interrompeu esta sessão
             </h1>
-            <p className="mt-2 text-sm text-zinc-400 leading-relaxed">
+            <p className="mt-2 text-sm text-slate-600 dark:text-zinc-400 leading-relaxed">
               Não foi possível concluir a última operação. Seus dados salvos localmente permanecem seguros.
             </p>
             {this.state.message && (
-              <pre className="mt-4 p-3 bg-[#18181D] border border-zinc-800 rounded-lg text-xs text-zinc-300 overflow-x-auto font-mono">
+              <pre className="mt-4 p-3 bg-slate-50 dark:bg-[#18181D] border border-slate-200 dark:border-zinc-800 rounded-lg text-xs text-slate-700 dark:text-zinc-300 overflow-x-auto font-mono">
                 {this.state.message}
               </pre>
             )}
@@ -50,7 +50,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
               <button
                 type="button"
                 onClick={this.handleReload}
-                className="px-4 py-2 text-sm font-medium text-white bg-[#DC2626] rounded-lg hover:bg-[#B91C1C] transition-colors cursor-pointer"
+                className="px-4 py-2 text-sm font-medium text-white bg-blue-600 dark:bg-[#DC2626] rounded-lg hover:bg-blue-700 dark:hover:bg-[#B91C1C] transition-colors cursor-pointer"
               >
                 Tentar novamente
               </button>

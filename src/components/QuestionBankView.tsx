@@ -546,10 +546,10 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
       {/* Header Row */}
       <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-zinc-50">
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-zinc-50">
             Banco de Questões
           </h1>
-          <p className="text-sm text-zinc-400 mt-1 tabular-nums">
+          <p className="text-sm text-slate-600 dark:text-zinc-400 mt-1 tabular-nums">
             {browseMode === 'caixas'
               ? 'Banco compartilhado: toda questão publicada fica disponível para todos os usuários. Seu desempenho e erros continuam individuais.'
               : questions.length === 0
@@ -561,7 +561,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                 <button
                   type="button"
                   onClick={onRequestAuth}
-                  className="text-red-400 hover:text-red-300 underline font-medium cursor-pointer"
+                  className="text-blue-600 dark:text-red-400 hover:text-blue-700 dark:hover:text-red-300 underline font-medium cursor-pointer"
                 >
                   Entre na sua conta para publicar para todos
                 </button>
@@ -575,7 +575,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
           <div
             role="tablist"
             aria-label="Modo de visualização do banco"
-            className="inline-flex items-center gap-1 p-1 bg-[#121216] border border-zinc-800 rounded-lg"
+            className="inline-flex items-center gap-1 p-1 bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800 rounded-lg"
           >
             <button
               type="button"
@@ -584,8 +584,8 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
               onClick={() => setBrowseMode('caixas')}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 browseMode === 'caixas'
-                  ? 'bg-[#DC2626] text-white'
-                  : 'text-zinc-400 hover:text-zinc-100'
+                  ? 'bg-blue-600 dark:bg-[#DC2626] text-white'
+                  : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100'
               }`}
             >
               <Layers className="w-3.5 h-3.5" />
@@ -598,8 +598,8 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
               onClick={() => setBrowseMode('todas')}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 browseMode === 'todas'
-                  ? 'bg-[#DC2626] text-white'
-                  : 'text-zinc-400 hover:text-zinc-100'
+                  ? 'bg-blue-600 dark:bg-[#DC2626] text-white'
+                  : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100'
               }`}
             >
               <ListFilter className="w-3.5 h-3.5" />
@@ -610,9 +610,9 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
           <button
             type="button"
             onClick={() => onOpenNewQuestion('import', currentPrefill)}
-            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-zinc-200 bg-[#18181D] border border-zinc-700 rounded-lg hover:border-red-500/50 hover:bg-zinc-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-slate-800 dark:text-zinc-200 bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg hover:border-blue-400 dark:hover:border-red-500/50 hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
-            <FileJson className="w-4 h-4 text-red-400" />
+            <FileJson className="w-4 h-4 text-blue-600 dark:text-red-400" />
             <span>Importar em Lote</span>
           </button>
         </div>
@@ -624,7 +624,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
       {browseMode === 'caixas' && (
         <nav
           aria-label="Navegação hierárquica do banco de questões"
-          className="bg-[#121216] border border-zinc-800 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3"
+          className="bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3"
         >
           <ol className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm min-w-0">
             <li>
@@ -633,8 +633,8 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                 onClick={goToRootAreas}
                 className={`font-medium transition-colors cursor-pointer ${
                   !activeAreaNode
-                    ? 'text-red-400 font-semibold'
-                    : 'text-zinc-400 hover:text-zinc-100'
+                    ? 'text-blue-600 dark:text-red-400 font-semibold'
+                    : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100'
                 }`}
               >
                 Grandes Áreas
@@ -643,7 +643,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
 
             {activeAreaNode && (
               <>
-                <li aria-hidden="true" className="text-zinc-600">
+                <li aria-hidden="true" className="text-slate-500 dark:text-zinc-600">
                   <ChevronRight className="w-3.5 h-3.5" />
                 </li>
                 <li>
@@ -652,8 +652,8 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                     onClick={() => goToArea(activeAreaNode.specialty)}
                     className={`font-medium transition-colors cursor-pointer ${
                       !activeSubareaNode
-                        ? 'text-red-400 font-semibold'
-                        : 'text-zinc-400 hover:text-zinc-100'
+                        ? 'text-blue-600 dark:text-red-400 font-semibold'
+                        : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100'
                     }`}
                   >
                     {activeAreaNode.label}
@@ -664,7 +664,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
 
             {activeSubareaNode && (
               <>
-                <li aria-hidden="true" className="text-zinc-600">
+                <li aria-hidden="true" className="text-slate-500 dark:text-zinc-600">
                   <ChevronRight className="w-3.5 h-3.5" />
                 </li>
                 <li>
@@ -673,8 +673,8 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                     onClick={() => goToSubarea(activeSubareaNode.key)}
                     className={`font-medium transition-colors cursor-pointer ${
                       !activeLessonNode && !viewingAllInSubarea
-                        ? 'text-red-400 font-semibold'
-                        : 'text-zinc-400 hover:text-zinc-100'
+                        ? 'text-blue-600 dark:text-red-400 font-semibold'
+                        : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100'
                     }`}
                   >
                     {activeSubareaNode.name}
@@ -685,10 +685,10 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
 
             {activeLessonNode && (
               <>
-                <li aria-hidden="true" className="text-zinc-600">
+                <li aria-hidden="true" className="text-slate-500 dark:text-zinc-600">
                   <ChevronRight className="w-3.5 h-3.5" />
                 </li>
-                <li className="text-zinc-50 font-semibold truncate max-w-[260px] sm:max-w-[420px]">
+                <li className="text-slate-900 dark:text-zinc-50 font-semibold truncate max-w-[260px] sm:max-w-[420px]">
                   {activeLessonNode.name}
                 </li>
               </>
@@ -696,10 +696,10 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
 
             {!activeLessonNode && viewingAllInSubarea && activeSubareaNode && (
               <>
-                <li aria-hidden="true" className="text-zinc-600">
+                <li aria-hidden="true" className="text-slate-500 dark:text-zinc-600">
                   <ChevronRight className="w-3.5 h-3.5" />
                 </li>
-                <li className="text-zinc-50 font-semibold">Todas as questões da subárea</li>
+                <li className="text-slate-900 dark:text-zinc-50 font-semibold">Todas as questões da subárea</li>
               </>
             )}
           </ol>
@@ -708,7 +708,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
             <button
               type="button"
               onClick={handleGoBackOneLevel}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-zinc-300 bg-[#18181D] border border-zinc-700 rounded-md hover:border-red-500/50 hover:text-zinc-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-zinc-300 bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-md hover:border-blue-400 dark:hover:border-red-500/50 hover:text-slate-950 dark:hover:text-zinc-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Voltar</span>
@@ -724,14 +724,14 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
         <section aria-label="Grandes Áreas da Residência Médica" className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-base font-semibold text-zinc-50">
+              <h2 className="text-base font-semibold text-slate-900 dark:text-zinc-50">
                 1. Escolha uma Grande Área
               </h2>
-              <p className="text-xs text-zinc-400 mt-0.5">
+              <p className="text-xs text-slate-600 dark:text-zinc-400 mt-0.5">
                 Clique em uma das 5 grandes áreas para abrir suas subáreas e temas de aula.
               </p>
             </div>
-            <span className="text-xs font-mono tabular-nums text-zinc-500">
+            <span className="text-xs font-mono tabular-nums text-slate-500 dark:text-zinc-500">
               {questions.length} {questions.length === 1 ? 'questão no banco' : 'questões no banco'}
             </span>
           </div>
@@ -749,7 +749,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                   key={area.specialty}
                   type="button"
                   onClick={() => goToArea(area.specialty)}
-                  className="group relative text-left bg-[#121216] border border-zinc-800 rounded-xl p-5 hover:border-red-500/60 hover:bg-[#171214] transition-colors flex flex-col justify-between gap-5 overflow-hidden cursor-pointer"
+                  className="group relative text-left bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800 rounded-xl p-5 hover:border-blue-500 dark:hover:border-red-500/60 hover:bg-blue-50/60 dark:hover:bg-[#171214] transition-colors flex flex-col justify-between gap-5 overflow-hidden cursor-pointer"
                 >
                   <div
                     aria-hidden="true"
@@ -759,26 +759,26 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
 
                   <div className="space-y-2.5">
                     <div className="flex items-start justify-between gap-3">
-                      <h3 className="text-base font-semibold text-zinc-50 group-hover:text-red-300 transition-colors leading-snug">
+                      <h3 className="text-base font-semibold text-slate-900 dark:text-zinc-50 group-hover:text-blue-700 dark:group-hover:text-red-300 transition-colors leading-snug">
                         {area.label}
                       </h3>
-                      <ChevronRight className="w-4 h-4 text-zinc-500 group-hover:text-red-400 group-hover:translate-x-0.5 transition-all shrink-0 mt-0.5" />
+                      <ChevronRight className="w-4 h-4 text-slate-500 dark:text-zinc-500 group-hover:text-blue-600 dark:group-hover:text-red-400 group-hover:translate-x-0.5 transition-all shrink-0 mt-0.5" />
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-zinc-400 font-mono tabular-nums">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-600 dark:text-zinc-400 font-mono tabular-nums">
                       <span>{area.totalSubareas} subáreas</span>
-                      <span aria-hidden="true" className="text-zinc-600">·</span>
+                      <span aria-hidden="true" className="text-slate-500 dark:text-zinc-600">·</span>
                       <span>{area.totalLessonTopics} temas de aula</span>
                     </div>
 
-                    <p className="text-xs text-zinc-500 leading-relaxed line-clamp-2">
+                    <p className="text-xs text-slate-500 dark:text-zinc-500 leading-relaxed line-clamp-2">
                       {previewSubareas}
                       {extraCount > 0 ? ` +${extraCount}` : ''}
                     </p>
                   </div>
 
-                  <div className="pt-3 border-t border-zinc-800/80 flex items-center justify-between gap-2 text-xs">
-                    <span className="font-mono tabular-nums text-zinc-200 font-medium">
+                  <div className="pt-3 border-t border-slate-200 dark:border-zinc-800/80 flex items-center justify-between gap-2 text-xs">
+                    <span className="font-mono tabular-nums text-slate-800 dark:text-zinc-200 font-medium">
                       {area.totalQuestions}{' '}
                       {area.totalQuestions === 1 ? 'questão' : 'questões'}
                     </span>
@@ -786,16 +786,16 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                       <span
                         className={`font-mono tabular-nums font-semibold ${
                           area.accuracyPercent >= 80
-                            ? 'text-emerald-400'
+                            ? 'text-emerald-700 dark:text-emerald-400'
                             : area.accuracyPercent >= 60
-                              ? 'text-amber-400'
-                              : 'text-rose-400'
+                              ? 'text-amber-700 dark:text-amber-400'
+                              : 'text-rose-600 dark:text-rose-400'
                         }`}
                       >
                         {area.accuracyPercent}% acerto
                       </span>
                     ) : (
-                      <span className="text-red-400 font-medium group-hover:text-red-300">
+                      <span className="text-blue-600 dark:text-red-400 font-medium group-hover:text-blue-700 dark:group-hover:text-red-300">
                         Abrir subáreas
                       </span>
                     )}
@@ -817,10 +817,10 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
         >
           <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
             <div>
-              <h2 className="text-lg font-semibold text-zinc-50">
+              <h2 className="text-lg font-semibold text-slate-900 dark:text-zinc-50">
                 Subáreas de {activeAreaNode.label}
               </h2>
-              <p className="text-xs text-zinc-400 mt-0.5 tabular-nums">
+              <p className="text-xs text-slate-600 dark:text-zinc-400 mt-0.5 tabular-nums">
                 {activeAreaNode.totalSubareas} subáreas · {activeAreaNode.totalLessonTopics} temas de aula ·{' '}
                 {activeAreaNode.totalQuestions}{' '}
                 {activeAreaNode.totalQuestions === 1 ? 'questão cadastrada' : 'questões cadastradas'}
@@ -835,15 +835,15 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                   setNewBoxName('');
                   setNewBoxError(null);
                 }}
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-zinc-100 bg-[#18181D] border border-zinc-700 rounded-lg hover:border-red-500/50 hover:bg-zinc-800 transition-colors whitespace-nowrap cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-900 dark:text-zinc-100 bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg hover:border-blue-400 dark:hover:border-red-500/50 hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors whitespace-nowrap cursor-pointer"
               >
-                <FolderPlus className="w-3.5 h-3.5 text-red-400" />
+                <FolderPlus className="w-3.5 h-3.5 text-blue-600 dark:text-red-400" />
                 <span>Nova Subárea</span>
               </button>
               <button
                 type="button"
                 onClick={() => onOpenNewQuestion('single', { specialty: activeAreaNode.specialty })}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#DC2626] rounded-lg hover:bg-[#B91C1C] transition-colors whitespace-nowrap cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-blue-600 dark:bg-[#DC2626] rounded-lg hover:bg-blue-700 dark:hover:bg-[#B91C1C] transition-colors whitespace-nowrap cursor-pointer"
               >
                 <FilePlus2 className="w-3.5 h-3.5" />
                 <span>Adicionar questão</span>
@@ -856,10 +856,10 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
             <form
               onSubmit={handleCreateBoxSubmit}
               noValidate
-              className="bg-[#121216] border border-red-500/40 rounded-xl p-4 space-y-3"
+              className="bg-white dark:bg-[#121216] border border-blue-200 dark:border-red-500/40 rounded-xl p-4 space-y-3"
             >
               <div className="flex items-center justify-between gap-2">
-                <label htmlFor="new-subarea-input" className="text-xs font-semibold text-zinc-100">
+                <label htmlFor="new-subarea-input" className="text-xs font-semibold text-slate-900 dark:text-zinc-100">
                   Criar nova caixa de subárea em {activeAreaNode.label}
                 </label>
                 <button
@@ -869,7 +869,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                     setNewBoxError(null);
                   }}
                   aria-label="Cancelar criação de subárea"
-                  className="p-1 text-zinc-400 hover:text-zinc-100 rounded cursor-pointer"
+                  className="p-1 text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 rounded cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -886,17 +886,17 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                     if (newBoxError) setNewBoxError(null);
                   }}
                   maxLength={FIELD_LIMITS.questionSubareaMax}
-                  className="flex-1 px-3 py-2 text-sm bg-[#18181D] border border-zinc-700 rounded-lg text-zinc-100 placeholder:text-zinc-500 focus:border-red-500 focus:outline-none"
+                  className="flex-1 px-3 py-2 text-sm bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:border-blue-500 dark:focus:border-red-500 focus:outline-none"
                 />
                 <button
                   type="submit"
-                  className="px-4 py-2 text-xs font-semibold text-white bg-[#DC2626] rounded-lg hover:bg-[#B91C1C] transition-colors whitespace-nowrap cursor-pointer"
+                  className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 dark:bg-[#DC2626] rounded-lg hover:bg-blue-700 dark:hover:bg-[#B91C1C] transition-colors whitespace-nowrap cursor-pointer"
                 >
                   Criar Subárea
                 </button>
               </div>
               {newBoxError && (
-                <p role="alert" className="text-xs font-medium text-rose-400">
+                <p role="alert" className="text-xs font-medium text-rose-600 dark:text-rose-400">
                   {newBoxError}
                 </p>
               )}
@@ -908,7 +908,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
             {activeAreaNode.subareas.map((sub) => (
               <div
                 key={sub.key}
-                className="group relative bg-[#121216] border border-zinc-800 rounded-xl hover:border-red-500/60 hover:bg-[#171214] transition-colors flex flex-col"
+                className="group relative bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800 rounded-xl hover:border-blue-500 dark:hover:border-red-500/60 hover:bg-blue-50/60 dark:hover:bg-[#171214] transition-colors flex flex-col"
               >
                 <button
                   type="button"
@@ -917,22 +917,22 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                 >
                   <div className="space-y-1.5 pr-6">
                     <div className="flex items-start justify-between gap-2">
-                      <h3 className="text-sm font-semibold text-zinc-50 group-hover:text-red-300 transition-colors leading-snug">
+                      <h3 className="text-sm font-semibold text-slate-900 dark:text-zinc-50 group-hover:text-blue-700 dark:group-hover:text-red-300 transition-colors leading-snug">
                         {sub.name}
                       </h3>
-                      <ChevronRight className="w-4 h-4 text-zinc-500 group-hover:text-red-400 group-hover:translate-x-0.5 transition-all shrink-0 mt-0.5" />
+                      <ChevronRight className="w-4 h-4 text-slate-500 dark:text-zinc-500 group-hover:text-blue-600 dark:group-hover:text-red-400 group-hover:translate-x-0.5 transition-all shrink-0 mt-0.5" />
                     </div>
-                    <p className="text-xs text-zinc-400 leading-relaxed line-clamp-2">
+                    <p className="text-xs text-slate-600 dark:text-zinc-400 leading-relaxed line-clamp-2">
                       {sub.description}
                     </p>
                   </div>
 
-                  <div className="pt-3 border-t border-zinc-800/80 flex items-center justify-between gap-2 text-xs">
-                    <span className="font-mono tabular-nums text-zinc-400">
+                  <div className="pt-3 border-t border-slate-200 dark:border-zinc-800/80 flex items-center justify-between gap-2 text-xs">
+                    <span className="font-mono tabular-nums text-slate-600 dark:text-zinc-400">
                       {sub.lessonTopics.length}{' '}
                       {sub.lessonTopics.length === 1 ? 'tema' : 'temas'}
                       {' · '}
-                      <span className="text-zinc-200 font-medium">
+                      <span className="text-slate-800 dark:text-zinc-200 font-medium">
                         {sub.totalQuestions}{' '}
                         {sub.totalQuestions === 1 ? 'questão' : 'questões'}
                       </span>
@@ -941,16 +941,16 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                       <span
                         className={`font-mono tabular-nums font-semibold ${
                           sub.accuracyPercent >= 80
-                            ? 'text-emerald-400'
+                            ? 'text-emerald-700 dark:text-emerald-400'
                             : sub.accuracyPercent >= 60
-                              ? 'text-amber-400'
-                              : 'text-rose-400'
+                              ? 'text-amber-700 dark:text-amber-400'
+                              : 'text-rose-600 dark:text-rose-400'
                         }`}
                       >
                         {sub.accuracyPercent}%
                       </span>
                     ) : (
-                      <span className="text-red-400 font-medium">Ver aulas</span>
+                      <span className="text-blue-600 dark:text-red-400 font-medium">Ver aulas</span>
                     )}
                   </div>
                 </button>
@@ -983,7 +983,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                           ? 'Excluir subárea e questões'
                           : 'Limpar suas questões desta subárea'
                       }
-                      className="absolute top-3.5 right-10 p-1.5 text-zinc-500 hover:text-rose-400 hover:bg-rose-500/10 rounded-md transition-colors cursor-pointer"
+                      className="absolute top-3.5 right-10 p-1.5 text-slate-500 dark:text-zinc-500 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 rounded-md transition-colors cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -1009,13 +1009,13 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
           >
             <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
               <div>
-                <div className="text-xs font-medium text-zinc-400">
+                <div className="text-xs font-medium text-slate-600 dark:text-zinc-400">
                   {activeAreaNode.label}
                 </div>
-                <h2 className="text-lg font-semibold text-zinc-50 mt-0.5">
+                <h2 className="text-lg font-semibold text-slate-900 dark:text-zinc-50 mt-0.5">
                   Temas de Aula — {activeSubareaNode.name}
                 </h2>
-                <p className="text-xs text-zinc-400 mt-0.5 tabular-nums">
+                <p className="text-xs text-slate-600 dark:text-zinc-400 mt-0.5 tabular-nums">
                   {activeSubareaNode.lessonTopics.length}{' '}
                   {activeSubareaNode.lessonTopics.length === 1 ? 'tema de aula' : 'temas de aula'} ·{' '}
                   {activeSubareaNode.totalQuestions}{' '}
@@ -1034,9 +1034,9 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                       setFocusOpenedFromCard(true);
                       setFocusSolverOpen(true);
                     }}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-zinc-200 bg-[#18181D] border border-zinc-700 rounded-lg hover:border-red-500/50 hover:bg-zinc-800 transition-colors whitespace-nowrap cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-800 dark:text-zinc-200 bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg hover:border-blue-400 dark:hover:border-red-500/50 hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors whitespace-nowrap cursor-pointer"
                   >
-                    <BookOpen className="w-3.5 h-3.5 text-red-400" />
+                    <BookOpen className="w-3.5 h-3.5 text-blue-600 dark:text-red-400" />
                     <span>Resolver todas ({activeSubareaNode.totalQuestions})</span>
                   </button>
                 )}
@@ -1047,9 +1047,9 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                     setNewBoxName('');
                     setNewBoxError(null);
                   }}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-zinc-100 bg-[#18181D] border border-zinc-700 rounded-lg hover:border-red-500/50 hover:bg-zinc-800 transition-colors whitespace-nowrap cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-900 dark:text-zinc-100 bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg hover:border-blue-400 dark:hover:border-red-500/50 hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors whitespace-nowrap cursor-pointer"
                 >
-                  <FolderPlus className="w-3.5 h-3.5 text-red-400" />
+                  <FolderPlus className="w-3.5 h-3.5 text-blue-600 dark:text-red-400" />
                   <span>Novo Tema de Aula</span>
                 </button>
                 <button
@@ -1060,7 +1060,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                       subarea: activeSubareaNode.name,
                     })
                   }
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#DC2626] rounded-lg hover:bg-[#B91C1C] transition-colors whitespace-nowrap cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-blue-600 dark:bg-[#DC2626] rounded-lg hover:bg-blue-700 dark:hover:bg-[#B91C1C] transition-colors whitespace-nowrap cursor-pointer"
                 >
                   <FilePlus2 className="w-3.5 h-3.5" />
                   <span>Adicionar questão</span>
@@ -1073,10 +1073,10 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
               <form
                 onSubmit={handleCreateBoxSubmit}
                 noValidate
-                className="bg-[#121216] border border-red-500/40 rounded-xl p-4 space-y-3"
+                className="bg-white dark:bg-[#121216] border border-blue-200 dark:border-red-500/40 rounded-xl p-4 space-y-3"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <label htmlFor="new-lesson-input" className="text-xs font-semibold text-zinc-100">
+                  <label htmlFor="new-lesson-input" className="text-xs font-semibold text-slate-900 dark:text-zinc-100">
                     Criar nova caixa de tema da aula em {activeSubareaNode.name}
                   </label>
                   <button
@@ -1086,7 +1086,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                       setNewBoxError(null);
                     }}
                     aria-label="Cancelar criação de tema da aula"
-                    className="p-1 text-zinc-400 hover:text-zinc-100 rounded cursor-pointer"
+                    className="p-1 text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 rounded cursor-pointer"
                   >
                     <X className="w-4 h-4" />
                   </button>
@@ -1103,17 +1103,17 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                       if (newBoxError) setNewBoxError(null);
                     }}
                     maxLength={FIELD_LIMITS.questionSubtopicMax}
-                    className="flex-1 px-3 py-2 text-sm bg-[#18181D] border border-zinc-700 rounded-lg text-zinc-100 placeholder:text-zinc-500 focus:border-red-500 focus:outline-none"
+                    className="flex-1 px-3 py-2 text-sm bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:border-blue-500 dark:focus:border-red-500 focus:outline-none"
                   />
                   <button
                     type="submit"
-                    className="px-4 py-2 text-xs font-semibold text-white bg-[#DC2626] rounded-lg hover:bg-[#B91C1C] transition-colors whitespace-nowrap cursor-pointer"
+                    className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 dark:bg-[#DC2626] rounded-lg hover:bg-blue-700 dark:hover:bg-[#B91C1C] transition-colors whitespace-nowrap cursor-pointer"
                   >
                     Criar Tema
                   </button>
                 </div>
                 {newBoxError && (
-                  <p role="alert" className="text-xs font-medium text-rose-400">
+                  <p role="alert" className="text-xs font-medium text-rose-600 dark:text-rose-400">
                     {newBoxError}
                   </p>
                 )}
@@ -1122,11 +1122,11 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
 
             {/* Empty Custom Subarea State (when user created a fresh subarea with 0 lesson topics) */}
             {activeSubareaNode.lessonTopics.length === 0 ? (
-              <div className="bg-[#121216] border border-zinc-800 rounded-xl p-8 text-center space-y-3">
-                <h3 className="text-sm font-semibold text-zinc-50">
+              <div className="bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800 rounded-xl p-8 text-center space-y-3">
+                <h3 className="text-sm font-semibold text-slate-900 dark:text-zinc-50">
                   Nenhum tema de aula criado em {activeSubareaNode.name}
                 </h3>
-                <p className="text-xs text-zinc-400 max-w-md mx-auto leading-relaxed">
+                <p className="text-xs text-slate-600 dark:text-zinc-400 max-w-md mx-auto leading-relaxed">
                   Crie caixas para cada aula que você vai estudar nesta subárea e organize suas questões por tema.
                 </p>
                 <div className="pt-1 flex flex-wrap items-center justify-center gap-2.5">
@@ -1137,7 +1137,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                       setNewBoxName('');
                       setNewBoxError(null);
                     }}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#DC2626] rounded-lg hover:bg-[#B91C1C] transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-blue-600 dark:bg-[#DC2626] rounded-lg hover:bg-blue-700 dark:hover:bg-[#B91C1C] transition-colors cursor-pointer"
                   >
                     <FolderPlus className="w-3.5 h-3.5" />
                     <span>Criar primeiro tema de aula</span>
@@ -1165,7 +1165,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                   return (
                     <div
                       key={topic.key}
-                      className="group relative bg-[#121216] border border-zinc-800 rounded-xl hover:border-red-500/60 hover:bg-[#171214] transition-colors flex flex-col"
+                      className="group relative bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800 rounded-xl hover:border-blue-500 dark:hover:border-red-500/60 hover:bg-blue-50/60 dark:hover:bg-[#171214] transition-colors flex flex-col"
                     >
                       <button
                         type="button"
@@ -1174,16 +1174,16 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                       >
                         <div className="flex items-start justify-between gap-3 pr-8">
                           <div className="flex items-start gap-2.5 min-w-0">
-                            <FolderOpen className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
-                            <h3 className="text-sm font-semibold text-zinc-50 group-hover:text-red-300 transition-colors leading-snug">
+                            <FolderOpen className="w-4 h-4 text-blue-600 dark:text-red-400 shrink-0 mt-0.5" />
+                            <h3 className="text-sm font-semibold text-slate-900 dark:text-zinc-50 group-hover:text-blue-700 dark:group-hover:text-red-300 transition-colors leading-snug">
                               {topic.name}
                             </h3>
                           </div>
-                          <ChevronRight className="w-4 h-4 text-zinc-500 group-hover:text-red-400 group-hover:translate-x-0.5 transition-all shrink-0 mt-0.5" />
+                          <ChevronRight className="w-4 h-4 text-slate-500 dark:text-zinc-500 group-hover:text-blue-600 dark:group-hover:text-red-400 group-hover:translate-x-0.5 transition-all shrink-0 mt-0.5" />
                         </div>
 
-                        <div className="pt-3 border-t border-zinc-800/80 flex items-center justify-between gap-2 text-xs">
-                          <span className="font-mono tabular-nums text-zinc-200 font-medium">
+                        <div className="pt-3 border-t border-slate-200 dark:border-zinc-800/80 flex items-center justify-between gap-2 text-xs">
+                          <span className="font-mono tabular-nums text-slate-800 dark:text-zinc-200 font-medium">
                             {topic.totalQuestions}{' '}
                             {topic.totalQuestions === 1 ? 'questão' : 'questões'}
                           </span>
@@ -1191,16 +1191,16 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                             <span
                               className={`font-mono tabular-nums font-semibold ${
                                 topic.accuracyPercent >= 80
-                                  ? 'text-emerald-400'
+                                  ? 'text-emerald-700 dark:text-emerald-400'
                                   : topic.accuracyPercent >= 60
-                                    ? 'text-amber-400'
-                                    : 'text-rose-400'
+                                    ? 'text-amber-700 dark:text-amber-400'
+                                    : 'text-rose-600 dark:text-rose-400'
                               }`}
                             >
                               {topic.answered}/{topic.totalQuestions} · {topic.accuracyPercent}%
                             </span>
                           ) : (
-                            <span className="text-zinc-400 group-hover:text-red-400 transition-colors">
+                            <span className="text-slate-600 dark:text-zinc-400 group-hover:text-blue-600 dark:group-hover:text-red-400 transition-colors">
                               {topic.totalQuestions > 0 ? 'Resolver tema' : 'Abrir caixa'}
                             </span>
                           )}
@@ -1208,14 +1208,14 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                       </button>
 
                       {topic.totalQuestions > 0 && (
-                        <div className="px-5 pb-3.5 flex items-center justify-between gap-2 border-t border-zinc-800/50 pt-2.5">
+                        <div className="px-5 pb-3.5 flex items-center justify-between gap-2 border-t border-slate-200/70 dark:border-zinc-800/50 pt-2.5">
                           <button
                             type="button"
                             onClick={(e) => {
                               e.stopPropagation();
                               goToLessonTopic(topic.key, false);
                             }}
-                            className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-400 hover:text-zinc-100 transition-colors cursor-pointer"
+                            className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 transition-colors cursor-pointer"
                           >
                             <Pencil className="w-3 h-3" />
                             <span>Gerenciar questões</span>
@@ -1233,7 +1233,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                                 );
                               }}
                               aria-label={`Excluir subtópico ${topic.name}`}
-                              className="inline-flex items-center gap-1 text-xs font-medium text-zinc-500 hover:text-rose-400 transition-colors cursor-pointer"
+                              className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 dark:text-zinc-500 hover:text-rose-600 dark:hover:text-rose-400 transition-colors cursor-pointer"
                             >
                               <Trash2 className="w-3 h-3" />
                               <span>{topic.isCustom ? 'Excluir subtópico' : 'Limpar'}</span>
@@ -1256,7 +1256,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                           }}
                           aria-label={`Excluir subtópico ${topic.name}`}
                           title="Excluir subtópico"
-                          className="absolute top-3.5 right-3.5 p-1.5 text-zinc-500 hover:text-rose-400 hover:bg-rose-500/10 rounded-md transition-colors cursor-pointer"
+                          className="absolute top-3.5 right-3.5 p-1.5 text-slate-500 dark:text-zinc-500 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 rounded-md transition-colors cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -1276,14 +1276,14 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
         <div className="space-y-5">
           {/* Contextual Topic Banner when inside a Lesson Box or Subarea */}
           {browseMode === 'caixas' && activeAreaNode && activeSubareaNode && (
-            <div className="bg-[#121216] border border-zinc-800 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div className="bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
               <div>
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-zinc-400">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-600 dark:text-zinc-400">
                   <span>{activeAreaNode.label}</span>
-                  <span aria-hidden="true" className="text-zinc-600">·</span>
-                  <span className="text-red-400 font-medium">{activeSubareaNode.name}</span>
+                  <span aria-hidden="true" className="text-slate-500 dark:text-zinc-600">·</span>
+                  <span className="text-blue-600 dark:text-red-400 font-medium">{activeSubareaNode.name}</span>
                 </div>
-                <h2 className="text-lg font-semibold text-zinc-50 mt-0.5">
+                <h2 className="text-lg font-semibold text-slate-900 dark:text-zinc-50 mt-0.5">
                   {activeLessonNode ? activeLessonNode.name : `Todas as questões de ${activeSubareaNode.name}`}
                 </h2>
               </div>
@@ -1317,7 +1317,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                             activeLessonNode.isCustom,
                           )
                         }
-                        className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-rose-300 bg-rose-500/10 border border-rose-500/30 rounded-lg hover:bg-rose-500/20 transition-colors whitespace-nowrap cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/30 rounded-lg hover:bg-rose-100 dark:hover:bg-rose-500/20 transition-colors whitespace-nowrap cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                         <span>
@@ -1329,7 +1329,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                 <button
                   type="button"
                   onClick={() => onOpenNewQuestion('single', currentPrefill)}
-                  className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-[#DC2626] rounded-lg hover:bg-[#B91C1C] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-blue-600 dark:bg-[#DC2626] rounded-lg hover:bg-blue-700 dark:hover:bg-[#B91C1C] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <FilePlus2 className="w-4 h-4" />
                   <span>
@@ -1343,7 +1343,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
           {/* Filters Bar */}
           <section
             aria-label="Filtros do banco de questões"
-            className="bg-[#121216] border border-zinc-800 rounded-xl p-4 space-y-3"
+            className="bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800 rounded-xl p-4 space-y-3"
           >
             <div
               className={`grid grid-cols-1 sm:grid-cols-2 gap-3 ${
@@ -1353,7 +1353,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
               {browseMode === 'todas' && (
                 <>
                   <div>
-                    <label htmlFor="filter-specialty" className="block text-xs font-medium text-zinc-400 mb-1">
+                    <label htmlFor="filter-specialty" className="block text-xs font-medium text-slate-600 dark:text-zinc-400 mb-1">
                       Grande Área
                     </label>
                     <select
@@ -1366,7 +1366,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                           subarea: 'todas',
                         }))
                       }
-                      className="w-full px-3 py-2 text-sm bg-[#18181D] border border-zinc-700 rounded-lg text-zinc-100 focus:border-red-500 focus:outline-none"
+                      className="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg text-slate-900 dark:text-zinc-100 focus:border-blue-500 dark:focus:border-red-500 focus:outline-none"
                     >
                       <option value="todas">Todas as Áreas</option>
                       {SPECIALTIES.map((spec) => (
@@ -1378,7 +1378,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                   </div>
 
                   <div>
-                    <label htmlFor="filter-subarea" className="block text-xs font-medium text-zinc-400 mb-1">
+                    <label htmlFor="filter-subarea" className="block text-xs font-medium text-slate-600 dark:text-zinc-400 mb-1">
                       Subárea
                     </label>
                     <select
@@ -1391,7 +1391,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                           subarea: e.target.value,
                         }))
                       }
-                      className="w-full px-3 py-2 text-sm bg-[#18181D] border border-zinc-700 rounded-lg text-zinc-100 focus:border-red-500 focus:outline-none disabled:opacity-50"
+                      className="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg text-slate-900 dark:text-zinc-100 focus:border-blue-500 dark:focus:border-red-500 focus:outline-none disabled:opacity-50"
                     >
                       <option value="todas">Todas as Subáreas</option>
                       {flatSubareaOptions.map((sub) => (
@@ -1405,7 +1405,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
               )}
 
               <div>
-                <label htmlFor="filter-year" className="block text-xs font-medium text-zinc-400 mb-1">
+                <label htmlFor="filter-year" className="block text-xs font-medium text-slate-600 dark:text-zinc-400 mb-1">
                   Ano
                 </label>
                 <select
@@ -1417,7 +1417,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                       year: e.target.value === 'todos' ? 'todos' : Number(e.target.value),
                     }))
                   }
-                  className="w-full px-3 py-2 text-sm tabular-nums bg-[#18181D] border border-zinc-700 rounded-lg text-zinc-100 focus:border-red-500 focus:outline-none"
+                  className="w-full px-3 py-2 text-sm tabular-nums bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg text-slate-900 dark:text-zinc-100 focus:border-blue-500 dark:focus:border-red-500 focus:outline-none"
                 >
                   <option value="todos">Todos os Anos</option>
                   {availableYears.map((yr) => (
@@ -1429,7 +1429,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
               </div>
 
               <div>
-                <label htmlFor="filter-institution" className="block text-xs font-medium text-zinc-400 mb-1">
+                <label htmlFor="filter-institution" className="block text-xs font-medium text-slate-600 dark:text-zinc-400 mb-1">
                   Instituição
                 </label>
                 <select
@@ -1441,7 +1441,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                       institution: e.target.value,
                     }))
                   }
-                  className="w-full px-3 py-2 text-sm bg-[#18181D] border border-zinc-700 rounded-lg text-zinc-100 focus:border-red-500 focus:outline-none"
+                  className="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg text-slate-900 dark:text-zinc-100 focus:border-blue-500 dark:focus:border-red-500 focus:outline-none"
                 >
                   <option value="todas">Todas as Instituições</option>
                   {availableInstitutions.map((inst) => (
@@ -1453,7 +1453,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
               </div>
 
               <div>
-                <label htmlFor="filter-status" className="block text-xs font-medium text-zinc-400 mb-1">
+                <label htmlFor="filter-status" className="block text-xs font-medium text-slate-600 dark:text-zinc-400 mb-1">
                   Situação
                 </label>
                 <select
@@ -1465,7 +1465,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                       status: e.target.value as QuestionFilters['status'],
                     }))
                   }
-                  className="w-full px-3 py-2 text-sm bg-[#18181D] border border-zinc-700 rounded-lg text-zinc-100 focus:border-red-500 focus:outline-none"
+                  className="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg text-slate-900 dark:text-zinc-100 focus:border-blue-500 dark:focus:border-red-500 focus:outline-none"
                 >
                   <option value="todas">Todas</option>
                   <option value="nao_resolvidas">Não resolvidas</option>
@@ -1475,11 +1475,11 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
               </div>
 
               <div>
-                <label htmlFor="filter-search" className="block text-xs font-medium text-zinc-400 mb-1">
+                <label htmlFor="filter-search" className="block text-xs font-medium text-slate-600 dark:text-zinc-400 mb-1">
                   Buscar palavra-chave
                 </label>
                 <div className="relative">
-                  <Search className="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Search className="w-4 h-4 text-slate-500 dark:text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     id="filter-search"
                     type="search"
@@ -1488,19 +1488,19 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                     onChange={(e) =>
                       setFilters((prev) => ({ ...prev, searchQuery: e.target.value }))
                     }
-                    className="w-full pl-9 pr-3 py-2 text-sm bg-[#18181D] border border-zinc-700 rounded-lg text-zinc-100 placeholder:text-zinc-500 focus:border-red-500 focus:outline-none"
+                    className="w-full pl-9 pr-3 py-2 text-sm bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:border-blue-500 dark:focus:border-red-500 focus:outline-none"
                   />
                 </div>
               </div>
             </div>
 
             {hasSecondaryFilters && (
-              <div className="flex items-center justify-between pt-2 border-t border-zinc-800/80 text-xs">
-                <span className="text-zinc-400">Filtros ativos aplicados</span>
+              <div className="flex items-center justify-between pt-2 border-t border-slate-200 dark:border-zinc-800/80 text-xs">
+                <span className="text-slate-600 dark:text-zinc-400">Filtros ativos aplicados</span>
                 <button
                   type="button"
                   onClick={handleResetFilters}
-                  className="font-medium text-red-400 hover:text-red-300 hover:underline cursor-pointer"
+                  className="font-medium text-blue-600 dark:text-red-400 hover:text-blue-700 dark:hover:text-red-300 hover:underline cursor-pointer"
                 >
                   Limpar filtros
                 </button>
@@ -1510,16 +1510,16 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
 
           {/* Empty State or Populated Workspace */}
           {filteredQuestions.length === 0 ? (
-            <section className="bg-[#121216] border border-zinc-800 rounded-xl p-10 text-center">
+            <section className="bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800 rounded-xl p-10 text-center">
               <div className="max-w-lg mx-auto space-y-3">
-                <h2 className="text-base font-semibold text-zinc-50">
+                <h2 className="text-base font-semibold text-slate-900 dark:text-zinc-50">
                   {activeLessonNode
                     ? `Nenhuma questão cadastrada em "${activeLessonNode.name}"`
                     : questions.length === 0
                       ? 'Seu banco de questões está vazio'
                       : 'Nenhuma questão encontrada com os filtros atuais'}
                 </h2>
-                <p className="text-sm text-zinc-400 leading-relaxed">
+                <p className="text-sm text-slate-600 dark:text-zinc-400 leading-relaxed">
                   {activeLessonNode
                     ? 'Cadastre suas questões desta aula informando banca, ano e o comentário detalhado de cada alternativa. O formulário já abre preenchido com esta área, subárea e tema.'
                     : questions.length === 0
@@ -1530,7 +1530,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                   <button
                     type="button"
                     onClick={() => onOpenNewQuestion('single', currentPrefill)}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#DC2626] rounded-lg hover:bg-[#B91C1C] transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-blue-600 dark:bg-[#DC2626] rounded-lg hover:bg-blue-700 dark:hover:bg-[#B91C1C] transition-colors cursor-pointer"
                   >
                     <FilePlus2 className="w-4 h-4" />
                     <span>
@@ -1541,7 +1541,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                     <button
                       type="button"
                       onClick={handleResetFilters}
-                      className="px-4 py-2.5 text-sm font-medium text-zinc-200 bg-[#18181D] border border-zinc-700 rounded-lg hover:bg-zinc-800 cursor-pointer"
+                      className="px-4 py-2.5 text-sm font-medium text-slate-800 dark:text-zinc-200 bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-800 cursor-pointer"
                     >
                       Limpar filtros
                     </button>
@@ -1549,9 +1549,9 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                     <button
                       type="button"
                       onClick={() => onOpenNewQuestion('import', currentPrefill)}
-                      className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-zinc-200 bg-[#18181D] border border-zinc-700 rounded-lg hover:bg-zinc-800 transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-slate-800 dark:text-zinc-200 bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
                     >
-                      <FileJson className="w-4 h-4 text-red-400" />
+                      <FileJson className="w-4 h-4 text-blue-600 dark:text-red-400" />
                       <span>Importar em lote (Texto / CSV / JSON)</span>
                     </button>
                   )}
@@ -1563,15 +1563,15 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
               {/* Left Rail: Filtered Question List */}
               <aside
                 aria-label="Lista de questões filtradas"
-                className="lg:col-span-4 bg-[#121216] border border-zinc-800 rounded-xl overflow-hidden"
+                className="lg:col-span-4 bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800 rounded-xl overflow-hidden"
               >
-                <div className="px-4 py-3 border-b border-zinc-800 flex items-center justify-between text-xs font-medium text-zinc-400">
+                <div className="px-4 py-3 border-b border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-medium text-slate-600 dark:text-zinc-400">
                   <span>Questões ({filteredQuestions.length})</span>
-                  <span className="font-mono tabular-nums text-zinc-200">
+                  <span className="font-mono tabular-nums text-slate-800 dark:text-zinc-200">
                     {activeIndex + 1}/{filteredQuestions.length}
                   </span>
                 </div>
-                <ul className="divide-y divide-zinc-800/70 max-h-[680px] overflow-y-auto">
+                <ul className="divide-y divide-slate-200/80 dark:divide-zinc-800/70 max-h-[680px] overflow-y-auto">
                   {filteredQuestions.map((q, idx) => {
                     const attempt = attempts[q.id];
                     const isSelected = q.id === activeQuestion?.id;
@@ -1583,7 +1583,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                     const isConfirmingRow = confirmDeleteId === q.id;
 
                     return (
-                      <li key={q.id} className={isSelected ? 'bg-red-600/12' : 'hover:bg-zinc-900/70'}>
+                      <li key={q.id} className={isSelected ? 'bg-blue-50 dark:bg-red-600/12' : 'hover:bg-slate-100 dark:hover:bg-zinc-900/70'}>
                         <div className="flex items-start gap-1 pr-2">
                           <button
                             type="button"
@@ -1592,26 +1592,26 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                             }}
                             className="flex-1 min-w-0 text-left px-4 py-3.5 transition-colors cursor-pointer"
                           >
-                            <div className="flex items-center justify-between gap-2 text-xs text-zinc-400">
-                              <span className={`truncate font-medium ${isSelected ? 'text-red-300' : 'text-zinc-200'}`}>
+                            <div className="flex items-center justify-between gap-2 text-xs text-slate-600 dark:text-zinc-400">
+                              <span className={`truncate font-medium ${isSelected ? 'text-blue-700 dark:text-red-300' : 'text-slate-800 dark:text-zinc-200'}`}>
                                 {idx + 1}. {q.institution} · {q.year}
                               </span>
                               <span className="shrink-0 font-medium">
                                 {attempt ? (
                                   attempt.isCorrect ? (
-                                    <span className="text-emerald-400">Acerto</span>
+                                    <span className="text-emerald-700 dark:text-emerald-400">Acerto</span>
                                   ) : (
-                                    <span className="text-rose-400">Erro</span>
+                                    <span className="text-rose-600 dark:text-rose-400">Erro</span>
                                   )
                                 ) : (
-                                  <span className="text-zinc-500">Pendente</span>
+                                  <span className="text-slate-500 dark:text-zinc-500">Pendente</span>
                                 )}
                               </span>
                             </div>
-                            <div className="mt-1 text-xs text-zinc-500 truncate">
+                            <div className="mt-1 text-xs text-slate-500 dark:text-zinc-500 truncate">
                               {specMeta.shortLabel} · {subareaLabel} · {lessonLabel}
                             </div>
-                            <p className="mt-1 text-xs text-zinc-300 line-clamp-2 leading-relaxed">
+                            <p className="mt-1 text-xs text-slate-700 dark:text-zinc-300 line-clamp-2 leading-relaxed">
                               {q.vignette}
                             </p>
                           </button>
@@ -1626,7 +1626,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                               }}
                               aria-label={`Excluir questão ${idx + 1}`}
                               title="Excluir questão"
-                              className="mt-3 p-1.5 text-zinc-500 hover:text-rose-400 hover:bg-rose-500/10 rounded-md transition-colors shrink-0 cursor-pointer"
+                              className="mt-3 p-1.5 text-slate-500 dark:text-zinc-500 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 rounded-md transition-colors shrink-0 cursor-pointer"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -1634,13 +1634,13 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                         </div>
 
                         {isConfirmingRow && canManage && (
-                          <div className="px-4 pb-3 flex items-center justify-between gap-2 text-xs bg-rose-500/10 border-t border-rose-500/20 pt-2">
-                            <span className="text-rose-200 font-medium">Excluir esta questão?</span>
+                          <div className="px-4 pb-3 flex items-center justify-between gap-2 text-xs bg-rose-50 dark:bg-rose-500/10 border-t border-rose-200 dark:border-rose-500/20 pt-2">
+                            <span className="text-rose-800 dark:text-rose-200 font-medium">Excluir esta questão?</span>
                             <div className="flex items-center gap-1.5 shrink-0">
                               <button
                                 type="button"
                                 onClick={() => setConfirmDeleteId(null)}
-                                className="px-2 py-1 text-zinc-300 bg-[#18181D] border border-zinc-700 rounded hover:bg-zinc-800 cursor-pointer"
+                                className="px-2 py-1 text-slate-700 dark:text-zinc-300 bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded hover:bg-slate-100 dark:hover:bg-zinc-800 cursor-pointer"
                               >
                                 Não
                               </button>
@@ -1662,22 +1662,22 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
 
               {/* Right Stage: Active Question & Detailed Per-Option Commentary */}
               {activeQuestion && (
-                <article className="lg:col-span-8 bg-[#121216] border border-zinc-800 rounded-xl p-6 sm:p-7 space-y-6">
+                <article className="lg:col-span-8 bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800 rounded-xl p-6 sm:p-7 space-y-6">
                   {/* Unboxed Metadata Header + Controls */}
-                  <div className="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-zinc-800/80">
+                  <div className="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-slate-200 dark:border-zinc-800/80">
                     <div className="space-y-1">
-                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-medium text-zinc-400">
-                        <span className="text-zinc-100 font-semibold">{activeQuestion.institution}</span>
-                        <span aria-hidden="true" className="text-zinc-600">·</span>
-                        <span className="font-mono tabular-nums text-red-400">{activeQuestion.year}</span>
-                        <span aria-hidden="true" className="text-zinc-600">·</span>
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-medium text-slate-600 dark:text-zinc-400">
+                        <span className="text-slate-900 dark:text-zinc-100 font-semibold">{activeQuestion.institution}</span>
+                        <span aria-hidden="true" className="text-slate-500 dark:text-zinc-600">·</span>
+                        <span className="font-mono tabular-nums text-blue-600 dark:text-red-400">{activeQuestion.year}</span>
+                        <span aria-hidden="true" className="text-slate-500 dark:text-zinc-600">·</span>
                         <span>{SPECIALTY_MAP[activeQuestion.specialty].label}</span>
-                        <span aria-hidden="true" className="text-zinc-600">·</span>
-                        <span className="text-zinc-300">{resolveQuestionSubarea(activeQuestion)}</span>
-                        <span aria-hidden="true" className="text-zinc-600">·</span>
+                        <span aria-hidden="true" className="text-slate-500 dark:text-zinc-600">·</span>
+                        <span className="text-slate-700 dark:text-zinc-300">{resolveQuestionSubarea(activeQuestion)}</span>
+                        <span aria-hidden="true" className="text-slate-500 dark:text-zinc-600">·</span>
                         <span>Dificuldade {DIFFICULTY_LABELS[activeQuestion.difficulty]}</span>
                       </div>
-                      <h2 className="text-base font-semibold text-zinc-50">
+                      <h2 className="text-base font-semibold text-slate-900 dark:text-zinc-50">
                         {resolveQuestionLessonTopic(activeQuestion)}
                       </h2>
                     </div>
@@ -1689,7 +1689,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                           setFocusOpenedFromCard(false);
                           setFocusSolverOpen(true);
                         }}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-[#DC2626] rounded-lg hover:bg-[#B91C1C] transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-blue-600 dark:bg-[#DC2626] rounded-lg hover:bg-blue-700 dark:hover:bg-[#B91C1C] transition-colors cursor-pointer"
                       >
                         <Maximize2 className="w-3.5 h-3.5" />
                         <span>Responder em tela cheia</span>
@@ -1710,10 +1710,10 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                               );
                             }
                           }}
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-zinc-700 bg-[#18181D] text-zinc-200 hover:border-red-500/50 hover:text-white transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-300 dark:border-zinc-700 bg-slate-50 dark:bg-[#18181D] text-slate-800 dark:text-zinc-200 hover:border-blue-400 dark:hover:border-red-500/50 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
                           title="Agendar revisões automáticas de 1, 7, 15 e 30 dias deste tema no Cronograma 2027"
                         >
-                          <CalendarPlus className="w-3.5 h-3.5 text-red-400" />
+                          <CalendarPlus className="w-3.5 h-3.5 text-blue-600 dark:text-red-400" />
                           <span>Revisões 1/7/15/30d</span>
                         </button>
                       )}
@@ -1727,8 +1727,8 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                         }
                         className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
                           activeAttempt?.flagged
-                            ? 'border-amber-500/40 bg-amber-500/15 text-amber-300'
-                            : 'border-zinc-700 bg-[#18181D] text-zinc-300 hover:bg-zinc-800'
+                            ? 'border-amber-300 dark:border-amber-500/40 bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                            : 'border-slate-300 dark:border-zinc-700 bg-slate-50 dark:bg-[#18181D] text-slate-700 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800'
                         }`}
                       >
                         <Bookmark className="w-3.5 h-3.5" />
@@ -1740,7 +1740,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                             type="button"
                             onClick={() => onEditQuestion(activeQuestion)}
                             aria-label="Editar questão"
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-zinc-300 bg-[#18181D] border border-zinc-700 hover:text-zinc-100 hover:bg-zinc-800 rounded-lg transition-colors cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-zinc-300 bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 hover:text-slate-900 dark:hover:text-zinc-100 hover:bg-slate-100 dark:hover:bg-zinc-800 rounded-lg transition-colors cursor-pointer"
                           >
                             <Pencil className="w-3.5 h-3.5" />
                             <span className="hidden sm:inline">Editar</span>
@@ -1749,7 +1749,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                             type="button"
                             onClick={() => setConfirmDeleteId(activeQuestion.id)}
                             aria-label="Excluir questão"
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-rose-300 bg-rose-500/10 border border-rose-500/30 hover:bg-rose-500/20 rounded-lg transition-colors cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/30 hover:bg-rose-100 dark:hover:bg-rose-500/20 rounded-lg transition-colors cursor-pointer"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                             <span className="hidden sm:inline">Excluir</span>
@@ -1762,7 +1762,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                           <button
                             type="button"
                             onClick={onRequestAuth}
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-amber-300 bg-amber-500/10 border border-amber-500/30 hover:bg-amber-500/20 rounded-lg transition-colors cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 hover:bg-amber-100 dark:hover:bg-amber-500/20 rounded-lg transition-colors cursor-pointer"
                           >
                             <span>Entrar para gerenciar</span>
                           </button>
@@ -1774,7 +1774,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                   {scheduledReviewNotice && (
                     <div
                       role="status"
-                      className="p-3 bg-emerald-500/10 border border-emerald-500/35 rounded-lg flex flex-wrap items-center justify-between gap-2 text-xs text-emerald-200"
+                      className="p-3 bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/35 rounded-lg flex flex-wrap items-center justify-between gap-2 text-xs text-emerald-800 dark:text-emerald-200"
                     >
                       <span>{scheduledReviewNotice}</span>
                       <div className="flex items-center gap-3">
@@ -1782,7 +1782,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                           <button
                             type="button"
                             onClick={() => onNavigate('cronograma')}
-                            className="font-semibold text-emerald-300 underline hover:text-white cursor-pointer"
+                            className="font-semibold text-emerald-700 dark:text-emerald-300 underline hover:text-slate-900 dark:hover:text-white cursor-pointer"
                           >
                             Abrir Cronograma 2027
                           </button>
@@ -1791,7 +1791,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                           type="button"
                           onClick={() => setScheduledReviewNotice(null)}
                           aria-label="Fechar aviso de revisão"
-                          className="text-emerald-300/80 hover:text-white cursor-pointer"
+                          className="text-emerald-700 dark:text-emerald-300/80 hover:text-slate-900 dark:hover:text-white cursor-pointer"
                         >
                           <X className="w-3.5 h-3.5" />
                         </button>
@@ -1800,22 +1800,22 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                   )}
 
                   {confirmDeleteId === activeQuestion.id && (
-                    <div className="p-3.5 bg-rose-500/10 border border-rose-500/35 rounded-lg flex flex-wrap items-center justify-between gap-3">
-                      <span className="text-xs font-medium text-rose-200">
+                    <div className="p-3.5 bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/35 rounded-lg flex flex-wrap items-center justify-between gap-3">
+                      <span className="text-xs font-medium text-rose-800 dark:text-rose-200">
                         Excluir esta questão permanentemente do seu banco?
                       </span>
                       <div className="flex items-center gap-2">
                         <button
                           type="button"
                           onClick={() => setConfirmDeleteId(null)}
-                          className="px-3 py-1.5 text-xs font-medium text-zinc-200 bg-[#18181D] border border-zinc-700 rounded-md cursor-pointer"
+                          className="px-3 py-1.5 text-xs font-medium text-slate-800 dark:text-zinc-200 bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-md cursor-pointer"
                         >
                           Cancelar
                         </button>
                         <button
                           type="button"
                           onClick={() => handleConfirmDelete(activeQuestion.id)}
-                          className="px-3 py-1.5 text-xs font-semibold text-white bg-[#DC2626] rounded-md hover:bg-[#B91C1C] cursor-pointer"
+                          className="px-3 py-1.5 text-xs font-semibold text-white bg-blue-600 dark:bg-[#DC2626] rounded-md hover:bg-blue-700 dark:hover:bg-[#B91C1C] cursor-pointer"
                         >
                           Confirmar exclusão
                         </button>
@@ -1824,7 +1824,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                   )}
 
                   {/* Clinical Vignette */}
-                  <div className="text-[15px] text-zinc-200 leading-[1.7] whitespace-pre-line">
+                  <div className="text-[15px] text-slate-800 dark:text-zinc-200 leading-[1.7] whitespace-pre-line">
                     {activeQuestion.vignette}
                   </div>
 
@@ -1838,17 +1838,17 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                       const isCorrectOption = idx === activeQuestion.correctIndex;
 
                       let containerClasses =
-                        'border-zinc-800 bg-[#18181D] hover:border-zinc-600 text-zinc-200';
+                        'border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#18181D] hover:border-slate-400 dark:hover:border-zinc-600 text-slate-800 dark:text-zinc-200';
                       if (showFeedback) {
                         if (isCorrectOption) {
-                          containerClasses = 'border-emerald-500/60 bg-emerald-500/10 text-zinc-50';
+                          containerClasses = 'border-emerald-300 dark:border-emerald-500/60 bg-emerald-50 dark:bg-emerald-500/10 text-slate-900 dark:text-zinc-50';
                         } else if (isChosen && !isCorrectOption) {
-                          containerClasses = 'border-rose-500/60 bg-rose-500/10 text-zinc-50';
+                          containerClasses = 'border-rose-300 dark:border-rose-500/60 bg-rose-50 dark:bg-rose-500/10 text-slate-900 dark:text-zinc-50';
                         } else {
-                          containerClasses = 'border-zinc-800/70 bg-[#141418] text-zinc-400';
+                          containerClasses = 'border-slate-200/80 dark:border-zinc-800/70 bg-slate-50 dark:bg-[#141418] text-slate-600 dark:text-zinc-400';
                         }
                       } else if (isChosen) {
-                        containerClasses = 'border-red-500 bg-red-600/12 text-zinc-50';
+                        containerClasses = 'border-blue-500 dark:border-red-500 bg-blue-50 dark:bg-red-600/12 text-slate-900 dark:text-zinc-50';
                       }
 
                       return (
@@ -1870,15 +1870,15 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                                     : showFeedback && isChosen && !isCorrectOption
                                       ? 'bg-rose-600 text-white border-rose-500'
                                       : isChosen
-                                        ? 'bg-[#DC2626] text-white border-[#DC2626]'
-                                        : 'bg-[#121216] text-zinc-300 border-zinc-700'
+                                        ? 'bg-blue-600 dark:bg-[#DC2626] text-white border-blue-600 dark:border-[#DC2626]'
+                                        : 'bg-white dark:bg-[#121216] text-slate-700 dark:text-zinc-300 border-slate-300 dark:border-zinc-700'
                                 }`}
                               >
                                 {letter}
                               </span>
                               <span
                                 className={`text-sm leading-relaxed ${
-                                  eliminated && !showFeedback ? 'line-through text-zinc-500' : ''
+                                  eliminated && !showFeedback ? 'line-through text-slate-500 dark:text-zinc-500' : ''
                                 }`}
                               >
                                 {optText}
@@ -1893,8 +1893,8 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                                 title={eliminated ? 'Desfazer risco' : 'Riscar alternativa'}
                                 className={`p-1.5 rounded-md transition-colors shrink-0 cursor-pointer ${
                                   eliminated
-                                    ? 'text-zinc-100 bg-zinc-700'
-                                    : 'text-zinc-500 hover:text-zinc-200 hover:bg-zinc-800'
+                                    ? 'text-slate-900 dark:text-zinc-100 bg-slate-300 dark:bg-zinc-700'
+                                    : 'text-slate-500 dark:text-zinc-500 hover:text-slate-800 dark:hover:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-800'
                                 }`}
                               >
                                 <Scissors className="w-3.5 h-3.5" />
@@ -1913,7 +1913,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                         type="button"
                         disabled={pendingOption === null}
                         onClick={handleConfirmAnswer}
-                        className="px-5 py-2.5 text-sm font-semibold text-white bg-[#DC2626] rounded-lg hover:bg-[#B91C1C] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                        className="px-5 py-2.5 text-sm font-semibold text-white bg-blue-600 dark:bg-[#DC2626] rounded-lg hover:bg-blue-700 dark:hover:bg-[#B91C1C] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
                       >
                         Responder Questão
                       </button>
@@ -1921,7 +1921,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                       <button
                         type="button"
                         onClick={handleStartRetry}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-zinc-200 bg-[#18181D] border border-zinc-700 rounded-lg hover:bg-zinc-800 cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-slate-800 dark:text-zinc-200 bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-800 cursor-pointer"
                       >
                         <RotateCcw className="w-3.5 h-3.5" />
                         <span>Refazer questão</span>
@@ -1933,7 +1933,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                         type="button"
                         disabled={activeIndex <= 0}
                         onClick={() => handleSelectQuestion(filteredQuestions[activeIndex - 1].id)}
-                        className="inline-flex items-center gap-1 px-3 py-2 text-xs font-medium text-zinc-200 bg-[#18181D] border border-zinc-700 rounded-lg hover:bg-zinc-800 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                        className="inline-flex items-center gap-1 px-3 py-2 text-xs font-medium text-slate-800 dark:text-zinc-200 bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-800 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                       >
                         <ChevronLeft className="w-4 h-4" />
                         <span>Anterior</span>
@@ -1942,7 +1942,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                         type="button"
                         disabled={activeIndex >= filteredQuestions.length - 1}
                         onClick={() => handleSelectQuestion(filteredQuestions[activeIndex + 1].id)}
-                        className="inline-flex items-center gap-1 px-3 py-2 text-xs font-medium text-zinc-200 bg-[#18181D] border border-zinc-700 rounded-lg hover:bg-zinc-800 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                        className="inline-flex items-center gap-1 px-3 py-2 text-xs font-medium text-slate-800 dark:text-zinc-200 bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-800 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                       >
                         <span>Próxima</span>
                         <ChevronRight className="w-4 h-4" />
@@ -1954,19 +1954,19 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                   {showFeedback && activeAttempt && (
                     <section
                       aria-label="Comentários detalhados das alternativas"
-                      className="pt-5 border-t border-zinc-800 space-y-4"
+                      className="pt-5 border-t border-slate-200 dark:border-zinc-800 space-y-4"
                     >
                       <div
                         className={`p-4 rounded-lg border flex items-start gap-3 ${
                           activeAttempt.isCorrect
-                            ? 'bg-emerald-500/10 border-emerald-500/35 text-emerald-100'
-                            : 'bg-rose-500/10 border-rose-500/35 text-rose-100'
+                            ? 'bg-emerald-50 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/35 text-emerald-900 dark:text-emerald-100'
+                            : 'bg-rose-50 dark:bg-rose-500/10 border-rose-200 dark:border-rose-500/35 text-rose-900 dark:text-rose-100'
                         }`}
                       >
                         {activeAttempt.isCorrect ? (
-                          <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
+                          <CheckCircle2 className="w-5 h-5 text-emerald-700 dark:text-emerald-400 shrink-0 mt-0.5" />
                         ) : (
-                          <XCircle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
+                          <XCircle className="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
                         )}
                         <div className="space-y-1.5">
                           <div className="text-sm font-semibold">
@@ -1976,7 +1976,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                           </div>
                           {!activeAttempt.isCorrect && (
                             <div className="space-y-2.5 pt-0.5">
-                              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-rose-200/90">
+                              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-rose-800 dark:text-rose-200/90">
                                 <span>
                                   Adicionada automaticamente ao Caderno de Erros ({SPECIALTY_MAP[activeQuestion.specialty].shortLabel}).
                                 </span>
@@ -1984,7 +1984,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                                   <button
                                     type="button"
                                     onClick={() => onOpenErrorNotebook(activeQuestion.specialty)}
-                                    className="font-semibold text-red-300 underline hover:text-white cursor-pointer"
+                                    className="font-semibold text-blue-700 dark:text-red-300 underline hover:text-slate-900 dark:hover:text-white cursor-pointer"
                                   >
                                     Abrir Caderno de Erros
                                   </button>
@@ -1994,7 +1994,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                                 <div className="flex flex-wrap items-center gap-2">
                                   {createdFlashcardIds[activeQuestion.id] ? (
                                     <>
-                                      <span className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-emerald-300 bg-emerald-500/15 border border-emerald-500/35 rounded-lg">
+                                      <span className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/35 rounded-lg">
                                         <CheckCircle2 className="w-3.5 h-3.5" />
                                         <span>Flashcard criado com área, subárea e tema</span>
                                       </span>
@@ -2002,9 +2002,9 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                                         <button
                                           type="button"
                                           onClick={() => onNavigate('flashcards')}
-                                          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-zinc-100 bg-[#18181D] border border-zinc-700 rounded-lg hover:border-red-500/50 transition-colors cursor-pointer"
+                                          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-900 dark:text-zinc-100 bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg hover:border-blue-400 dark:hover:border-red-500/50 transition-colors cursor-pointer"
                                         >
-                                          <Layers className="w-3.5 h-3.5 text-red-400" />
+                                          <Layers className="w-3.5 h-3.5 text-blue-600 dark:text-red-400" />
                                           <span>Ver em Flashcards</span>
                                         </button>
                                       )}
@@ -2021,7 +2021,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                                           }));
                                         }
                                       }}
-                                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-white bg-[#DC2626] rounded-lg hover:bg-[#B91C1C] transition-colors cursor-pointer"
+                                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-white bg-blue-600 dark:bg-[#DC2626] rounded-lg hover:bg-blue-700 dark:hover:bg-[#B91C1C] transition-colors cursor-pointer"
                                     >
                                       <Layers className="w-3.5 h-3.5" />
                                       <span>Transformar erro em flashcard</span>
@@ -2040,10 +2040,10 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                       </div>
 
                       <div className="space-y-3">
-                        <h3 className="text-sm font-semibold text-zinc-50">
+                        <h3 className="text-sm font-semibold text-slate-900 dark:text-zinc-50">
                           Comentários detalhados por alternativa
                         </h3>
-                        <div className="divide-y divide-zinc-800 border border-zinc-800 rounded-lg overflow-hidden">
+                        <div className="divide-y divide-slate-200 dark:divide-zinc-800 border border-slate-200 dark:border-zinc-800 rounded-lg overflow-hidden">
                           {activeQuestion.options.map((optText, idx) => {
                             const letter = OPTION_LETTERS[idx] ?? String(idx + 1);
                             const isCorrectOpt = idx === activeQuestion.correctIndex;
@@ -2054,38 +2054,38 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                               <div
                                 key={letter}
                                 className={`p-4 ${
-                                  isCorrectOpt ? 'bg-emerald-500/[0.06]' : 'bg-[#151519]'
+                                  isCorrectOpt ? 'bg-emerald-500/[0.06]' : 'bg-slate-50 dark:bg-[#151519]'
                                 }`}
                               >
                                 <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-semibold">
                                   <span
                                     className={
-                                      isCorrectOpt ? 'text-emerald-300' : 'text-zinc-200'
+                                      isCorrectOpt ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-800 dark:text-zinc-200'
                                     }
                                   >
                                     Alternativa {letter}
                                   </span>
-                                  <span aria-hidden="true" className="text-zinc-600">
+                                  <span aria-hidden="true" className="text-slate-500 dark:text-zinc-600">
                                     ·
                                   </span>
                                   <span
                                     className={
-                                      isCorrectOpt ? 'text-emerald-400' : 'text-rose-400'
+                                      isCorrectOpt ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'
                                     }
                                   >
                                     {isCorrectOpt ? 'Correta' : 'Incorreta'}
                                   </span>
                                   {wasSelected && (
                                     <>
-                                      <span aria-hidden="true" className="text-zinc-600">
+                                      <span aria-hidden="true" className="text-slate-500 dark:text-zinc-600">
                                         ·
                                       </span>
-                                      <span className="text-zinc-400">Sua resposta</span>
+                                      <span className="text-slate-600 dark:text-zinc-400">Sua resposta</span>
                                     </>
                                   )}
                                 </div>
-                                <p className="mt-1 text-xs text-zinc-400">{optText}</p>
-                                <p className="mt-2 text-sm text-zinc-200 leading-relaxed whitespace-pre-line">
+                                <p className="mt-1 text-xs text-slate-600 dark:text-zinc-400">{optText}</p>
+                                <p className="mt-2 text-sm text-slate-800 dark:text-zinc-200 leading-relaxed whitespace-pre-line">
                                   {comment}
                                 </p>
                               </div>
@@ -2142,17 +2142,17 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
             role="dialog"
             aria-modal="true"
             aria-labelledby="confirm-delete-box-title"
-            className="fixed inset-0 z-[100] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
+            className="fixed inset-0 z-[100] bg-slate-900/50 dark:bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
             onClick={(e) => {
               if (e.target === e.currentTarget) setPendingBoxDelete(null);
             }}
           >
-            <div className="bg-[#121216] border border-zinc-800 rounded-xl w-full max-w-md p-6 space-y-4">
+            <div className="bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800 rounded-xl w-full max-w-md p-6 space-y-4">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <h3
                     id="confirm-delete-box-title"
-                    className="text-base font-semibold text-zinc-50"
+                    className="text-base font-semibold text-slate-900 dark:text-zinc-50"
                   >
                     {pendingBoxDelete.kind === 'lesson'
                       ? pendingBoxDelete.isCustom
@@ -2162,7 +2162,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                         ? `Excluir subárea "${pendingBoxDelete.title}"?`
                         : `Limpar questões de "${pendingBoxDelete.title}"?`}
                   </h3>
-                  <p className="text-xs text-zinc-400 mt-1.5 leading-relaxed">
+                  <p className="text-xs text-slate-600 dark:text-zinc-400 mt-1.5 leading-relaxed">
                     {pendingBoxDelete.deletableQuestionIds.length > 0
                       ? `Esta ação apagará permanentemente ${pendingBoxDelete.deletableQuestionIds.length} ${
                           pendingBoxDelete.deletableQuestionIds.length === 1
@@ -2180,7 +2180,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                         : 'Esta subárea personalizada e seus subtópicos vazios serão removidos.'}
                   </p>
                   {pendingBoxDelete.protectedCount > 0 && (
-                    <p className="text-xs text-amber-300 mt-2 leading-relaxed">
+                    <p className="text-xs text-amber-700 dark:text-amber-300 mt-2 leading-relaxed">
                       {pendingBoxDelete.protectedCount}{' '}
                       {pendingBoxDelete.protectedCount === 1
                         ? 'questão publicada por outro usuário será mantida.'
@@ -2192,7 +2192,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                   type="button"
                   onClick={() => setPendingBoxDelete(null)}
                   aria-label="Fechar confirmação"
-                  className="p-1.5 text-zinc-400 hover:text-zinc-100 rounded-lg cursor-pointer"
+                  className="p-1.5 text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 rounded-lg cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -2202,7 +2202,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setPendingBoxDelete(null)}
-                  className="px-3.5 py-2 text-xs font-medium text-zinc-300 bg-[#18181D] border border-zinc-700 rounded-lg hover:bg-zinc-800 transition-colors cursor-pointer"
+                  className="px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-zinc-300 bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
                 >
                   Cancelar
                 </button>

@@ -174,30 +174,30 @@ export const QuestionFocusSolver: React.FC<QuestionFocusSolverProps> = ({
       aria-modal="true"
       aria-label="Modo tela cheia para responder questão"
       data-testid="question-focus-solver"
-      className="fixed inset-0 z-[100] bg-[#09090B] text-zinc-100 flex flex-col"
+      className="fixed inset-0 z-[100] bg-[#F8FAFC] dark:bg-[#09090B] text-slate-900 dark:text-zinc-100 flex flex-col"
     >
       {/* Minimal Distraction-Free Header */}
-      <header className="min-h-14 sm:min-h-16 px-4 sm:px-8 py-2 border-b border-zinc-800/90 bg-[#0E0E11] flex items-center justify-between gap-3 sm:gap-4 shrink-0">
+      <header className="min-h-14 sm:min-h-16 px-4 sm:px-8 py-2 border-b border-slate-200 dark:border-zinc-800/90 bg-white dark:bg-[#0E0E11] flex items-center justify-between gap-3 sm:gap-4 shrink-0">
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex items-center gap-2 px-3 py-1.5 text-xs sm:text-sm font-medium text-zinc-200 bg-[#18181D] border border-zinc-700/80 rounded-lg hover:border-red-500/50 hover:text-white transition-colors cursor-pointer"
+          className="inline-flex items-center gap-2 px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-800 dark:text-zinc-200 bg-slate-50 dark:bg-[#18181D] border border-slate-200 dark:border-zinc-700/80 rounded-lg hover:border-blue-400 dark:hover:border-red-500/50 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
         >
-          <ArrowLeft className="w-4 h-4 text-red-400 shrink-0" />
+          <ArrowLeft className="w-4 h-4 text-blue-600 dark:text-red-400 shrink-0" />
           <span>Voltar à página anterior</span>
         </button>
 
         <div
           data-testid="focus-remaining-counter"
-          className="text-xs sm:text-sm font-mono tabular-nums text-zinc-300 text-right"
+          className="text-xs sm:text-sm font-mono tabular-nums text-slate-700 dark:text-zinc-300 text-right"
         >
-          <span className="text-zinc-100 font-semibold">
+          <span className="text-slate-900 dark:text-zinc-100 font-semibold">
             {safeIndex + 1}/{questions.length}
           </span>
-          <span aria-hidden="true" className="mx-2 text-zinc-600">
+          <span aria-hidden="true" className="mx-2 text-slate-500 dark:text-zinc-600">
             ·
           </span>
-          <span className="text-red-400 font-semibold">
+          <span className="text-blue-600 dark:text-red-400 font-semibold">
             {remainingAhead === 0
               ? 'Última questão'
               : remainingAhead === 1
@@ -211,7 +211,7 @@ export const QuestionFocusSolver: React.FC<QuestionFocusSolverProps> = ({
       <main className="flex-1 overflow-y-auto px-4 sm:px-8 py-6 sm:py-10">
         <article className="max-w-3xl mx-auto space-y-6 pb-8">
           {/* Clinical Vignette */}
-          <div className="text-[15.5px] sm:text-base text-zinc-100 leading-[1.8] whitespace-pre-line">
+          <div className="text-[15.5px] sm:text-base text-slate-900 dark:text-zinc-100 leading-[1.8] whitespace-pre-line">
             {activeQuestion.vignette}
           </div>
 
@@ -225,22 +225,22 @@ export const QuestionFocusSolver: React.FC<QuestionFocusSolverProps> = ({
                 : pendingOption === idx;
               const isCorrectOption = idx === activeQuestion.correctIndex;
 
-              let borderClass = 'border-zinc-800 bg-[#121216] hover:border-zinc-600';
-              let badgeClass = 'bg-[#1C1C22] text-zinc-200 border border-zinc-700';
+              let borderClass = 'border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#121216] hover:border-slate-400 dark:hover:border-zinc-600';
+              let badgeClass = 'bg-slate-100 dark:bg-[#1C1C22] text-slate-800 dark:text-zinc-200 border border-slate-300 dark:border-zinc-700';
 
               if (showFeedback) {
                 if (isCorrectOption) {
-                  borderClass = 'border-emerald-500/60 bg-emerald-500/10';
+                  borderClass = 'border-emerald-300 dark:border-emerald-500/60 bg-emerald-50 dark:bg-emerald-500/10';
                   badgeClass = 'bg-emerald-500 text-zinc-950 border border-emerald-400';
                 } else if (isSelected && !isCorrectOption) {
-                  borderClass = 'border-rose-500/60 bg-rose-500/10';
+                  borderClass = 'border-rose-300 dark:border-rose-500/60 bg-rose-50 dark:bg-rose-500/10';
                   badgeClass = 'bg-rose-500 text-white border border-rose-400';
                 } else {
-                  borderClass = 'border-zinc-800/70 bg-[#111115] opacity-65';
+                  borderClass = 'border-slate-200/80 dark:border-zinc-800/70 bg-slate-50 dark:bg-[#111115] opacity-65';
                 }
               } else if (isSelected) {
-                borderClass = 'border-[#DC2626] bg-red-600/12';
-                badgeClass = 'bg-[#DC2626] text-white border border-red-500';
+                borderClass = 'border-blue-600 dark:border-[#DC2626] bg-blue-50 dark:bg-red-600/12';
+                badgeClass = 'bg-blue-600 dark:bg-[#DC2626] text-white border border-blue-500 dark:border-red-500';
               }
 
               return (
@@ -264,8 +264,8 @@ export const QuestionFocusSolver: React.FC<QuestionFocusSolverProps> = ({
                     <span
                       className={`text-sm sm:text-[15px] leading-relaxed ${
                         eliminated && !showFeedback
-                          ? 'line-through text-zinc-500'
-                          : 'text-zinc-100'
+                          ? 'line-through text-slate-500 dark:text-zinc-500'
+                          : 'text-slate-900 dark:text-zinc-100'
                       }`}
                     >
                       {optText}
@@ -282,10 +282,10 @@ export const QuestionFocusSolver: React.FC<QuestionFocusSolverProps> = ({
                           : `Riscar alternativa ${letter}`
                       }
                       title={eliminated ? 'Desfazer risco' : 'Riscar alternativa'}
-                      className={`px-3.5 border-l border-zinc-800/80 transition-colors cursor-pointer ${
+                      className={`px-3.5 border-l border-slate-200 dark:border-zinc-800/80 transition-colors cursor-pointer ${
                         eliminated
-                          ? 'text-red-400 bg-red-500/10'
-                          : 'text-zinc-500 hover:text-zinc-200 hover:bg-zinc-800/60'
+                          ? 'text-blue-600 dark:text-red-400 bg-blue-50/80 dark:bg-red-500/10'
+                          : 'text-slate-500 dark:text-zinc-500 hover:text-slate-800 dark:hover:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-800/60'
                       }`}
                     >
                       <Scissors className="w-3.5 h-3.5" />
@@ -300,19 +300,19 @@ export const QuestionFocusSolver: React.FC<QuestionFocusSolverProps> = ({
           {showFeedback && (
             <section
               aria-label="Resultado e comentários das alternativas"
-              className="pt-5 border-t border-zinc-800 space-y-4"
+              className="pt-5 border-t border-slate-200 dark:border-zinc-800 space-y-4"
             >
               {autoScheduledTopic && (
                 <div
                   role="status"
                   data-testid="auto-review-scheduled-banner"
-                  className="p-3.5 bg-emerald-500/10 border border-emerald-500/35 rounded-xl flex flex-wrap items-center justify-between gap-2 text-xs text-emerald-200"
+                  className="p-3.5 bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/35 rounded-xl flex flex-wrap items-center justify-between gap-2 text-xs text-emerald-800 dark:text-emerald-200"
                 >
                   <span className="inline-flex items-center gap-2">
-                    <Calendar className="w-4 h-4 text-emerald-400 shrink-0" />
+                    <Calendar className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
                     <span>
                       Bloco concluído! Revisões automáticas (1 / 7 / 15 / 30 dias) de{' '}
-                      <strong className="text-emerald-100">{autoScheduledTopic}</strong> agendadas no Cronograma 2027.
+                      <strong className="text-emerald-900 dark:text-emerald-100">{autoScheduledTopic}</strong> agendadas no Cronograma 2027.
                     </span>
                   </span>
                   {onNavigate && (
@@ -322,7 +322,7 @@ export const QuestionFocusSolver: React.FC<QuestionFocusSolverProps> = ({
                         onBack();
                         onNavigate('cronograma');
                       }}
-                      className="font-semibold text-emerald-300 underline hover:text-white cursor-pointer"
+                      className="font-semibold text-emerald-700 dark:text-emerald-300 underline hover:text-slate-900 dark:hover:text-white cursor-pointer"
                     >
                       Ver Cronograma 2027
                     </button>
@@ -333,14 +333,14 @@ export const QuestionFocusSolver: React.FC<QuestionFocusSolverProps> = ({
               <div
                 className={`p-4 rounded-xl border flex items-start gap-3 ${
                   displayedIsCorrect
-                    ? 'bg-emerald-500/10 border-emerald-500/35 text-emerald-100'
-                    : 'bg-rose-500/10 border-rose-500/35 text-rose-100'
+                    ? 'bg-emerald-50 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/35 text-emerald-900 dark:text-emerald-100'
+                    : 'bg-rose-50 dark:bg-rose-500/10 border-rose-200 dark:border-rose-500/35 text-rose-900 dark:text-rose-100'
                 }`}
               >
                 {displayedIsCorrect ? (
-                  <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
+                  <CheckCircle2 className="w-5 h-5 text-emerald-700 dark:text-emerald-400 shrink-0 mt-0.5" />
                 ) : (
-                  <XCircle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
+                  <XCircle className="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
                 )}
                 <div className="space-y-2 flex-1 min-w-0">
                   <div className="text-sm font-semibold">
@@ -359,7 +359,7 @@ export const QuestionFocusSolver: React.FC<QuestionFocusSolverProps> = ({
                     <div className="flex flex-wrap items-center gap-2">
                       {createdFlashcardIds[activeQuestion.id] ? (
                         <>
-                          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-emerald-300 bg-emerald-500/15 border border-emerald-500/35 rounded-lg">
+                          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/35 rounded-lg">
                             <CheckCircle2 className="w-3.5 h-3.5" />
                             <span>Flashcard criado com área, subárea e tema</span>
                           </span>
@@ -370,9 +370,9 @@ export const QuestionFocusSolver: React.FC<QuestionFocusSolverProps> = ({
                                 onBack();
                                 onNavigate('flashcards');
                               }}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-zinc-100 bg-[#18181D] border border-zinc-700 rounded-lg hover:border-red-500/50 cursor-pointer"
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-900 dark:text-zinc-100 bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg hover:border-blue-400 dark:hover:border-red-500/50 cursor-pointer"
                             >
-                              <Layers className="w-3.5 h-3.5 text-red-400" />
+                              <Layers className="w-3.5 h-3.5 text-blue-600 dark:text-red-400" />
                               <span>Ver em Flashcards</span>
                             </button>
                           )}
@@ -389,7 +389,7 @@ export const QuestionFocusSolver: React.FC<QuestionFocusSolverProps> = ({
                               }));
                             }
                           }}
-                          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-white bg-[#DC2626] rounded-lg hover:bg-[#B91C1C] transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-white bg-blue-600 dark:bg-[#DC2626] rounded-lg hover:bg-blue-700 dark:hover:bg-[#B91C1C] transition-colors cursor-pointer"
                         >
                           <Layers className="w-3.5 h-3.5" />
                           <span>Transformar erro em flashcard</span>
@@ -406,7 +406,7 @@ export const QuestionFocusSolver: React.FC<QuestionFocusSolverProps> = ({
                 </div>
               </div>
 
-              <div className="divide-y divide-zinc-800 border border-zinc-800 rounded-xl overflow-hidden">
+              <div className="divide-y divide-slate-200 dark:divide-zinc-800 border border-slate-200 dark:border-zinc-800 rounded-xl overflow-hidden">
                 {activeQuestion.options.map((_, idx) => {
                   const letter = OPTION_LETTERS[idx] ?? String(idx + 1);
                   const isCorrectOpt = idx === activeQuestion.correctIndex;
@@ -415,18 +415,18 @@ export const QuestionFocusSolver: React.FC<QuestionFocusSolverProps> = ({
                   return (
                     <div
                       key={letter}
-                      className={`p-4 ${isCorrectOpt ? 'bg-emerald-500/[0.06]' : 'bg-[#121216]'}`}
+                      className={`p-4 ${isCorrectOpt ? 'bg-emerald-500/[0.06]' : 'bg-white dark:bg-[#121216]'}`}
                     >
                       <div className="text-xs font-semibold mb-1">
-                        <span className={isCorrectOpt ? 'text-emerald-300' : 'text-zinc-200'}>
+                        <span className={isCorrectOpt ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-800 dark:text-zinc-200'}>
                           Alternativa {letter}
                         </span>
-                        <span aria-hidden="true" className="mx-1.5 text-zinc-600">·</span>
-                        <span className={isCorrectOpt ? 'text-emerald-400' : 'text-rose-400'}>
+                        <span aria-hidden="true" className="mx-1.5 text-slate-500 dark:text-zinc-600">·</span>
+                        <span className={isCorrectOpt ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}>
                           {isCorrectOpt ? 'Correta' : 'Incorreta'}
                         </span>
                       </div>
-                      <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed">{comment}</p>
+                      <p className="text-xs sm:text-sm text-slate-700 dark:text-zinc-300 leading-relaxed">{comment}</p>
                     </div>
                   );
                 })}
@@ -437,13 +437,13 @@ export const QuestionFocusSolver: React.FC<QuestionFocusSolverProps> = ({
       </main>
 
       {/* Minimal Bottom Action Bar: Anterior | Responder | Próxima */}
-      <footer className="border-t border-zinc-800/90 bg-[#0E0E11] px-4 sm:px-8 py-3.5 shrink-0">
+      <footer className="border-t border-slate-200 dark:border-zinc-800/90 bg-white dark:bg-[#0E0E11] px-4 sm:px-8 py-3.5 shrink-0">
         <div className="max-w-3xl mx-auto flex items-center justify-between gap-2 sm:gap-4">
           <button
             type="button"
             disabled={!hasPrev}
             onClick={() => onSelectIndex(safeIndex - 1)}
-            className="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2.5 text-xs sm:text-sm font-medium text-zinc-200 bg-[#18181D] border border-zinc-700 rounded-lg hover:bg-zinc-800 disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2.5 text-xs sm:text-sm font-medium text-slate-800 dark:text-zinc-200 bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-800 disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer"
           >
             <ChevronLeft className="w-4 h-4 shrink-0" />
             <span>Questão anterior</span>
@@ -454,7 +454,7 @@ export const QuestionFocusSolver: React.FC<QuestionFocusSolverProps> = ({
               type="button"
               disabled={pendingOption === null}
               onClick={handleConfirmAnswer}
-              className="px-6 sm:px-8 py-2.5 text-xs sm:text-sm font-semibold text-white bg-[#DC2626] rounded-lg hover:bg-[#B91C1C] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+              className="px-6 sm:px-8 py-2.5 text-xs sm:text-sm font-semibold text-white bg-blue-600 dark:bg-[#DC2626] rounded-lg hover:bg-blue-700 dark:hover:bg-[#B91C1C] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
             >
               Responder
             </button>
@@ -462,7 +462,7 @@ export const QuestionFocusSolver: React.FC<QuestionFocusSolverProps> = ({
             <button
               type="button"
               onClick={handleRetry}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs sm:text-sm font-medium text-zinc-200 bg-[#18181D] border border-zinc-700 rounded-lg hover:bg-zinc-800 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs sm:text-sm font-medium text-slate-800 dark:text-zinc-200 bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
             >
               <RotateCcw className="w-4 h-4 shrink-0" />
               <span>Refazer</span>
@@ -473,7 +473,7 @@ export const QuestionFocusSolver: React.FC<QuestionFocusSolverProps> = ({
             type="button"
             disabled={!hasNext}
             onClick={() => onSelectIndex(safeIndex + 1)}
-            className="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2.5 text-xs sm:text-sm font-medium text-zinc-200 bg-[#18181D] border border-zinc-700 rounded-lg hover:bg-zinc-800 disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2.5 text-xs sm:text-sm font-medium text-slate-800 dark:text-zinc-200 bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-800 disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer"
           >
             <span>Próxima questão</span>
             <ChevronRight className="w-4 h-4 shrink-0" />

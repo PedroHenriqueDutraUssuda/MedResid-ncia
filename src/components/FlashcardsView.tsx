@@ -61,10 +61,10 @@ interface FlashcardsViewProps {
 }
 
 const RATINGS: { value: SM2Rating; label: string; toneClass: string }[] = [
-  { value: 1, label: 'Errei', toneClass: 'border-rose-500/40 text-rose-300 hover:bg-rose-500/15' },
-  { value: 2, label: 'Difícil', toneClass: 'border-amber-500/40 text-amber-300 hover:bg-amber-500/15' },
-  { value: 3, label: 'Bom', toneClass: 'border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/15' },
-  { value: 4, label: 'Fácil', toneClass: 'border-sky-500/40 text-sky-300 hover:bg-sky-500/15' },
+  { value: 1, label: 'Errei', toneClass: 'border-rose-300 dark:border-rose-500/40 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-500/15' },
+  { value: 2, label: 'Difícil', toneClass: 'border-amber-300 dark:border-amber-500/40 text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-500/15' },
+  { value: 3, label: 'Bom', toneClass: 'border-emerald-200 dark:border-emerald-500/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-500/15' },
+  { value: 4, label: 'Fácil', toneClass: 'border-blue-300 dark:border-sky-500/40 text-blue-700 dark:text-sky-300 hover:bg-blue-50 dark:hover:bg-sky-500/15' },
 ];
 
 type BrowseMode = 'caixas' | 'todos';
@@ -346,10 +346,10 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
       {/* Top Header & Mode Switcher */}
       <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-zinc-50">
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-zinc-50">
             Revisão Espaçada (SM-2)
           </h1>
-          <p className="text-sm text-zinc-400 mt-1 tabular-nums">
+          <p className="text-sm text-slate-600 dark:text-zinc-400 mt-1 tabular-nums">
             {totalDueAll === 1
               ? '1 flashcard pendente hoje'
               : `${totalDueAll} flashcards pendentes hoje`}{' '}
@@ -361,7 +361,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
           <div
             role="tablist"
             aria-label="Modo de navegação dos flashcards"
-            className="inline-flex items-center p-1 bg-[#121216] border border-zinc-800 rounded-lg"
+            className="inline-flex items-center p-1 bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800 rounded-lg"
           >
             <button
               type="button"
@@ -373,8 +373,8 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
               }}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 browseMode === 'caixas'
-                  ? 'bg-[#DC2626] text-white'
-                  : 'text-zinc-400 hover:text-zinc-100'
+                  ? 'bg-blue-600 dark:bg-[#DC2626] text-white'
+                  : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100'
               }`}
             >
               <Layers className="w-3.5 h-3.5" />
@@ -390,8 +390,8 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
               }}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 browseMode === 'todos'
-                  ? 'bg-[#DC2626] text-white'
-                  : 'text-zinc-400 hover:text-zinc-100'
+                  ? 'bg-blue-600 dark:bg-[#DC2626] text-white'
+                  : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100'
               }`}
             >
               <ListFilter className="w-3.5 h-3.5" />
@@ -403,9 +403,9 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
             <button
               type="button"
               onClick={() => setImportModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-zinc-200 bg-[#18181D] border border-zinc-700 rounded-lg hover:border-red-500/50 hover:bg-zinc-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-800 dark:text-zinc-200 bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg hover:border-blue-400 dark:hover:border-red-500/50 hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <Upload className="w-3.5 h-3.5 text-red-400" />
+              <Upload className="w-3.5 h-3.5 text-blue-600 dark:text-red-400" />
               <span>Importar em Lote</span>
             </button>
           )}
@@ -420,7 +420,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
                 openCreateForm();
               }
             }}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#DC2626] rounded-lg hover:bg-[#B91C1C] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-blue-600 dark:bg-[#DC2626] rounded-lg hover:bg-blue-700 dark:hover:bg-[#B91C1C] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             {showForm ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
             <span>{showForm ? 'Fechar formulário' : 'Novo Flashcard'}</span>
@@ -433,14 +433,14 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
         <form
           onSubmit={handleSubmitNew}
           noValidate
-          className="bg-[#121216] border border-red-500/35 rounded-xl p-6 space-y-4"
+          className="bg-white dark:bg-[#121216] border border-blue-200 dark:border-red-500/35 rounded-xl p-6 space-y-4"
         >
           <div className="flex items-center justify-between gap-2">
             <div>
-              <h2 className="text-base font-semibold text-zinc-50">
+              <h2 className="text-base font-semibold text-slate-900 dark:text-zinc-50">
                 Criar Flashcard de Alta Frequência
               </h2>
-              <p className="text-xs text-zinc-400 mt-0.5">
+              <p className="text-xs text-slate-600 dark:text-zinc-400 mt-0.5">
                 Escolha a grande área, subárea e tema da aula para guardar na caixa correta.
               </p>
             </div>
@@ -451,7 +451,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
                 setFormError(null);
               }}
               aria-label="Fechar criação de flashcard"
-              className="p-1.5 text-zinc-400 hover:text-zinc-100 rounded-md cursor-pointer"
+              className="p-1.5 text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 rounded-md cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -459,7 +459,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label htmlFor="fc-spec" className="block text-xs font-medium text-zinc-300 mb-1">
+              <label htmlFor="fc-spec" className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1">
                 Grande Área
               </label>
               <select
@@ -471,7 +471,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
                   setSubarea('');
                   setTopic('');
                 }}
-                className="w-full px-3 py-2 text-sm bg-[#18181D] border border-zinc-700 rounded-lg text-zinc-100 focus:border-red-500 focus:outline-none"
+                className="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg text-slate-900 dark:text-zinc-100 focus:border-blue-500 dark:focus:border-red-500 focus:outline-none"
               >
                 {SPECIALTIES.map((s) => (
                   <option key={s.id} value={s.id}>
@@ -482,7 +482,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
             </div>
 
             <div>
-              <label htmlFor="fc-subarea" className="block text-xs font-medium text-zinc-300 mb-1">
+              <label htmlFor="fc-subarea" className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1">
                 Subárea
               </label>
               <input
@@ -493,7 +493,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
                 value={subarea}
                 onChange={(e) => setSubarea(e.target.value)}
                 maxLength={FIELD_LIMITS.flashcardSubareaMax}
-                className="w-full px-3 py-2 text-sm bg-[#18181D] border border-zinc-700 rounded-lg text-zinc-100 placeholder:text-zinc-500 focus:border-red-500 focus:outline-none"
+                className="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:border-blue-500 dark:focus:border-red-500 focus:outline-none"
               />
               <datalist id="fc-subarea-suggestions">
                 {formSubareaOptions.map((item) => (
@@ -503,7 +503,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
             </div>
 
             <div>
-              <label htmlFor="fc-topic" className="block text-xs font-medium text-zinc-300 mb-1">
+              <label htmlFor="fc-topic" className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1">
                 Tema da Aula
               </label>
               <input
@@ -514,7 +514,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
                 value={topic}
                 onChange={(e) => setTopic(e.target.value)}
                 maxLength={FIELD_LIMITS.flashcardTopicMax}
-                className="w-full px-3 py-2 text-sm bg-[#18181D] border border-zinc-700 rounded-lg text-zinc-100 placeholder:text-zinc-500 focus:border-red-500 focus:outline-none"
+                className="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:border-blue-500 dark:focus:border-red-500 focus:outline-none"
               />
               <datalist id="fc-lesson-suggestions">
                 {formLessonOptions.map((item) => (
@@ -525,7 +525,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
           </div>
 
           <div>
-            <label htmlFor="fc-front" className="block text-xs font-medium text-zinc-300 mb-1">
+            <label htmlFor="fc-front" className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1">
               Frente (Pergunta ou Gatilho Clínico)
             </label>
             <textarea
@@ -535,12 +535,12 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
               value={front}
               onChange={(e) => setFront(e.target.value)}
               maxLength={FIELD_LIMITS.flashcardFrontMax}
-              className="w-full px-3 py-2 text-sm bg-[#18181D] border border-zinc-700 rounded-lg text-zinc-100 placeholder:text-zinc-500 focus:border-red-500 focus:outline-none"
+              className="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:border-blue-500 dark:focus:border-red-500 focus:outline-none"
             />
           </div>
 
           <div>
-            <label htmlFor="fc-back" className="block text-xs font-medium text-zinc-300 mb-1">
+            <label htmlFor="fc-back" className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1">
               Verso (Resposta Objetiva)
             </label>
             <textarea
@@ -550,12 +550,12 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
               value={back}
               onChange={(e) => setBack(e.target.value)}
               maxLength={FIELD_LIMITS.flashcardBackMax}
-              className="w-full px-3 py-2 text-sm bg-[#18181D] border border-zinc-700 rounded-lg text-zinc-100 placeholder:text-zinc-500 focus:border-red-500 focus:outline-none"
+              className="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:border-blue-500 dark:focus:border-red-500 focus:outline-none"
             />
           </div>
 
           {formError && (
-            <p role="alert" className="text-xs font-medium text-rose-400">
+            <p role="alert" className="text-xs font-medium text-rose-600 dark:text-rose-400">
               {formError}
             </p>
           )}
@@ -564,13 +564,13 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
             <button
               type="button"
               onClick={() => setShowForm(false)}
-              className="px-4 py-2 text-xs font-medium text-zinc-300 bg-[#18181D] border border-zinc-700 rounded-lg hover:bg-zinc-800 cursor-pointer"
+              className="px-4 py-2 text-xs font-medium text-slate-700 dark:text-zinc-300 bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-800 cursor-pointer"
             >
               Cancelar
             </button>
             <button
               type="submit"
-              className="px-5 py-2 text-xs font-semibold text-white bg-[#DC2626] rounded-lg hover:bg-[#B91C1C] cursor-pointer"
+              className="px-5 py-2 text-xs font-semibold text-white bg-blue-600 dark:bg-[#DC2626] rounded-lg hover:bg-blue-700 dark:hover:bg-[#B91C1C] cursor-pointer"
             >
               Salvar Flashcard
             </button>
@@ -584,7 +584,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
       {browseMode === 'caixas' && (
         <nav
           aria-label="Navegação hierárquica dos flashcards"
-          className="bg-[#121216] border border-zinc-800 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3"
+          className="bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3"
         >
           <ol className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm min-w-0">
             <li>
@@ -593,8 +593,8 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
                 onClick={goToRootAreas}
                 className={`font-medium transition-colors cursor-pointer ${
                   !activeAreaNode
-                    ? 'text-red-400 font-semibold'
-                    : 'text-zinc-400 hover:text-zinc-100'
+                    ? 'text-blue-600 dark:text-red-400 font-semibold'
+                    : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100'
                 }`}
               >
                 Grandes Áreas
@@ -603,7 +603,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
 
             {activeAreaNode && (
               <>
-                <li aria-hidden="true" className="text-zinc-600">
+                <li aria-hidden="true" className="text-slate-500 dark:text-zinc-600">
                   <ChevronRight className="w-3.5 h-3.5" />
                 </li>
                 <li>
@@ -612,8 +612,8 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
                     onClick={() => goToArea(activeAreaNode.specialty)}
                     className={`font-medium transition-colors cursor-pointer ${
                       !activeSubareaNode
-                        ? 'text-red-400 font-semibold'
-                        : 'text-zinc-400 hover:text-zinc-100'
+                        ? 'text-blue-600 dark:text-red-400 font-semibold'
+                        : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100'
                     }`}
                   >
                     {activeAreaNode.label}
@@ -624,7 +624,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
 
             {activeSubareaNode && (
               <>
-                <li aria-hidden="true" className="text-zinc-600">
+                <li aria-hidden="true" className="text-slate-500 dark:text-zinc-600">
                   <ChevronRight className="w-3.5 h-3.5" />
                 </li>
                 <li>
@@ -633,8 +633,8 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
                     onClick={() => goToSubarea(activeSubareaNode.key)}
                     className={`font-medium transition-colors cursor-pointer ${
                       !activeLessonNode && !viewingAllInSubarea
-                        ? 'text-red-400 font-semibold'
-                        : 'text-zinc-400 hover:text-zinc-100'
+                        ? 'text-blue-600 dark:text-red-400 font-semibold'
+                        : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100'
                     }`}
                   >
                     {activeSubareaNode.name}
@@ -645,10 +645,10 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
 
             {activeLessonNode && (
               <>
-                <li aria-hidden="true" className="text-zinc-600">
+                <li aria-hidden="true" className="text-slate-500 dark:text-zinc-600">
                   <ChevronRight className="w-3.5 h-3.5" />
                 </li>
-                <li className="text-zinc-50 font-semibold truncate max-w-[260px] sm:max-w-[420px]">
+                <li className="text-slate-900 dark:text-zinc-50 font-semibold truncate max-w-[260px] sm:max-w-[420px]">
                   {activeLessonNode.name}
                 </li>
               </>
@@ -656,10 +656,10 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
 
             {!activeLessonNode && viewingAllInSubarea && activeSubareaNode && (
               <>
-                <li aria-hidden="true" className="text-zinc-600">
+                <li aria-hidden="true" className="text-slate-500 dark:text-zinc-600">
                   <ChevronRight className="w-3.5 h-3.5" />
                 </li>
-                <li className="text-zinc-50 font-semibold">Todos os flashcards da subárea</li>
+                <li className="text-slate-900 dark:text-zinc-50 font-semibold">Todos os flashcards da subárea</li>
               </>
             )}
           </ol>
@@ -668,7 +668,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
             <button
               type="button"
               onClick={handleGoBackOneLevel}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-zinc-300 bg-[#18181D] border border-zinc-700 rounded-md hover:border-red-500/50 hover:text-zinc-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-zinc-300 bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-md hover:border-blue-400 dark:hover:border-red-500/50 hover:text-slate-950 dark:hover:text-zinc-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Voltar</span>
@@ -684,14 +684,14 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
         <section aria-label="Grandes Áreas dos Flashcards" className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-base font-semibold text-zinc-50">
+              <h2 className="text-base font-semibold text-slate-900 dark:text-zinc-50">
                 1. Escolha uma Grande Área
               </h2>
-              <p className="text-xs text-zinc-400 mt-0.5">
+              <p className="text-xs text-slate-600 dark:text-zinc-400 mt-0.5">
                 Clique em uma das 5 grandes áreas para abrir suas subáreas e temas de aula.
               </p>
             </div>
-            <span className="text-xs font-mono tabular-nums text-zinc-500">
+            <span className="text-xs font-mono tabular-nums text-slate-500 dark:text-zinc-500">
               {flashcards.length} {flashcards.length === 1 ? 'flashcard' : 'flashcards'}
             </span>
           </div>
@@ -709,7 +709,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
                   key={area.specialty}
                   type="button"
                   onClick={() => goToArea(area.specialty)}
-                  className="group relative text-left bg-[#121216] border border-zinc-800 rounded-xl p-5 hover:border-red-500/60 hover:bg-[#171214] transition-colors flex flex-col justify-between gap-5 overflow-hidden cursor-pointer"
+                  className="group relative text-left bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800 rounded-xl p-5 hover:border-blue-500 dark:hover:border-red-500/60 hover:bg-blue-50/60 dark:hover:bg-[#171214] transition-colors flex flex-col justify-between gap-5 overflow-hidden cursor-pointer"
                 >
                   <div
                     aria-hidden="true"
@@ -719,38 +719,38 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
 
                   <div className="space-y-2.5">
                     <div className="flex items-start justify-between gap-3">
-                      <h3 className="text-base font-semibold text-zinc-50 group-hover:text-red-300 transition-colors leading-snug">
+                      <h3 className="text-base font-semibold text-slate-900 dark:text-zinc-50 group-hover:text-blue-700 dark:group-hover:text-red-300 transition-colors leading-snug">
                         {area.label}
                       </h3>
-                      <ChevronRight className="w-4 h-4 text-zinc-500 group-hover:text-red-400 group-hover:translate-x-0.5 transition-all shrink-0 mt-0.5" />
+                      <ChevronRight className="w-4 h-4 text-slate-500 dark:text-zinc-500 group-hover:text-blue-600 dark:group-hover:text-red-400 group-hover:translate-x-0.5 transition-all shrink-0 mt-0.5" />
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-zinc-400 font-mono tabular-nums">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-600 dark:text-zinc-400 font-mono tabular-nums">
                       <span>{area.totalSubareas} subáreas</span>
-                      <span aria-hidden="true" className="text-zinc-600">·</span>
+                      <span aria-hidden="true" className="text-slate-500 dark:text-zinc-600">·</span>
                       <span>{area.totalLessonTopics} temas de aula</span>
                     </div>
 
-                    <p className="text-xs text-zinc-500 leading-relaxed line-clamp-2">
+                    <p className="text-xs text-slate-500 dark:text-zinc-500 leading-relaxed line-clamp-2">
                       {previewSubareas}
                       {extraCount > 0 ? ` +${extraCount}` : ''}
                     </p>
                   </div>
 
-                  <div className="pt-3 border-t border-zinc-800/80 flex items-center justify-between gap-2 text-xs">
-                    <span className="font-mono tabular-nums text-zinc-200 font-medium">
+                  <div className="pt-3 border-t border-slate-200 dark:border-zinc-800/80 flex items-center justify-between gap-2 text-xs">
+                    <span className="font-mono tabular-nums text-slate-800 dark:text-zinc-200 font-medium">
                       {area.totalCards} {area.totalCards === 1 ? 'card' : 'cards'}
                     </span>
                     {area.dueCards > 0 ? (
-                      <span className="font-mono tabular-nums font-semibold text-red-400">
+                      <span className="font-mono tabular-nums font-semibold text-blue-600 dark:text-red-400">
                         {area.dueCards} para hoje
                       </span>
                     ) : area.totalCards > 0 ? (
-                      <span className="font-mono tabular-nums font-semibold text-emerald-400">
+                      <span className="font-mono tabular-nums font-semibold text-emerald-700 dark:text-emerald-400">
                         Em dia
                       </span>
                     ) : (
-                      <span className="text-red-400 font-medium group-hover:text-red-300">
+                      <span className="text-blue-600 dark:text-red-400 font-medium group-hover:text-blue-700 dark:group-hover:text-red-300">
                         Abrir subáreas
                       </span>
                     )}
@@ -772,10 +772,10 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
         >
           <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
             <div>
-              <h2 className="text-lg font-semibold text-zinc-50">
+              <h2 className="text-lg font-semibold text-slate-900 dark:text-zinc-50">
                 Subáreas de {activeAreaNode.label}
               </h2>
-              <p className="text-xs text-zinc-400 mt-0.5 tabular-nums">
+              <p className="text-xs text-slate-600 dark:text-zinc-400 mt-0.5 tabular-nums">
                 {activeAreaNode.totalSubareas} subáreas · {activeAreaNode.totalLessonTopics} temas de aula ·{' '}
                 {activeAreaNode.totalCards}{' '}
                 {activeAreaNode.totalCards === 1 ? 'flashcard' : 'flashcards'}
@@ -791,15 +791,15 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
                   setNewBoxName('');
                   setNewBoxError(null);
                 }}
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-zinc-100 bg-[#18181D] border border-zinc-700 rounded-lg hover:border-red-500/50 hover:bg-zinc-800 transition-colors whitespace-nowrap cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-900 dark:text-zinc-100 bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg hover:border-blue-400 dark:hover:border-red-500/50 hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors whitespace-nowrap cursor-pointer"
               >
-                <FolderPlus className="w-3.5 h-3.5 text-red-400" />
+                <FolderPlus className="w-3.5 h-3.5 text-blue-600 dark:text-red-400" />
                 <span>Nova Subárea</span>
               </button>
               <button
                 type="button"
                 onClick={() => openCreateForm({ specialty: activeAreaNode.specialty })}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#DC2626] rounded-lg hover:bg-[#B91C1C] transition-colors whitespace-nowrap cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-blue-600 dark:bg-[#DC2626] rounded-lg hover:bg-blue-700 dark:hover:bg-[#B91C1C] transition-colors whitespace-nowrap cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Adicionar flashcard</span>
@@ -811,10 +811,10 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
             <form
               onSubmit={handleCreateBoxSubmit}
               noValidate
-              className="bg-[#121216] border border-red-500/40 rounded-xl p-4 space-y-3"
+              className="bg-white dark:bg-[#121216] border border-blue-200 dark:border-red-500/40 rounded-xl p-4 space-y-3"
             >
               <div className="flex items-center justify-between gap-2">
-                <label htmlFor="fc-new-subarea-input" className="text-xs font-semibold text-zinc-100">
+                <label htmlFor="fc-new-subarea-input" className="text-xs font-semibold text-slate-900 dark:text-zinc-100">
                   Criar nova caixa de subárea em {activeAreaNode.label}
                 </label>
                 <button
@@ -824,7 +824,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
                     setNewBoxError(null);
                   }}
                   aria-label="Cancelar criação de subárea"
-                  className="p-1 text-zinc-400 hover:text-zinc-100 rounded cursor-pointer"
+                  className="p-1 text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 rounded cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -841,17 +841,17 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
                     if (newBoxError) setNewBoxError(null);
                   }}
                   maxLength={FIELD_LIMITS.flashcardSubareaMax}
-                  className="flex-1 px-3 py-2 text-sm bg-[#18181D] border border-zinc-700 rounded-lg text-zinc-100 placeholder:text-zinc-500 focus:border-red-500 focus:outline-none"
+                  className="flex-1 px-3 py-2 text-sm bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:border-blue-500 dark:focus:border-red-500 focus:outline-none"
                 />
                 <button
                   type="submit"
-                  className="px-4 py-2 text-xs font-semibold text-white bg-[#DC2626] rounded-lg hover:bg-[#B91C1C] transition-colors whitespace-nowrap cursor-pointer"
+                  className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 dark:bg-[#DC2626] rounded-lg hover:bg-blue-700 dark:hover:bg-[#B91C1C] transition-colors whitespace-nowrap cursor-pointer"
                 >
                   Criar Subárea
                 </button>
               </div>
               {newBoxError && (
-                <p role="alert" className="text-xs font-medium text-rose-400">
+                <p role="alert" className="text-xs font-medium text-rose-600 dark:text-rose-400">
                   {newBoxError}
                 </p>
               )}
@@ -862,7 +862,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
             {activeAreaNode.subareas.map((sub) => (
               <div
                 key={sub.key}
-                className="group relative bg-[#121216] border border-zinc-800 rounded-xl hover:border-red-500/60 hover:bg-[#171214] transition-colors flex flex-col"
+                className="group relative bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800 rounded-xl hover:border-blue-500 dark:hover:border-red-500/60 hover:bg-blue-50/60 dark:hover:bg-[#171214] transition-colors flex flex-col"
               >
                 <button
                   type="button"
@@ -871,35 +871,35 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
                 >
                   <div className="space-y-1.5 pr-6">
                     <div className="flex items-start justify-between gap-2">
-                      <h3 className="text-sm font-semibold text-zinc-50 group-hover:text-red-300 transition-colors leading-snug">
+                      <h3 className="text-sm font-semibold text-slate-900 dark:text-zinc-50 group-hover:text-blue-700 dark:group-hover:text-red-300 transition-colors leading-snug">
                         {sub.name}
                       </h3>
-                      <ChevronRight className="w-4 h-4 text-zinc-500 group-hover:text-red-400 group-hover:translate-x-0.5 transition-all shrink-0 mt-0.5" />
+                      <ChevronRight className="w-4 h-4 text-slate-500 dark:text-zinc-500 group-hover:text-blue-600 dark:group-hover:text-red-400 group-hover:translate-x-0.5 transition-all shrink-0 mt-0.5" />
                     </div>
-                    <p className="text-xs text-zinc-400 leading-relaxed line-clamp-2">
+                    <p className="text-xs text-slate-600 dark:text-zinc-400 leading-relaxed line-clamp-2">
                       {sub.description}
                     </p>
                   </div>
 
-                  <div className="pt-3 border-t border-zinc-800/80 flex items-center justify-between gap-2 text-xs">
-                    <span className="font-mono tabular-nums text-zinc-400">
+                  <div className="pt-3 border-t border-slate-200 dark:border-zinc-800/80 flex items-center justify-between gap-2 text-xs">
+                    <span className="font-mono tabular-nums text-slate-600 dark:text-zinc-400">
                       {sub.lessonTopics.length}{' '}
                       {sub.lessonTopics.length === 1 ? 'tema' : 'temas'}
                       {' · '}
-                      <span className="text-zinc-200 font-medium">
+                      <span className="text-slate-800 dark:text-zinc-200 font-medium">
                         {sub.totalCards} {sub.totalCards === 1 ? 'card' : 'cards'}
                       </span>
                     </span>
                     {sub.dueCards > 0 ? (
-                      <span className="font-mono tabular-nums font-semibold text-red-400">
+                      <span className="font-mono tabular-nums font-semibold text-blue-600 dark:text-red-400">
                         {sub.dueCards} hoje
                       </span>
                     ) : sub.totalCards > 0 ? (
-                      <span className="font-mono tabular-nums font-semibold text-emerald-400">
+                      <span className="font-mono tabular-nums font-semibold text-emerald-700 dark:text-emerald-400">
                         Em dia
                       </span>
                     ) : (
-                      <span className="text-red-400 font-medium">Ver aulas</span>
+                      <span className="text-blue-600 dark:text-red-400 font-medium">Ver aulas</span>
                     )}
                   </div>
                 </button>
@@ -910,7 +910,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
                     onClick={() => onDeleteTopicBox(sub.customBoxId!)}
                     aria-label={`Excluir subárea personalizada ${sub.name}`}
                     title="Excluir subárea personalizada"
-                    className="absolute top-3.5 right-3.5 p-1.5 text-zinc-500 hover:text-rose-400 hover:bg-rose-500/10 rounded-md transition-colors cursor-pointer"
+                    className="absolute top-3.5 right-3.5 p-1.5 text-slate-500 dark:text-zinc-500 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 rounded-md transition-colors cursor-pointer"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -935,13 +935,13 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
           >
             <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
               <div>
-                <div className="text-xs font-medium text-zinc-400">
+                <div className="text-xs font-medium text-slate-600 dark:text-zinc-400">
                   {activeAreaNode.label}
                 </div>
-                <h2 className="text-lg font-semibold text-zinc-50 mt-0.5">
+                <h2 className="text-lg font-semibold text-slate-900 dark:text-zinc-50 mt-0.5">
                   Temas de Aula — {activeSubareaNode.name}
                 </h2>
-                <p className="text-xs text-zinc-400 mt-0.5 tabular-nums">
+                <p className="text-xs text-slate-600 dark:text-zinc-400 mt-0.5 tabular-nums">
                   {activeSubareaNode.lessonTopics.length}{' '}
                   {activeSubareaNode.lessonTopics.length === 1 ? 'tema de aula' : 'temas de aula'} ·{' '}
                   {activeSubareaNode.totalCards}{' '}
@@ -960,9 +960,9 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
                       setViewingAllInSubarea(true);
                       setRevealed(false);
                     }}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-zinc-200 bg-[#18181D] border border-zinc-700 rounded-lg hover:border-red-500/50 hover:bg-zinc-800 transition-colors whitespace-nowrap cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-800 dark:text-zinc-200 bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg hover:border-blue-400 dark:hover:border-red-500/50 hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors whitespace-nowrap cursor-pointer"
                   >
-                    <Layers className="w-3.5 h-3.5 text-red-400" />
+                    <Layers className="w-3.5 h-3.5 text-blue-600 dark:text-red-400" />
                     <span>Revisar todos ({activeSubareaNode.totalCards})</span>
                   </button>
                 )}
@@ -973,9 +973,9 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
                     setNewBoxName('');
                     setNewBoxError(null);
                   }}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-zinc-100 bg-[#18181D] border border-zinc-700 rounded-lg hover:border-red-500/50 hover:bg-zinc-800 transition-colors whitespace-nowrap cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-900 dark:text-zinc-100 bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg hover:border-blue-400 dark:hover:border-red-500/50 hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors whitespace-nowrap cursor-pointer"
                 >
-                  <FolderPlus className="w-3.5 h-3.5 text-red-400" />
+                  <FolderPlus className="w-3.5 h-3.5 text-blue-600 dark:text-red-400" />
                   <span>Novo Tema de Aula</span>
                 </button>
                 <button
@@ -986,7 +986,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
                       subarea: activeSubareaNode.name,
                     })
                   }
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#DC2626] rounded-lg hover:bg-[#B91C1C] transition-colors whitespace-nowrap cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-blue-600 dark:bg-[#DC2626] rounded-lg hover:bg-blue-700 dark:hover:bg-[#B91C1C] transition-colors whitespace-nowrap cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Adicionar flashcard</span>
@@ -998,10 +998,10 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
               <form
                 onSubmit={handleCreateBoxSubmit}
                 noValidate
-                className="bg-[#121216] border border-red-500/40 rounded-xl p-4 space-y-3"
+                className="bg-white dark:bg-[#121216] border border-blue-200 dark:border-red-500/40 rounded-xl p-4 space-y-3"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <label htmlFor="fc-new-lesson-input" className="text-xs font-semibold text-zinc-100">
+                  <label htmlFor="fc-new-lesson-input" className="text-xs font-semibold text-slate-900 dark:text-zinc-100">
                     Criar nova caixa de tema da aula em {activeSubareaNode.name}
                   </label>
                   <button
@@ -1011,7 +1011,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
                       setNewBoxError(null);
                     }}
                     aria-label="Cancelar criação de tema da aula"
-                    className="p-1 text-zinc-400 hover:text-zinc-100 rounded cursor-pointer"
+                    className="p-1 text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 rounded cursor-pointer"
                   >
                     <X className="w-4 h-4" />
                   </button>
@@ -1028,17 +1028,17 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
                       if (newBoxError) setNewBoxError(null);
                     }}
                     maxLength={FIELD_LIMITS.flashcardTopicMax}
-                    className="flex-1 px-3 py-2 text-sm bg-[#18181D] border border-zinc-700 rounded-lg text-zinc-100 placeholder:text-zinc-500 focus:border-red-500 focus:outline-none"
+                    className="flex-1 px-3 py-2 text-sm bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:border-blue-500 dark:focus:border-red-500 focus:outline-none"
                   />
                   <button
                     type="submit"
-                    className="px-4 py-2 text-xs font-semibold text-white bg-[#DC2626] rounded-lg hover:bg-[#B91C1C] transition-colors whitespace-nowrap cursor-pointer"
+                    className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 dark:bg-[#DC2626] rounded-lg hover:bg-blue-700 dark:hover:bg-[#B91C1C] transition-colors whitespace-nowrap cursor-pointer"
                   >
                     Criar Tema
                   </button>
                 </div>
                 {newBoxError && (
-                  <p role="alert" className="text-xs font-medium text-rose-400">
+                  <p role="alert" className="text-xs font-medium text-rose-600 dark:text-rose-400">
                     {newBoxError}
                   </p>
                 )}
@@ -1046,11 +1046,11 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
             )}
 
             {activeSubareaNode.lessonTopics.length === 0 ? (
-              <div className="bg-[#121216] border border-zinc-800 rounded-xl p-8 text-center space-y-3">
-                <h3 className="text-sm font-semibold text-zinc-50">
+              <div className="bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800 rounded-xl p-8 text-center space-y-3">
+                <h3 className="text-sm font-semibold text-slate-900 dark:text-zinc-50">
                   Nenhum tema de aula criado em {activeSubareaNode.name}
                 </h3>
-                <p className="text-xs text-zinc-400 max-w-md mx-auto leading-relaxed">
+                <p className="text-xs text-slate-600 dark:text-zinc-400 max-w-md mx-auto leading-relaxed">
                   Crie caixas para cada aula que você vai estudar nesta subárea e organize seus flashcards por tema.
                 </p>
                 <div className="pt-1 flex flex-wrap items-center justify-center gap-2.5">
@@ -1061,7 +1061,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
                       setNewBoxName('');
                       setNewBoxError(null);
                     }}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#DC2626] rounded-lg hover:bg-[#B91C1C] transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-blue-600 dark:bg-[#DC2626] rounded-lg hover:bg-blue-700 dark:hover:bg-[#B91C1C] transition-colors cursor-pointer"
                   >
                     <FolderPlus className="w-3.5 h-3.5" />
                     <span>Criar primeiro tema de aula</span>
@@ -1073,7 +1073,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
                 {activeSubareaNode.lessonTopics.map((lesson) => (
                   <div
                     key={lesson.key}
-                    className="group relative bg-[#121216] border border-zinc-800 rounded-xl hover:border-red-500/60 hover:bg-[#171214] transition-colors flex flex-col"
+                    className="group relative bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800 rounded-xl hover:border-blue-500 dark:hover:border-red-500/60 hover:bg-blue-50/60 dark:hover:bg-[#171214] transition-colors flex flex-col"
                   >
                     <button
                       type="button"
@@ -1082,28 +1082,28 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
                     >
                       <div className="flex items-start justify-between gap-3 pr-6">
                         <div className="flex items-start gap-2.5 min-w-0">
-                          <FolderOpen className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
-                          <h3 className="text-sm font-semibold text-zinc-50 group-hover:text-red-300 transition-colors leading-snug">
+                          <FolderOpen className="w-4 h-4 text-blue-600 dark:text-red-400 shrink-0 mt-0.5" />
+                          <h3 className="text-sm font-semibold text-slate-900 dark:text-zinc-50 group-hover:text-blue-700 dark:group-hover:text-red-300 transition-colors leading-snug">
                             {lesson.name}
                           </h3>
                         </div>
-                        <ChevronRight className="w-4 h-4 text-zinc-500 group-hover:text-red-400 group-hover:translate-x-0.5 transition-all shrink-0 mt-0.5" />
+                        <ChevronRight className="w-4 h-4 text-slate-500 dark:text-zinc-500 group-hover:text-blue-600 dark:group-hover:text-red-400 group-hover:translate-x-0.5 transition-all shrink-0 mt-0.5" />
                       </div>
 
-                      <div className="pt-3 border-t border-zinc-800/80 flex items-center justify-between gap-2 text-xs">
-                        <span className="font-mono tabular-nums text-zinc-200 font-medium">
+                      <div className="pt-3 border-t border-slate-200 dark:border-zinc-800/80 flex items-center justify-between gap-2 text-xs">
+                        <span className="font-mono tabular-nums text-slate-800 dark:text-zinc-200 font-medium">
                           {lesson.totalCards} {lesson.totalCards === 1 ? 'card' : 'cards'}
                         </span>
                         {lesson.dueCards > 0 ? (
-                          <span className="font-mono tabular-nums font-semibold text-red-400">
+                          <span className="font-mono tabular-nums font-semibold text-blue-600 dark:text-red-400">
                             {lesson.dueCards} para hoje
                           </span>
                         ) : lesson.totalCards > 0 ? (
-                          <span className="font-mono tabular-nums font-semibold text-emerald-400">
+                          <span className="font-mono tabular-nums font-semibold text-emerald-700 dark:text-emerald-400">
                             Em dia
                           </span>
                         ) : (
-                          <span className="text-zinc-400 group-hover:text-red-400 transition-colors">
+                          <span className="text-slate-600 dark:text-zinc-400 group-hover:text-blue-600 dark:group-hover:text-red-400 transition-colors">
                             Abrir caixa
                           </span>
                         )}
@@ -1116,7 +1116,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
                         onClick={() => onDeleteTopicBox(lesson.customBoxId!)}
                         aria-label={`Excluir tema personalizado ${lesson.name}`}
                         title="Excluir tema personalizado"
-                        className="absolute top-3.5 right-3.5 p-1.5 text-zinc-500 hover:text-rose-400 hover:bg-rose-500/10 rounded-md transition-colors cursor-pointer"
+                        className="absolute top-3.5 right-3.5 p-1.5 text-slate-500 dark:text-zinc-500 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 rounded-md transition-colors cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -1135,14 +1135,14 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
         <div className="space-y-5">
           {/* Contextual Topic Banner when inside a Lesson Box or Subarea */}
           {browseMode === 'caixas' && activeAreaNode && activeSubareaNode && (
-            <div className="bg-[#121216] border border-zinc-800 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div className="bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
               <div>
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-zinc-400">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-600 dark:text-zinc-400">
                   <span>{activeAreaNode.label}</span>
-                  <span aria-hidden="true" className="text-zinc-600">·</span>
-                  <span className="text-red-400 font-medium">{activeSubareaNode.name}</span>
+                  <span aria-hidden="true" className="text-slate-500 dark:text-zinc-600">·</span>
+                  <span className="text-blue-600 dark:text-red-400 font-medium">{activeSubareaNode.name}</span>
                 </div>
-                <h2 className="text-lg font-semibold text-zinc-50 mt-0.5">
+                <h2 className="text-lg font-semibold text-slate-900 dark:text-zinc-50 mt-0.5">
                   {activeLessonNode
                     ? activeLessonNode.name
                     : `Todos os flashcards de ${activeSubareaNode.name}`}
@@ -1158,7 +1158,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
                     topic: activeLessonNode?.name ?? '',
                   })
                 }
-                className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-[#DC2626] rounded-lg hover:bg-[#B91C1C] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-blue-600 dark:bg-[#DC2626] rounded-lg hover:bg-blue-700 dark:hover:bg-[#B91C1C] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
                 <span>
@@ -1170,8 +1170,8 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
 
           {/* Specialty Filter when in Flat "Todos os Flashcards" mode */}
           {browseMode === 'todos' && (
-            <div className="bg-[#121216] border border-zinc-800 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-              <div className="text-xs text-zinc-400 tabular-nums">
+            <div className="bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+              <div className="text-xs text-slate-600 dark:text-zinc-400 tabular-nums">
                 {dueQueue.length} pendentes hoje · {scopedCards.length} no baralho filtrado
               </div>
               <select
@@ -1181,7 +1181,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
                   setSpecialtyFilter(e.target.value as SpecialtyId | 'todas');
                   setRevealed(false);
                 }}
-                className="px-3 py-1.5 text-xs font-medium bg-[#18181D] border border-zinc-700 rounded-lg text-zinc-100 focus:border-red-500 focus:outline-none"
+                className="px-3 py-1.5 text-xs font-medium bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg text-slate-900 dark:text-zinc-100 focus:border-blue-500 dark:focus:border-red-500 focus:outline-none"
               >
                 <option value="todas">Todas as Áreas</option>
                 {SPECIALTIES.map((s) => (
@@ -1194,32 +1194,32 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
           )}
 
           {/* Active Recall Stage */}
-          <section className="bg-[#121216] border border-zinc-800 rounded-xl p-6 sm:p-8">
+          <section className="bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800 rounded-xl p-6 sm:p-8">
             {currentCard ? (
               <div className="max-w-2xl mx-auto space-y-6">
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-400">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 dark:text-zinc-400">
                   <span>
                     {SPECIALTY_MAP[currentCard.specialty].label} ·{' '}
                     {resolveFlashcardSubarea(currentCard)} ·{' '}
-                    <span className="text-zinc-200">{resolveFlashcardLessonTopic(currentCard)}</span>
+                    <span className="text-slate-800 dark:text-zinc-200">{resolveFlashcardLessonTopic(currentCard)}</span>
                   </span>
-                  <span className="font-mono tabular-nums text-red-400">
+                  <span className="font-mono tabular-nums text-blue-600 dark:text-red-400">
                     Restam {dueQueue.length} hoje
                   </span>
                 </div>
 
-                <div className="py-6 border-y border-zinc-800/80 space-y-5">
+                <div className="py-6 border-y border-slate-200 dark:border-zinc-800/80 space-y-5">
                   <div>
-                    <div className="text-xs font-medium text-zinc-500 mb-1.5">Pergunta</div>
-                    <p className="text-lg font-medium text-zinc-50 leading-relaxed whitespace-pre-line">
+                    <div className="text-xs font-medium text-slate-500 dark:text-zinc-500 mb-1.5">Pergunta</div>
+                    <p className="text-lg font-medium text-slate-900 dark:text-zinc-50 leading-relaxed whitespace-pre-line">
                       {currentCard.front}
                     </p>
                   </div>
 
                   {revealed && (
-                    <div className="pt-5 border-t border-zinc-800/80">
-                      <div className="text-xs font-medium text-red-400 mb-1.5">Resposta</div>
-                      <p className="text-sm sm:text-base text-zinc-200 leading-relaxed whitespace-pre-line">
+                    <div className="pt-5 border-t border-slate-200 dark:border-zinc-800/80">
+                      <div className="text-xs font-medium text-blue-600 dark:text-red-400 mb-1.5">Resposta</div>
+                      <p className="text-sm sm:text-base text-slate-800 dark:text-zinc-200 leading-relaxed whitespace-pre-line">
                         {currentCard.back}
                       </p>
                     </div>
@@ -1231,7 +1231,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
                     <button
                       type="button"
                       onClick={() => setRevealed(true)}
-                      className="inline-flex items-center gap-2 px-6 py-2.5 text-sm font-semibold text-white bg-[#DC2626] rounded-lg hover:bg-[#B91C1C] cursor-pointer"
+                      className="inline-flex items-center gap-2 px-6 py-2.5 text-sm font-semibold text-white bg-blue-600 dark:bg-[#DC2626] rounded-lg hover:bg-blue-700 dark:hover:bg-[#B91C1C] cursor-pointer"
                     >
                       <Eye className="w-4 h-4" />
                       <span>Mostrar Resposta</span>
@@ -1239,7 +1239,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
                   </div>
                 ) : (
                   <div className="space-y-2">
-                    <div className="text-center text-xs text-zinc-400">
+                    <div className="text-center text-xs text-slate-600 dark:text-zinc-400">
                       Avalie sua facilidade de recordação para agendar a próxima revisão:
                     </div>
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
@@ -1250,7 +1250,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
                             key={r.value}
                             type="button"
                             onClick={() => handleRate(r.value)}
-                            className={`p-3 rounded-lg border bg-[#18181D] text-center transition-colors cursor-pointer ${r.toneClass}`}
+                            className={`p-3 rounded-lg border bg-slate-50 dark:bg-[#18181D] text-center transition-colors cursor-pointer ${r.toneClass}`}
                           >
                             <div className="text-sm font-semibold">{r.label}</div>
                             <div className="text-xs font-mono tabular-nums opacity-80 mt-0.5">
@@ -1265,11 +1265,11 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
               </div>
             ) : scopedCards.length === 0 ? (
               <div className="py-10 text-center space-y-3">
-                <Layers className="w-8 h-8 text-zinc-600 mx-auto" />
-                <h3 className="text-base font-semibold text-zinc-50">
+                <Layers className="w-8 h-8 text-slate-500 dark:text-zinc-600 mx-auto" />
+                <h3 className="text-base font-semibold text-slate-900 dark:text-zinc-50">
                   Nenhum flashcard cadastrado nesta caixa ainda
                 </h3>
-                <p className="text-xs text-zinc-400 max-w-md mx-auto leading-relaxed">
+                <p className="text-xs text-slate-600 dark:text-zinc-400 max-w-md mx-auto leading-relaxed">
                   Crie flashcards de alta frequência para este tema de aula e revise no ritmo ideal do algoritmo SM-2.
                 </p>
                 <div className="pt-1">
@@ -1282,7 +1282,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
                         topic: activeLessonNode?.name,
                       })
                     }
-                    className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#DC2626] rounded-lg hover:bg-[#B91C1C] transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-blue-600 dark:bg-[#DC2626] rounded-lg hover:bg-blue-700 dark:hover:bg-[#B91C1C] transition-colors cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Criar primeiro flashcard</span>
@@ -1291,11 +1291,11 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
               </div>
             ) : (
               <div className="py-10 text-center space-y-2">
-                <CheckCircle2 className="w-8 h-8 text-emerald-400 mx-auto" />
-                <h3 className="text-base font-semibold text-zinc-50">
+                <CheckCircle2 className="w-8 h-8 text-emerald-700 dark:text-emerald-400 mx-auto" />
+                <h3 className="text-base font-semibold text-slate-900 dark:text-zinc-50">
                   Todas as revisões de hoje concluídas
                 </h3>
-                <p className="text-xs text-zinc-400 max-w-md mx-auto">
+                <p className="text-xs text-slate-600 dark:text-zinc-400 max-w-md mx-auto">
                   Os flashcards desta caixa já estão agendados pelo algoritmo SM-2. Crie novos cartões ou explore outros temas de aula.
                 </p>
               </div>
@@ -1304,39 +1304,39 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
 
           {/* Deck List */}
           {scopedCards.length > 0 && (
-            <section className="bg-[#121216] border border-zinc-800 rounded-xl overflow-hidden">
-              <div className="px-5 py-3.5 border-b border-zinc-800 flex items-center justify-between gap-2">
-                <h3 className="text-sm font-semibold text-zinc-50">
+            <section className="bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800 rounded-xl overflow-hidden">
+              <div className="px-5 py-3.5 border-b border-slate-200 dark:border-zinc-800 flex items-center justify-between gap-2">
+                <h3 className="text-sm font-semibold text-slate-900 dark:text-zinc-50">
                   {activeLessonNode
                     ? `Baralho do tema (${scopedCards.length})`
                     : viewingAllInSubarea && activeSubareaNode
                       ? `Baralho de ${activeSubareaNode.name} (${scopedCards.length})`
                       : `Baralho Completo (${scopedCards.length})`}
                 </h3>
-                <span className="text-xs text-zinc-500">Próxima revisão agendada</span>
+                <span className="text-xs text-slate-500 dark:text-zinc-500">Próxima revisão agendada</span>
               </div>
 
-              <ul className="divide-y divide-zinc-800/70">
+              <ul className="divide-y divide-slate-200/80 dark:divide-zinc-800/70">
                 {scopedCards.map((card) => {
                   const due = isCardDue(card, today);
                   return (
                     <li
                       key={card.id}
-                      className="px-5 py-3.5 flex items-center justify-between gap-4 hover:bg-zinc-900/60"
+                      className="px-5 py-3.5 flex items-center justify-between gap-4 hover:bg-slate-100 dark:hover:bg-zinc-900/60"
                     >
                       <div className="min-w-0">
-                        <div className="text-xs text-zinc-500 truncate">
+                        <div className="text-xs text-slate-500 dark:text-zinc-500 truncate">
                           {SPECIALTY_MAP[card.specialty].shortLabel} ·{' '}
                           {resolveFlashcardSubarea(card)} · {resolveFlashcardLessonTopic(card)}
                         </div>
-                        <p className="text-sm font-medium text-zinc-100 truncate mt-0.5">
+                        <p className="text-sm font-medium text-slate-900 dark:text-zinc-100 truncate mt-0.5">
                           {card.front}
                         </p>
                       </div>
                       <div className="flex items-center gap-3 shrink-0">
                         <span
                           className={`text-xs font-mono tabular-nums ${
-                            due ? 'text-red-400 font-medium' : 'text-zinc-500'
+                            due ? 'text-blue-600 dark:text-red-400 font-medium' : 'text-slate-500 dark:text-zinc-500'
                           }`}
                         >
                           {due ? 'Para hoje' : card.nextReviewDate}
@@ -1345,7 +1345,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
                           type="button"
                           onClick={() => onDeleteFlashcard(card.id)}
                           aria-label={`Excluir flashcard ${resolveFlashcardLessonTopic(card)}`}
-                          className="p-1.5 text-zinc-500 hover:text-rose-400 rounded-md cursor-pointer"
+                          className="p-1.5 text-slate-500 dark:text-zinc-500 hover:text-rose-600 dark:hover:text-rose-400 rounded-md cursor-pointer"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>

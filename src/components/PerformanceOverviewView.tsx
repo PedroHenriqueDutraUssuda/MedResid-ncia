@@ -149,10 +149,10 @@ export const PerformanceOverviewView: React.FC<PerformanceOverviewViewProps> = (
       {/* Header Row */}
       <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-zinc-50">
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-zinc-50">
             Aproveitamento Geral
           </h1>
-          <p className="text-sm text-zinc-400 mt-1">
+          <p className="text-sm text-slate-600 dark:text-zinc-400 mt-1">
             Histórico separado por mês e por ano de aproveitamento, questões resolvidas, simulados realizados e revisão espaçada.
           </p>
         </div>
@@ -162,7 +162,7 @@ export const PerformanceOverviewView: React.FC<PerformanceOverviewViewProps> = (
           <div
             role="tablist"
             aria-label="Agrupamento do aproveitamento geral"
-            className="inline-flex items-center p-1 bg-[#121216] border border-zinc-800 rounded-lg"
+            className="inline-flex items-center p-1 bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800 rounded-lg"
           >
             <button
               type="button"
@@ -171,8 +171,8 @@ export const PerformanceOverviewView: React.FC<PerformanceOverviewViewProps> = (
               onClick={() => handleChangeBreakdownMode('mensal')}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 breakdownMode === 'mensal'
-                  ? 'bg-[#DC2626] text-white'
-                  : 'text-zinc-400 hover:text-zinc-100'
+                  ? 'bg-blue-600 dark:bg-[#DC2626] text-white'
+                  : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100'
               }`}
             >
               <Calendar className="w-3.5 h-3.5" />
@@ -185,8 +185,8 @@ export const PerformanceOverviewView: React.FC<PerformanceOverviewViewProps> = (
               onClick={() => handleChangeBreakdownMode('anual')}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 breakdownMode === 'anual'
-                  ? 'bg-[#DC2626] text-white'
-                  : 'text-zinc-400 hover:text-zinc-100'
+                  ? 'bg-blue-600 dark:bg-[#DC2626] text-white'
+                  : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100'
               }`}
             >
               <BarChart3 className="w-3.5 h-3.5" />
@@ -199,7 +199,7 @@ export const PerformanceOverviewView: React.FC<PerformanceOverviewViewProps> = (
             <div
               role="group"
               aria-label="Selecionar ano"
-              className="inline-flex items-center p-1 bg-[#121216] border border-zinc-800 rounded-lg"
+              className="inline-flex items-center p-1 bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800 rounded-lg"
             >
               {analytics.availableYears.map((year) => (
                 <button
@@ -208,8 +208,8 @@ export const PerformanceOverviewView: React.FC<PerformanceOverviewViewProps> = (
                   onClick={() => handleSelectYear(year)}
                   className={`px-3 py-1.5 text-xs font-mono tabular-nums font-semibold rounded-md transition-colors cursor-pointer ${
                     selectedYear === year
-                      ? 'bg-[#18181D] text-red-400 border border-red-500/40'
-                      : 'text-zinc-400 hover:text-zinc-100 border border-transparent'
+                      ? 'bg-slate-50 dark:bg-[#18181D] text-blue-600 dark:text-red-400 border border-blue-200 dark:border-red-500/40'
+                      : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 border border-transparent'
                   }`}
                 >
                   {year}
@@ -224,10 +224,10 @@ export const PerformanceOverviewView: React.FC<PerformanceOverviewViewProps> = (
       {activeYearSummary && (
         <section
           aria-label={`Resumo anual de ${activeYearSummary.year}`}
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 bg-[#121216] border border-zinc-800 rounded-xl divide-y sm:divide-y-0 sm:divide-x divide-zinc-800"
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800 rounded-xl divide-y sm:divide-y-0 sm:divide-x divide-slate-200 dark:divide-zinc-800"
         >
           <div className="p-5">
-            <div className="text-xs font-medium text-zinc-400">
+            <div className="text-xs font-medium text-slate-600 dark:text-zinc-400">
               Aproveitamento ({breakdownMode === 'mensal' ? activeYearSummary.year : 'Acumulado'})
             </div>
             {(() => {
@@ -236,14 +236,14 @@ export const PerformanceOverviewView: React.FC<PerformanceOverviewViewProps> = (
               return (
                 <>
                   <div className="mt-2 flex items-baseline gap-2">
-                    <span className="text-2xl font-bold font-mono tabular-nums text-zinc-50">
+                    <span className="text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-zinc-50">
                       {target.questionsAnswered > 0 ? `${target.accuracyPercent}%` : '—'}
                     </span>
-                    <span className="text-xs text-zinc-400 tabular-nums">
+                    <span className="text-xs text-slate-600 dark:text-zinc-400 tabular-nums">
                       {formatHitsMisses(target.correct, target.incorrect)}
                     </span>
                   </div>
-                  <div className="mt-1.5 text-xs text-zinc-500 tabular-nums">
+                  <div className="mt-1.5 text-xs text-slate-500 dark:text-zinc-500 tabular-nums">
                     {target.activeDays}{' '}
                     {target.activeDays === 1 ? 'dia com estudo registrado' : 'dias com estudo registrados'}
                   </div>
@@ -253,7 +253,7 @@ export const PerformanceOverviewView: React.FC<PerformanceOverviewViewProps> = (
           </div>
 
           <div className="p-5">
-            <div className="text-xs font-medium text-zinc-400">
+            <div className="text-xs font-medium text-slate-600 dark:text-zinc-400">
               Questões Resolvidas ({breakdownMode === 'mensal' ? activeYearSummary.year : 'Acumulado'})
             </div>
             {(() => {
@@ -262,12 +262,12 @@ export const PerformanceOverviewView: React.FC<PerformanceOverviewViewProps> = (
               return (
                 <>
                   <div className="mt-2 flex items-baseline gap-2">
-                    <span className="text-2xl font-bold font-mono tabular-nums text-zinc-50">
+                    <span className="text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-zinc-50">
                       {target.questionsAnswered}
                     </span>
-                    <span className="text-xs text-zinc-400">questões</span>
+                    <span className="text-xs text-slate-600 dark:text-zinc-400">questões</span>
                   </div>
-                  <div className="mt-1.5 text-xs text-zinc-500">
+                  <div className="mt-1.5 text-xs text-slate-500 dark:text-zinc-500">
                     Banco, Caderno de Erros e Simulados
                   </div>
                 </>
@@ -276,7 +276,7 @@ export const PerformanceOverviewView: React.FC<PerformanceOverviewViewProps> = (
           </div>
 
           <div className="p-5">
-            <div className="text-xs font-medium text-zinc-400">
+            <div className="text-xs font-medium text-slate-600 dark:text-zinc-400">
               Simulados Realizados ({breakdownMode === 'mensal' ? activeYearSummary.year : 'Acumulado'})
             </div>
             {(() => {
@@ -285,16 +285,16 @@ export const PerformanceOverviewView: React.FC<PerformanceOverviewViewProps> = (
               return (
                 <>
                   <div className="mt-2 flex items-baseline gap-2">
-                    <span className="text-2xl font-bold font-mono tabular-nums text-zinc-50">
+                    <span className="text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-zinc-50">
                       {target.simuladosCount}
                     </span>
-                    <span className="text-xs text-zinc-400 tabular-nums">
+                    <span className="text-xs text-slate-600 dark:text-zinc-400 tabular-nums">
                       {target.avgSimuladoScore !== null
                         ? `Média ${target.avgSimuladoScore}%`
                         : 'Nenhum registrado'}
                     </span>
                   </div>
-                  <div className="mt-1.5 text-xs text-zinc-500">
+                  <div className="mt-1.5 text-xs text-slate-500 dark:text-zinc-500">
                     Provas cronometradas concluídas
                   </div>
                 </>
@@ -303,7 +303,7 @@ export const PerformanceOverviewView: React.FC<PerformanceOverviewViewProps> = (
           </div>
 
           <div className="p-5">
-            <div className="text-xs font-medium text-zinc-400">
+            <div className="text-xs font-medium text-slate-600 dark:text-zinc-400">
               Revisão Espaçada ({breakdownMode === 'mensal' ? activeYearSummary.year : 'Acumulado'})
             </div>
             {(() => {
@@ -312,14 +312,14 @@ export const PerformanceOverviewView: React.FC<PerformanceOverviewViewProps> = (
               return (
                 <>
                   <div className="mt-2 flex items-baseline gap-2">
-                    <span className="text-2xl font-bold font-mono tabular-nums text-red-400">
+                    <span className="text-2xl font-bold font-mono tabular-nums text-blue-600 dark:text-red-400">
                       {target.flashcardReviews}
                     </span>
-                    <span className="text-xs text-zinc-400">
+                    <span className="text-xs text-slate-600 dark:text-zinc-400">
                       {target.flashcardReviews === 1 ? 'revisão SM-2' : 'revisões SM-2'}
                     </span>
                   </div>
-                  <div className="mt-1.5 text-xs text-zinc-500">
+                  <div className="mt-1.5 text-xs text-slate-500 dark:text-zinc-500">
                     Flashcards avaliados no período
                   </div>
                 </>
@@ -328,18 +328,18 @@ export const PerformanceOverviewView: React.FC<PerformanceOverviewViewProps> = (
           </div>
 
           <div className="p-5">
-            <div className="text-xs font-medium text-zinc-400">
+            <div className="text-xs font-medium text-slate-600 dark:text-zinc-400">
               Horas Líquidas ({breakdownMode === 'mensal' ? activeYearSummary.year : 'Acumulado'})
             </div>
             <div
               data-testid="overview-net-hours-kpi"
               className="mt-2 flex items-baseline gap-2"
             >
-              <span className="text-2xl font-bold font-mono tabular-nums text-zinc-50">
+              <span className="text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-zinc-50">
                 {formatStudyDurationPtBr(studyHoursForScope.totalSeconds)}
               </span>
             </div>
-            <div className="mt-1.5 text-xs text-zinc-500 tabular-nums">
+            <div className="mt-1.5 text-xs text-slate-500 dark:text-zinc-500 tabular-nums">
               {studyHoursForScope.sessionCount}{' '}
               {studyHoursForScope.sessionCount === 1 ? 'sessão registrada' : 'sessões registradas'}
             </div>
@@ -350,23 +350,23 @@ export const PerformanceOverviewView: React.FC<PerformanceOverviewViewProps> = (
       {/* Horas Líquidas por Grande Área */}
       <section
         aria-label="Horas líquidas por grande área médica"
-        className="bg-[#121216] border border-zinc-800 rounded-xl p-6 space-y-4"
+        className="bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800 rounded-xl p-6 space-y-4"
       >
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
-            <h2 className="text-base font-semibold text-zinc-50">
+            <h2 className="text-base font-semibold text-slate-900 dark:text-zinc-50">
               Horas Líquidas por Grande Área ({breakdownMode === 'mensal' && activeYearSummary ? activeYearSummary.year : 'Acumulado'})
             </h2>
-            <p className="text-xs text-zinc-400 mt-0.5">
+            <p className="text-xs text-slate-600 dark:text-zinc-400 mt-0.5">
               Tempo real cronometrado no Pomodoro, Cronômetro Livre ou Registro Manual.
             </p>
           </div>
           <button
             type="button"
             onClick={() => onNavigate('pomodoro')}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-zinc-200 bg-[#18181D] border border-zinc-700 rounded-lg hover:border-red-500/50 hover:text-white transition-colors self-start sm:self-auto shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-800 dark:text-zinc-200 bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg hover:border-blue-400 dark:hover:border-red-500/50 hover:text-slate-900 dark:hover:text-white transition-colors self-start sm:self-auto shrink-0 cursor-pointer"
           >
-            <Clock className="w-3.5 h-3.5 text-red-400" />
+            <Clock className="w-3.5 h-3.5 text-blue-600 dark:text-red-400" />
             <span>Abrir Cronômetro / Pomodoro</span>
           </button>
         </div>
@@ -375,23 +375,23 @@ export const PerformanceOverviewView: React.FC<PerformanceOverviewViewProps> = (
           {studyHoursForScope.bySpecialty.map((item) => (
             <div
               key={item.specialty}
-              className="relative bg-[#18181D] border border-zinc-800 rounded-lg p-4 overflow-hidden space-y-2"
+              className="relative bg-slate-50 dark:bg-[#18181D] border border-slate-200 dark:border-zinc-800 rounded-lg p-4 overflow-hidden space-y-2"
             >
               <div
                 aria-hidden="true"
                 className="absolute inset-x-0 top-0 h-[2px]"
                 style={{ backgroundColor: item.accentColor }}
               />
-              <div className="text-xs font-semibold text-zinc-200 truncate">{item.shortLabel}</div>
+              <div className="text-xs font-semibold text-slate-800 dark:text-zinc-200 truncate">{item.shortLabel}</div>
               <div className="flex items-baseline justify-between gap-2">
-                <span className="text-lg font-bold font-mono tabular-nums text-zinc-50">
+                <span className="text-lg font-bold font-mono tabular-nums text-slate-900 dark:text-zinc-50">
                   {formatStudyDurationPtBr(item.seconds)}
                 </span>
-                <span className="text-xs font-mono tabular-nums text-zinc-400">
+                <span className="text-xs font-mono tabular-nums text-slate-600 dark:text-zinc-400">
                   {item.sharePercent}%
                 </span>
               </div>
-              <div className="h-1.5 w-full bg-zinc-800 rounded-full overflow-hidden">
+              <div className="h-1.5 w-full bg-slate-200/80 dark:bg-zinc-800 rounded-full overflow-hidden">
                 <div
                   className="h-full rounded-full"
                   style={{
@@ -400,7 +400,7 @@ export const PerformanceOverviewView: React.FC<PerformanceOverviewViewProps> = (
                   }}
                 />
               </div>
-              <div className="text-[11px] font-mono tabular-nums text-zinc-500">
+              <div className="text-[11px] font-mono tabular-nums text-slate-500 dark:text-zinc-500">
                 {item.sessionCount} {item.sessionCount === 1 ? 'sessão' : 'sessões'}
               </div>
             </div>
@@ -415,18 +415,18 @@ export const PerformanceOverviewView: React.FC<PerformanceOverviewViewProps> = (
         <div className="space-y-6">
           <section
             aria-label={`Desempenho mensal de ${activeYearSummary.year}`}
-            className="bg-[#121216] border border-zinc-800 rounded-xl overflow-hidden"
+            className="bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800 rounded-xl overflow-hidden"
           >
-            <div className="px-5 py-4 border-b border-zinc-800 flex flex-wrap items-center justify-between gap-2">
+            <div className="px-5 py-4 border-b border-slate-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="text-base font-semibold text-zinc-50">
+                <h2 className="text-base font-semibold text-slate-900 dark:text-zinc-50">
                   Desempenho Mensal — {activeYearSummary.year}
                 </h2>
-                <p className="text-xs text-zinc-400 mt-0.5">
+                <p className="text-xs text-slate-600 dark:text-zinc-400 mt-0.5">
                   Clique em qualquer mês para inspecionar o detalhamento por grande área médica.
                 </p>
               </div>
-              <span className="text-xs font-mono tabular-nums text-zinc-500">
+              <span className="text-xs font-mono tabular-nums text-slate-500 dark:text-zinc-500">
                 12 meses de {activeYearSummary.year}
               </span>
             </div>
@@ -434,7 +434,7 @@ export const PerformanceOverviewView: React.FC<PerformanceOverviewViewProps> = (
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-zinc-800 text-xs font-medium text-zinc-400 bg-[#0E0E12]">
+                  <tr className="border-b border-slate-200 dark:border-zinc-800 text-xs font-medium text-slate-600 dark:text-zinc-400 bg-slate-50 dark:bg-[#0E0E12]">
                     <th className="py-3 px-5">Mês</th>
                     <th className="py-3 px-4">Aproveitamento</th>
                     <th className="py-3 px-4 text-right">Questões</th>
@@ -443,7 +443,7 @@ export const PerformanceOverviewView: React.FC<PerformanceOverviewViewProps> = (
                     <th className="py-3 px-5 text-right">Horas Líquidas</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-zinc-800/70 text-sm">
+                <tbody className="divide-y divide-slate-200/80 dark:divide-zinc-800/70 text-sm">
                   {activeYearSummary.months.map((row) => {
                     const isSelected = row.monthIndex === selectedMonthIndex;
                     const hasActivity =
@@ -452,12 +452,12 @@ export const PerformanceOverviewView: React.FC<PerformanceOverviewViewProps> = (
                       row.metrics.flashcardReviews > 0;
                     const accColor =
                       row.metrics.questionsAnswered === 0
-                        ? 'text-zinc-500'
+                        ? 'text-slate-500 dark:text-zinc-500'
                         : row.metrics.accuracyPercent >= 80
-                          ? 'text-emerald-400'
+                          ? 'text-emerald-700 dark:text-emerald-400'
                           : row.metrics.accuracyPercent >= 60
-                            ? 'text-amber-400'
-                            : 'text-rose-400';
+                            ? 'text-amber-700 dark:text-amber-400'
+                            : 'text-rose-600 dark:text-rose-400';
 
                     return (
                       <tr
@@ -465,8 +465,8 @@ export const PerformanceOverviewView: React.FC<PerformanceOverviewViewProps> = (
                         onClick={() => setSelectedMonthIndex(row.monthIndex)}
                         className={`transition-colors cursor-pointer ${
                           isSelected
-                            ? 'bg-red-600/10'
-                            : 'hover:bg-zinc-900/60'
+                            ? 'bg-blue-50/80 dark:bg-red-600/10'
+                            : 'hover:bg-slate-100 dark:hover:bg-zinc-900/60'
                         }`}
                       >
                         <td className="py-3.5 px-5 font-medium whitespace-nowrap">
@@ -474,7 +474,7 @@ export const PerformanceOverviewView: React.FC<PerformanceOverviewViewProps> = (
                             type="button"
                             onClick={() => setSelectedMonthIndex(row.monthIndex)}
                             className={`text-left font-semibold cursor-pointer ${
-                              isSelected ? 'text-red-400' : hasActivity ? 'text-zinc-100' : 'text-zinc-400'
+                              isSelected ? 'text-blue-600 dark:text-red-400' : hasActivity ? 'text-slate-900 dark:text-zinc-100' : 'text-slate-600 dark:text-zinc-400'
                             }`}
                           >
                             {row.monthName}
@@ -488,53 +488,53 @@ export const PerformanceOverviewView: React.FC<PerformanceOverviewViewProps> = (
                                 <span className={`font-semibold ${accColor}`}>
                                   {row.metrics.accuracyPercent}%
                                 </span>
-                                <span className="text-zinc-400">
+                                <span className="text-slate-600 dark:text-zinc-400">
                                   {formatHitsMisses(row.metrics.correct, row.metrics.incorrect)}
                                 </span>
                               </div>
-                              <div className="h-1.5 w-full bg-zinc-800 rounded-full overflow-hidden">
+                              <div className="h-1.5 w-full bg-slate-200/80 dark:bg-zinc-800 rounded-full overflow-hidden">
                                 <div
-                                  className="h-full bg-[#DC2626] rounded-full"
+                                  className="h-full bg-blue-600 dark:bg-[#DC2626] rounded-full"
                                   style={{ width: `${row.metrics.accuracyPercent}%` }}
                                 />
                               </div>
                             </div>
                           ) : (
-                            <span className="text-xs text-zinc-600 font-mono">—</span>
+                            <span className="text-xs text-slate-500 dark:text-zinc-600 font-mono">—</span>
                           )}
                         </td>
 
                         <td className="py-3.5 px-4 text-right font-mono tabular-nums text-xs sm:text-sm">
-                          <span className={row.metrics.questionsAnswered > 0 ? 'text-zinc-100 font-semibold' : 'text-zinc-600'}>
+                          <span className={row.metrics.questionsAnswered > 0 ? 'text-slate-900 dark:text-zinc-100 font-semibold' : 'text-slate-500 dark:text-zinc-600'}>
                             {row.metrics.questionsAnswered}
                           </span>
                         </td>
 
                         <td className="py-3.5 px-4 text-right font-mono tabular-nums text-xs sm:text-sm whitespace-nowrap">
                           {row.metrics.simuladosCount > 0 ? (
-                            <span className="text-zinc-100 font-semibold">
+                            <span className="text-slate-900 dark:text-zinc-100 font-semibold">
                               {row.metrics.simuladosCount}
-                              <span className="text-zinc-400 font-normal ml-1.5">
+                              <span className="text-slate-600 dark:text-zinc-400 font-normal ml-1.5">
                                 ({row.metrics.avgSimuladoScore}%)
                               </span>
                             </span>
                           ) : (
-                            <span className="text-zinc-600">0</span>
+                            <span className="text-slate-500 dark:text-zinc-600">0</span>
                           )}
                         </td>
 
                         <td className="py-3.5 px-4 text-right font-mono tabular-nums text-xs sm:text-sm whitespace-nowrap">
-                          <span className={row.metrics.flashcardReviews > 0 ? 'text-red-400 font-semibold' : 'text-zinc-600'}>
+                          <span className={row.metrics.flashcardReviews > 0 ? 'text-blue-600 dark:text-red-400 font-semibold' : 'text-slate-500 dark:text-zinc-600'}>
                             {row.metrics.flashcardReviews}
                           </span>
-                          <span className="text-zinc-500 text-xs ml-1">rev.</span>
+                          <span className="text-slate-500 dark:text-zinc-500 text-xs ml-1">rev.</span>
                         </td>
 
                         <td className="py-3.5 px-5 text-right font-mono tabular-nums text-xs sm:text-sm whitespace-nowrap">
                           {(() => {
                             const mSecs = studyHoursYearMeta.byMonthSeconds[row.monthIndex] ?? 0;
                             return (
-                              <span className={mSecs > 0 ? 'text-zinc-100 font-semibold' : 'text-zinc-600'}>
+                              <span className={mSecs > 0 ? 'text-slate-900 dark:text-zinc-100 font-semibold' : 'text-slate-500 dark:text-zinc-600'}>
                                 {mSecs > 0 ? formatStudyDurationPtBr(mSecs) : '—'}
                               </span>
                             );
@@ -552,18 +552,18 @@ export const PerformanceOverviewView: React.FC<PerformanceOverviewViewProps> = (
           {activeMonthRow && (
             <section
               aria-label={`Detalhamento de ${activeMonthRow.monthName} de ${activeMonthRow.year}`}
-              className="bg-[#121216] border border-zinc-800 rounded-xl p-6 space-y-5"
+              className="bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800 rounded-xl p-6 space-y-5"
             >
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-zinc-800/80">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-slate-200 dark:border-zinc-800/80">
                 <div>
-                  <h3 className="text-base font-semibold text-zinc-50">
+                  <h3 className="text-base font-semibold text-slate-900 dark:text-zinc-50">
                     Detalhamento de {activeMonthRow.monthName} de {activeMonthRow.year}
                   </h3>
-                  <p className="text-xs text-zinc-400 mt-0.5 tabular-nums">
+                  <p className="text-xs text-slate-600 dark:text-zinc-400 mt-0.5 tabular-nums">
                     {activeMonthRow.metrics.questionsAnswered} questões ·{' '}
                     {activeMonthRow.metrics.simuladosCount} simulados ·{' '}
                     {activeMonthRow.metrics.flashcardReviews} revisões espaçadas ·{' '}
-                    <span className="text-zinc-200 font-mono">
+                    <span className="text-slate-800 dark:text-zinc-200 font-mono">
                       {formatStudyDurationPtBr(activeMonthStudyHours.totalSeconds)} líquidas
                     </span>
                   </p>
@@ -573,17 +573,17 @@ export const PerformanceOverviewView: React.FC<PerformanceOverviewViewProps> = (
                   <button
                     type="button"
                     onClick={() => onNavigate('questoes')}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-zinc-200 bg-[#18181D] border border-zinc-700 rounded-lg hover:border-red-500/50 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-800 dark:text-zinc-200 bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg hover:border-blue-400 dark:hover:border-red-500/50 cursor-pointer"
                   >
-                    <BookOpen className="w-3.5 h-3.5 text-red-400" />
+                    <BookOpen className="w-3.5 h-3.5 text-blue-600 dark:text-red-400" />
                     <span>Resolver questões</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => onNavigate('flashcards')}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-zinc-200 bg-[#18181D] border border-zinc-700 rounded-lg hover:border-red-500/50 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-800 dark:text-zinc-200 bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg hover:border-blue-400 dark:hover:border-red-500/50 cursor-pointer"
                   >
-                    <Layers className="w-3.5 h-3.5 text-red-400" />
+                    <Layers className="w-3.5 h-3.5 text-blue-600 dark:text-red-400" />
                     <span>Revisar flashcards</span>
                   </button>
                 </div>
@@ -597,30 +597,30 @@ export const PerformanceOverviewView: React.FC<PerformanceOverviewViewProps> = (
                   return (
                     <div
                       key={spec.id}
-                      className="relative bg-[#18181D] border border-zinc-800 rounded-lg p-4 overflow-hidden"
+                      className="relative bg-slate-50 dark:bg-[#18181D] border border-slate-200 dark:border-zinc-800 rounded-lg p-4 overflow-hidden"
                     >
                       <div
                         aria-hidden="true"
                         className="absolute inset-x-0 top-0 h-[2px]"
                         style={{ backgroundColor: meta.accentColor }}
                       />
-                      <div className="text-xs font-semibold text-zinc-200 truncate">
+                      <div className="text-xs font-semibold text-slate-800 dark:text-zinc-200 truncate">
                         {spec.shortLabel}
                       </div>
                       <div className="mt-2 flex items-baseline justify-between gap-2">
-                        <span className="text-xl font-bold font-mono tabular-nums text-zinc-50">
+                        <span className="text-xl font-bold font-mono tabular-nums text-slate-900 dark:text-zinc-50">
                           {s.answered > 0 ? `${s.accuracyPercent}%` : '—'}
                         </span>
-                        <span className="text-xs font-mono tabular-nums text-zinc-400">
+                        <span className="text-xs font-mono tabular-nums text-slate-600 dark:text-zinc-400">
                           {s.answered} q.
                         </span>
                       </div>
-                      <div className="mt-1 text-[11px] font-mono tabular-nums text-zinc-500">
+                      <div className="mt-1 text-[11px] font-mono tabular-nums text-slate-500 dark:text-zinc-500">
                         {formatHitsMisses(s.correct, s.incorrect)}
                       </div>
-                      <div className="mt-2 pt-2 border-t border-zinc-800/80 flex items-center justify-between text-[11px] font-mono tabular-nums text-zinc-400">
+                      <div className="mt-2 pt-2 border-t border-slate-200 dark:border-zinc-800/80 flex items-center justify-between text-[11px] font-mono tabular-nums text-slate-600 dark:text-zinc-400">
                         <span>Horas líquidas</span>
-                        <span className={specHours.seconds > 0 ? 'text-zinc-200 font-semibold' : 'text-zinc-600'}>
+                        <span className={specHours.seconds > 0 ? 'text-slate-800 dark:text-zinc-200 font-semibold' : 'text-slate-500 dark:text-zinc-600'}>
                           {specHours.seconds > 0 ? formatStudyDurationPtBr(specHours.seconds) : '—'}
                         </span>
                       </div>
@@ -648,14 +648,14 @@ export const PerformanceOverviewView: React.FC<PerformanceOverviewViewProps> = (
               return (
                 <div
                   key={year}
-                  className="bg-[#121216] border border-zinc-800 rounded-xl p-6 space-y-5 hover:border-red-500/40 transition-colors"
+                  className="bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800 rounded-xl p-6 space-y-5 hover:border-blue-300 dark:hover:border-red-500/40 transition-colors"
                 >
-                  <div className="flex items-center justify-between gap-3 pb-3 border-b border-zinc-800/80">
+                  <div className="flex items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-zinc-800/80">
                     <div>
-                      <h2 className="text-xl font-bold font-mono tabular-nums text-zinc-50">
+                      <h2 className="text-xl font-bold font-mono tabular-nums text-slate-900 dark:text-zinc-50">
                         Ano {year}
                       </h2>
-                      <p className="text-xs text-zinc-400 mt-0.5 tabular-nums">
+                      <p className="text-xs text-slate-600 dark:text-zinc-400 mt-0.5 tabular-nums">
                         {m.activeDays}{' '}
                         {m.activeDays === 1 ? 'dia ativo registrado' : 'dias ativos registrados'}
                       </p>
@@ -663,69 +663,69 @@ export const PerformanceOverviewView: React.FC<PerformanceOverviewViewProps> = (
                     <button
                       type="button"
                       onClick={() => handleSelectYear(year, true)}
-                      className="px-3 py-1.5 text-xs font-medium text-red-400 bg-red-600/10 border border-red-500/30 rounded-lg hover:bg-red-600/20 transition-colors cursor-pointer"
+                      className="px-3 py-1.5 text-xs font-medium text-blue-600 dark:text-red-400 bg-blue-50/80 dark:bg-red-600/10 border border-blue-200 dark:border-red-500/30 rounded-lg hover:bg-blue-100 dark:hover:bg-red-600/20 transition-colors cursor-pointer"
                     >
                       Ver meses de {year}
                     </button>
                   </div>
 
                   <div className="grid grid-cols-2 gap-4">
-                    <div className="bg-[#18181D] border border-zinc-800/90 rounded-lg p-3.5">
-                      <div className="text-xs text-zinc-400">Aproveitamento</div>
-                      <div className="mt-1 text-xl font-bold font-mono tabular-nums text-zinc-50">
+                    <div className="bg-slate-50 dark:bg-[#18181D] border border-slate-200 dark:border-zinc-800/90 rounded-lg p-3.5">
+                      <div className="text-xs text-slate-600 dark:text-zinc-400">Aproveitamento</div>
+                      <div className="mt-1 text-xl font-bold font-mono tabular-nums text-slate-900 dark:text-zinc-50">
                         {m.questionsAnswered > 0 ? `${m.accuracyPercent}%` : '—'}
                       </div>
-                      <div className="mt-0.5 text-[11px] font-mono tabular-nums text-zinc-500">
+                      <div className="mt-0.5 text-[11px] font-mono tabular-nums text-slate-500 dark:text-zinc-500">
                         {formatHitsMisses(m.correct, m.incorrect)}
                       </div>
                     </div>
 
-                    <div className="bg-[#18181D] border border-zinc-800/90 rounded-lg p-3.5">
-                      <div className="text-xs text-zinc-400 inline-flex items-center gap-1">
-                        <BookOpen className="w-3 h-3 text-red-400" />
+                    <div className="bg-slate-50 dark:bg-[#18181D] border border-slate-200 dark:border-zinc-800/90 rounded-lg p-3.5">
+                      <div className="text-xs text-slate-600 dark:text-zinc-400 inline-flex items-center gap-1">
+                        <BookOpen className="w-3 h-3 text-blue-600 dark:text-red-400" />
                         <span>Questões</span>
                       </div>
-                      <div className="mt-1 text-xl font-bold font-mono tabular-nums text-zinc-50">
+                      <div className="mt-1 text-xl font-bold font-mono tabular-nums text-slate-900 dark:text-zinc-50">
                         {m.questionsAnswered}
                       </div>
-                      <div className="mt-0.5 text-[11px] text-zinc-500">resolvidas no ano</div>
+                      <div className="mt-0.5 text-[11px] text-slate-500 dark:text-zinc-500">resolvidas no ano</div>
                     </div>
 
-                    <div className="bg-[#18181D] border border-zinc-800/90 rounded-lg p-3.5">
-                      <div className="text-xs text-zinc-400 inline-flex items-center gap-1">
-                        <Timer className="w-3 h-3 text-red-400" />
+                    <div className="bg-slate-50 dark:bg-[#18181D] border border-slate-200 dark:border-zinc-800/90 rounded-lg p-3.5">
+                      <div className="text-xs text-slate-600 dark:text-zinc-400 inline-flex items-center gap-1">
+                        <Timer className="w-3 h-3 text-blue-600 dark:text-red-400" />
                         <span>Simulados</span>
                       </div>
-                      <div className="mt-1 text-xl font-bold font-mono tabular-nums text-zinc-50">
+                      <div className="mt-1 text-xl font-bold font-mono tabular-nums text-slate-900 dark:text-zinc-50">
                         {m.simuladosCount}
                       </div>
-                      <div className="mt-0.5 text-[11px] font-mono tabular-nums text-zinc-500">
+                      <div className="mt-0.5 text-[11px] font-mono tabular-nums text-slate-500 dark:text-zinc-500">
                         {m.avgSimuladoScore !== null ? `Média ${m.avgSimuladoScore}%` : 'Sem média'}
                       </div>
                     </div>
 
-                    <div className="bg-[#18181D] border border-zinc-800/90 rounded-lg p-3.5">
-                      <div className="text-xs text-zinc-400 inline-flex items-center gap-1">
-                        <Layers className="w-3 h-3 text-red-400" />
+                    <div className="bg-slate-50 dark:bg-[#18181D] border border-slate-200 dark:border-zinc-800/90 rounded-lg p-3.5">
+                      <div className="text-xs text-slate-600 dark:text-zinc-400 inline-flex items-center gap-1">
+                        <Layers className="w-3 h-3 text-blue-600 dark:text-red-400" />
                         <span>Revisão Espaçada</span>
                       </div>
-                      <div className="mt-1 text-xl font-bold font-mono tabular-nums text-red-400">
+                      <div className="mt-1 text-xl font-bold font-mono tabular-nums text-blue-600 dark:text-red-400">
                         {m.flashcardReviews}
                       </div>
-                      <div className="mt-0.5 text-[11px] text-zinc-500">flashcards revisados</div>
+                      <div className="mt-0.5 text-[11px] text-slate-500 dark:text-zinc-500">flashcards revisados</div>
                     </div>
 
-                    <div className="col-span-2 bg-[#18181D] border border-zinc-800/90 rounded-lg p-3.5 flex items-center justify-between gap-3">
+                    <div className="col-span-2 bg-slate-50 dark:bg-[#18181D] border border-slate-200 dark:border-zinc-800/90 rounded-lg p-3.5 flex items-center justify-between gap-3">
                       <div>
-                        <div className="text-xs text-zinc-400 inline-flex items-center gap-1">
-                          <Clock className="w-3 h-3 text-red-400" />
+                        <div className="text-xs text-slate-600 dark:text-zinc-400 inline-flex items-center gap-1">
+                          <Clock className="w-3 h-3 text-blue-600 dark:text-red-400" />
                           <span>Horas Líquidas em {year}</span>
                         </div>
-                        <div className="mt-0.5 text-[11px] text-zinc-500">
+                        <div className="mt-0.5 text-[11px] text-slate-500 dark:text-zinc-500">
                           Pomodoro, cronômetro livre e registros manuais
                         </div>
                       </div>
-                      <div className="text-xl font-bold font-mono tabular-nums text-zinc-50">
+                      <div className="text-xl font-bold font-mono tabular-nums text-slate-900 dark:text-zinc-50">
                         {formatStudyDurationPtBr(studyHoursYearMeta.byYearSeconds[year] ?? 0)}
                       </div>
                     </div>
@@ -743,15 +743,15 @@ export const PerformanceOverviewView: React.FC<PerformanceOverviewViewProps> = (
       {activeYearSummary && (
         <section
           aria-label="Gráfico de número de questões por mês ou ano"
-          className="bg-[#121216] border border-zinc-800 rounded-xl p-6 space-y-5"
+          className="bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800 rounded-xl p-6 space-y-5"
         >
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
-              <h2 className="text-base font-semibold text-zinc-50">
+              <h2 className="text-base font-semibold text-slate-900 dark:text-zinc-50">
                 Número de Questões ×{' '}
                 {chartAxis === 'mensal' ? `Mês (${activeYearSummary.year})` : 'Ano'}
               </h2>
-              <p className="text-xs text-zinc-400 mt-0.5">
+              <p className="text-xs text-slate-600 dark:text-zinc-400 mt-0.5">
                 {chartAxis === 'mensal'
                   ? `Evolução mensal de questões resolvidas em ${activeYearSummary.year}. Clique em uma barra para detalhar o mês.`
                   : 'Comparativo anual do total de questões resolvidas ao longo dos anos.'}
@@ -762,7 +762,7 @@ export const PerformanceOverviewView: React.FC<PerformanceOverviewViewProps> = (
               <div
                 role="group"
                 aria-label="Eixo do gráfico de questões"
-                className="inline-flex items-center p-1 bg-[#0E0E12] border border-zinc-800 rounded-lg"
+                className="inline-flex items-center p-1 bg-slate-50 dark:bg-[#0E0E12] border border-slate-200 dark:border-zinc-800 rounded-lg"
               >
                 <button
                   type="button"
@@ -773,8 +773,8 @@ export const PerformanceOverviewView: React.FC<PerformanceOverviewViewProps> = (
                   aria-pressed={chartAxis === 'mensal'}
                   className={`px-3 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer ${
                     chartAxis === 'mensal'
-                      ? 'bg-[#DC2626] text-white'
-                      : 'text-zinc-400 hover:text-zinc-100'
+                      ? 'bg-blue-600 dark:bg-[#DC2626] text-white'
+                      : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100'
                   }`}
                 >
                   Questões × Mês
@@ -788,8 +788,8 @@ export const PerformanceOverviewView: React.FC<PerformanceOverviewViewProps> = (
                   aria-pressed={chartAxis === 'anual'}
                   className={`px-3 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer ${
                     chartAxis === 'anual'
-                      ? 'bg-[#DC2626] text-white'
-                      : 'text-zinc-400 hover:text-zinc-100'
+                      ? 'bg-blue-600 dark:bg-[#DC2626] text-white'
+                      : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100'
                   }`}
                 >
                   Questões × Ano
@@ -799,52 +799,52 @@ export const PerformanceOverviewView: React.FC<PerformanceOverviewViewProps> = (
           </div>
 
           {/* Focused Bar Callout + Summary Strip */}
-          <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-[#0E0E12] border border-zinc-800/80 rounded-lg text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-slate-50 dark:bg-[#0E0E12] border border-slate-200 dark:border-zinc-800/80 rounded-lg text-xs">
             {focusedChartPoint ? (
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <span className="font-semibold text-zinc-100">
+                <span className="font-semibold text-slate-900 dark:text-zinc-100">
                   {focusedChartPoint.fullLabel}
                 </span>
-                <span className="font-mono tabular-nums text-red-400 font-semibold">
+                <span className="font-mono tabular-nums text-blue-600 dark:text-red-400 font-semibold">
                   {focusedChartPoint.total}{' '}
                   {focusedChartPoint.total === 1 ? 'questão' : 'questões'}
                 </span>
-                <span aria-hidden="true" className="text-zinc-600">
+                <span aria-hidden="true" className="text-slate-500 dark:text-zinc-600">
                   ·
                 </span>
-                <span className="font-mono tabular-nums text-zinc-400">
+                <span className="font-mono tabular-nums text-slate-600 dark:text-zinc-400">
                   {formatHitsMisses(focusedChartPoint.correct, focusedChartPoint.incorrect)}
                 </span>
                 {focusedChartPoint.total > 0 && (
                   <>
-                    <span aria-hidden="true" className="text-zinc-600">
+                    <span aria-hidden="true" className="text-slate-500 dark:text-zinc-600">
                       ·
                     </span>
-                    <span className="font-mono tabular-nums text-zinc-200 font-medium">
+                    <span className="font-mono tabular-nums text-slate-800 dark:text-zinc-200 font-medium">
                       {focusedChartPoint.accuracyPercent}% de aproveitamento
                     </span>
                   </>
                 )}
               </div>
             ) : (
-              <span className="text-zinc-500">Sem questões registradas no período.</span>
+              <span className="text-slate-500 dark:text-zinc-500">Sem questões registradas no período.</span>
             )}
 
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono tabular-nums text-zinc-400">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono tabular-nums text-slate-600 dark:text-zinc-400">
               <span>
                 Total:{' '}
-                <strong className="text-zinc-100 font-semibold">
+                <strong className="text-slate-900 dark:text-zinc-100 font-semibold">
                   {chartData.totalQuestions}
                 </strong>
               </span>
               {chartData.peakPoint && (
                 <>
-                  <span aria-hidden="true" className="text-zinc-600">
+                  <span aria-hidden="true" className="text-slate-500 dark:text-zinc-600">
                     ·
                   </span>
                   <span>
                     Pico:{' '}
-                    <strong className="text-red-400 font-semibold">
+                    <strong className="text-blue-600 dark:text-red-400 font-semibold">
                       {chartData.peakPoint.label} ({chartData.peakPoint.total} q.)
                     </strong>
                   </span>
@@ -882,12 +882,12 @@ export const PerformanceOverviewView: React.FC<PerformanceOverviewViewProps> = (
                 >
                   <defs>
                     <linearGradient id="medres-bar-default" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#EF4444" />
-                      <stop offset="100%" stopColor="#991B1B" />
+                      <stop offset="0%" stopColor="var(--chart-bar-start)" />
+                      <stop offset="100%" stopColor="var(--chart-bar-end)" />
                     </linearGradient>
                     <linearGradient id="medres-bar-active" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#F87171" />
-                      <stop offset="100%" stopColor="#DC2626" />
+                      <stop offset="0%" stopColor="var(--chart-bar-hover-start)" />
+                      <stop offset="100%" stopColor="var(--chart-bar-hover-end)" />
                     </linearGradient>
                   </defs>
 
@@ -902,7 +902,7 @@ export const PerformanceOverviewView: React.FC<PerformanceOverviewViewProps> = (
                           y1={y}
                           x2={svgW - padR}
                           y2={y}
-                          stroke={tick === 0 ? '#3F3F46' : '#27272A'}
+                          stroke={tick === 0 ? 'var(--chart-grid-zero)' : 'var(--chart-grid)'}
                           strokeDasharray={tick === 0 ? undefined : '3 4'}
                           strokeWidth={1}
                         />
@@ -910,7 +910,7 @@ export const PerformanceOverviewView: React.FC<PerformanceOverviewViewProps> = (
                           x={padL - 10}
                           y={y + 4}
                           textAnchor="end"
-                          fill="#71717A"
+                          fill="var(--chart-axis)"
                           fontSize="11"
                           fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
                         >
@@ -969,7 +969,7 @@ export const PerformanceOverviewView: React.FC<PerformanceOverviewViewProps> = (
                           y={padT}
                           width={Math.max(4, slotW - 4)}
                           height={plotH + padB - 6}
-                          fill={isFocused ? 'rgba(220, 38, 38, 0.06)' : 'transparent'}
+                          fill={isFocused ? 'var(--chart-bar-hover-bg)' : 'transparent'}
                           rx={6}
                         />
 
@@ -983,8 +983,8 @@ export const PerformanceOverviewView: React.FC<PerformanceOverviewViewProps> = (
                           fill={
                             point.total === 0
                               ? isFocused
-                                ? '#3F3F46'
-                                : '#27272A'
+                                ? 'var(--chart-bar-empty-active)'
+                                : 'var(--chart-bar-empty)'
                               : isFocused || isSelectedBar
                                 ? 'url(#medres-bar-active)'
                                 : 'url(#medres-bar-default)'
@@ -997,7 +997,7 @@ export const PerformanceOverviewView: React.FC<PerformanceOverviewViewProps> = (
                             x={cx}
                             y={y - 7}
                             textAnchor="middle"
-                            fill={isFocused || isSelectedBar ? '#FAFAFA' : '#D4D4D8'}
+                            fill={isFocused || isSelectedBar ? 'var(--chart-value-active)' : 'var(--chart-value)'}
                             fontSize="11"
                             fontWeight="600"
                             fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
@@ -1011,7 +1011,7 @@ export const PerformanceOverviewView: React.FC<PerformanceOverviewViewProps> = (
                           x={cx}
                           y={padT + plotH + 20}
                           textAnchor="middle"
-                          fill={isFocused || isSelectedBar ? '#F87171' : '#A1A1AA'}
+                          fill={isFocused || isSelectedBar ? 'var(--chart-label-active)' : 'var(--chart-label)'}
                           fontSize="11"
                           fontWeight={isFocused || isSelectedBar ? '600' : '500'}
                           fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"

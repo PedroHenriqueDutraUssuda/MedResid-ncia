@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
@@ -6,15 +7,56 @@
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
+:root {
+  --chart-bar-start: #3B82F6;
+  --chart-bar-end: #1D4ED8;
+  --chart-bar-hover-start: #60A5FA;
+  --chart-bar-hover-end: #2563EB;
+  --chart-grid: #E2E8F0;
+  --chart-grid-zero: #CBD5E1;
+  --chart-axis: #64748B;
+  --chart-bar-empty: #E2E8F0;
+  --chart-bar-empty-active: #BFDBFE;
+  --chart-value: #334155;
+  --chart-value-active: #1D4ED8;
+  --chart-label: #64748B;
+  --chart-label-active: #2563EB;
+  --chart-bar-hover-bg: rgba(37, 99, 235, 0.08);
+}
+
+.dark {
+  --chart-bar-start: #EF4444;
+  --chart-bar-end: #991B1B;
+  --chart-bar-hover-start: #F87171;
+  --chart-bar-hover-end: #DC2626;
+  --chart-grid: #27272A;
+  --chart-grid-zero: #3F3F46;
+  --chart-axis: #71717A;
+  --chart-bar-empty: #27272A;
+  --chart-bar-empty-active: #3F3F46;
+  --chart-value: #D4D4D8;
+  --chart-value-active: #FAFAFA;
+  --chart-label: #A1A1AA;
+  --chart-label-active: #F87171;
+  --chart-bar-hover-bg: rgba(220, 38, 38, 0.06);
+}
+
 @layer base {
   html {
-    color-scheme: dark;
+    color-scheme: light;
     font-family: var(--font-sans);
+    color: #0F172A;
+    background-color: #F8FAFC;
+    letter-spacing: 0.004em;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  html.dark {
+    color-scheme: dark;
     color: #F4F4F5;
     background-color: #09090B;
     letter-spacing: 0.008em;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
   }
 
   h1, h2, h3, h4 {
@@ -24,10 +66,23 @@
   }
 
   button, a, select, input, textarea {
+    outline-color: #2563EB;
+  }
+
+  html.dark button,
+  html.dark a,
+  html.dark select,
+  html.dark input,
+  html.dark textarea {
     outline-color: #DC2626;
   }
 
   ::selection {
+    background-color: rgba(37, 99, 235, 0.2);
+    color: #1E3A8A;
+  }
+
+  html.dark ::selection {
     background-color: rgba(220, 38, 38, 0.35);
     color: #FFFFFF;
   }

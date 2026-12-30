@@ -181,17 +181,17 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
       {/* Header Row */}
       <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-zinc-50">
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-zinc-50">
             Cronograma {PLANNER_YEAR}
           </h1>
-          <p className="text-sm text-zinc-400 mt-1 tabular-nums">
+          <p className="text-sm text-slate-600 dark:text-zinc-400 mt-1 tabular-nums">
             Calendário completo de {PLANNER_YEAR} separado por mês. Selecione qualquer dia para planejar o que você vai estudar.
           </p>
-          <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-mono tabular-nums text-zinc-400">
-            <span className="text-zinc-200 font-semibold">
+          <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-mono tabular-nums text-slate-600 dark:text-zinc-400">
+            <span className="text-slate-800 dark:text-zinc-200 font-semibold">
               {yearProgress.completedTasks}/{yearProgress.totalTasks} atividades concluídas ({yearProgress.completionPercent}%)
             </span>
-            <span aria-hidden="true" className="text-zinc-600">·</span>
+            <span aria-hidden="true" className="text-slate-500 dark:text-zinc-600">·</span>
             <span>
               {(yearProgress.completedMinutes / 60).toFixed(1)}h de{' '}
               {(yearProgress.plannedMinutes / 60).toFixed(1)}h planejadas em {PLANNER_YEAR}
@@ -203,7 +203,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
         <div
           role="tablist"
           aria-label="Modo de visualização do calendário de 2027"
-          className="inline-flex items-center gap-1 p-1 bg-[#121216] border border-zinc-800 rounded-lg self-start md:self-auto shrink-0"
+          className="inline-flex items-center gap-1 p-1 bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800 rounded-lg self-start md:self-auto shrink-0"
         >
           <button
             type="button"
@@ -212,8 +212,8 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
             onClick={() => setViewMode('mensal')}
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               viewMode === 'mensal'
-                ? 'bg-[#DC2626] text-white'
-                : 'text-zinc-400 hover:text-zinc-100'
+                ? 'bg-blue-600 dark:bg-[#DC2626] text-white'
+                : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100'
             }`}
           >
             <CalendarDays className="w-3.5 h-3.5" />
@@ -226,8 +226,8 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
             onClick={() => setViewMode('anual')}
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               viewMode === 'anual'
-                ? 'bg-[#DC2626] text-white'
-                : 'text-zinc-400 hover:text-zinc-100'
+                ? 'bg-blue-600 dark:bg-[#DC2626] text-white'
+                : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100'
             }`}
           >
             <LayoutGrid className="w-3.5 h-3.5" />
@@ -244,7 +244,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
           {/* 12-Month Selector Bar */}
           <nav
             aria-label="Meses do calendário de 2027"
-            className="bg-[#121216] border border-zinc-800 rounded-xl p-2"
+            className="bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800 rounded-xl p-2"
           >
             <div className="grid grid-cols-3 sm:grid-cols-6 lg:grid-cols-12 gap-1.5">
               {MONTHS_PT_BR.map((month) => {
@@ -258,18 +258,18 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                     aria-current={isSelected ? 'true' : undefined}
                     className={`px-2 py-2 rounded-lg text-xs font-medium transition-colors flex flex-col items-center justify-center gap-0.5 cursor-pointer ${
                       isSelected
-                        ? 'bg-[#DC2626] text-white font-semibold'
-                        : 'bg-[#18181D] text-zinc-300 hover:bg-zinc-800 hover:text-zinc-50'
+                        ? 'bg-blue-600 dark:bg-[#DC2626] text-white font-semibold'
+                        : 'bg-slate-50 dark:bg-[#18181D] text-slate-700 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800 hover:text-slate-950 dark:hover:text-zinc-50'
                     }`}
                   >
                     <span>{month.shortName}</span>
                     <span
                       className={`text-[10px] font-mono tabular-nums ${
                         isSelected
-                          ? 'text-red-100'
+                          ? 'text-blue-900 dark:text-red-100'
                           : count > 0
-                            ? 'text-red-400'
-                            : 'text-zinc-600'
+                            ? 'text-blue-600 dark:text-red-400'
+                            : 'text-slate-500 dark:text-zinc-600'
                       }`}
                     >
                       {count > 0 ? `${count} atv.` : '—'}
@@ -285,15 +285,15 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
             {/* Left: Full Month Calendar Grid */}
             <section
               aria-label={`Calendário de ${activeMonthMeta.name} de ${PLANNER_YEAR}`}
-              className="lg:col-span-8 bg-[#121216] border border-zinc-800 rounded-xl overflow-hidden"
+              className="lg:col-span-8 bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800 rounded-xl overflow-hidden"
             >
               {/* Month Toolbar */}
-              <div className="px-5 py-4 border-b border-zinc-800 flex flex-wrap items-center justify-between gap-3">
+              <div className="px-5 py-4 border-b border-slate-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h2 className="text-lg font-semibold text-zinc-50">
+                  <h2 className="text-lg font-semibold text-slate-900 dark:text-zinc-50">
                     {activeMonthMeta.name} de {PLANNER_YEAR}
                   </h2>
-                  <p className="text-xs text-zinc-400 font-mono tabular-nums mt-0.5">
+                  <p className="text-xs text-slate-600 dark:text-zinc-400 font-mono tabular-nums mt-0.5">
                     {activeMonthProgress.totalTasks === 0
                       ? 'Nenhuma atividade agendada neste mês'
                       : `${activeMonthProgress.completedTasks}/${activeMonthProgress.totalTasks} concluídas · ${(activeMonthProgress.plannedMinutes / 60).toFixed(1)}h planejadas`}
@@ -306,7 +306,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                     disabled={activeMonth === 0}
                     onClick={() => handleSelectMonth(activeMonth - 1)}
                     aria-label="Mês anterior de 2027"
-                    className="p-2 text-zinc-300 bg-[#18181D] border border-zinc-700 rounded-lg hover:bg-zinc-800 disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer"
+                    className="p-2 text-slate-700 dark:text-zinc-300 bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-800 disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer"
                   >
                     <ChevronLeft className="w-4 h-4" />
                   </button>
@@ -315,7 +315,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                     disabled={activeMonth === 11}
                     onClick={() => handleSelectMonth(activeMonth + 1)}
                     aria-label="Próximo mês de 2027"
-                    className="p-2 text-zinc-300 bg-[#18181D] border border-zinc-700 rounded-lg hover:bg-zinc-800 disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer"
+                    className="p-2 text-slate-700 dark:text-zinc-300 bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-800 disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer"
                   >
                     <ChevronRight className="w-4 h-4" />
                   </button>
@@ -323,11 +323,11 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
               </div>
 
               {/* Weekday Column Headers */}
-              <div className="grid grid-cols-7 border-b border-zinc-800 bg-[#0E0E11]">
+              <div className="grid grid-cols-7 border-b border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#0E0E11]">
                 {WEEKDAY_SUN_FIRST.map((wd) => (
                   <div
                     key={wd}
-                    className="py-2.5 text-center text-xs font-medium text-zinc-400"
+                    className="py-2.5 text-center text-xs font-medium text-slate-600 dark:text-zinc-400"
                   >
                     {wd}
                   </div>
@@ -335,7 +335,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
               </div>
 
               {/* Day Cells Grid */}
-              <div className="grid grid-cols-7 gap-px bg-zinc-800/70">
+              <div className="grid grid-cols-7 gap-px bg-slate-100 dark:bg-zinc-800/70">
                 {monthGrid.map((cell) => {
                   const isIn2027 = cell.dateStr.startsWith(`${PLANNER_YEAR}-`);
                   const dayTasks = isIn2027 ? tasksByDate[cell.dateStr] ?? [] : [];
@@ -353,7 +353,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                         aria-label={
                           isIn2027 ? `Ir para ${formatDateLongPtBr(cell.dateStr)}` : `Dia fora de ${PLANNER_YEAR}`
                         }
-                        className="min-h-[82px] sm:min-h-[96px] p-2 text-left bg-[#0C0C0F] text-zinc-700 hover:bg-[#141418] disabled:hover:bg-[#0C0C0F] disabled:cursor-default transition-colors flex flex-col justify-between cursor-pointer"
+                        className="min-h-[82px] sm:min-h-[96px] p-2 text-left bg-slate-50 dark:bg-[#0C0C0F] text-slate-400 dark:text-zinc-700 hover:bg-slate-100 dark:hover:bg-[#141418] disabled:hover:bg-slate-50 dark:disabled:hover:bg-[#0C0C0F] disabled:cursor-default transition-colors flex flex-col justify-between cursor-pointer"
                       >
                         <span className="text-xs font-mono tabular-nums">{cell.day}</span>
                       </button>
@@ -371,29 +371,29 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                       aria-pressed={isSelected}
                       className={`min-h-[82px] sm:min-h-[96px] p-2 text-left transition-colors flex flex-col justify-between gap-1.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-red-500 ${
                         isSelected
-                          ? 'bg-[#201215] ring-1 ring-inset ring-red-500'
-                          : 'bg-[#121216] hover:bg-[#18181D]'
+                          ? 'bg-blue-50/80 dark:bg-[#201215] ring-1 ring-inset ring-blue-500 dark:ring-red-500'
+                          : 'bg-white dark:bg-[#121216] hover:bg-slate-100 dark:hover:bg-[#18181D]'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-1 w-full">
                         <span
                           className={`text-xs font-mono tabular-nums font-semibold ${
                             isSelected
-                              ? 'text-red-400'
+                              ? 'text-blue-600 dark:text-red-400'
                               : isExamDay
-                                ? 'text-red-400'
-                                : 'text-zinc-200'
+                                ? 'text-blue-600 dark:text-red-400'
+                                : 'text-slate-800 dark:text-zinc-200'
                           }`}
                         >
                           {cell.day}
                         </span>
 
                         {isExamDay ? (
-                          <span className="text-[10px] font-semibold text-red-400 truncate">
+                          <span className="text-[10px] font-semibold text-blue-600 dark:text-red-400 truncate">
                             Prova
                           </span>
                         ) : dayTasks.length > 0 ? (
-                          <span className="text-[10px] font-mono tabular-nums text-zinc-400">
+                          <span className="text-[10px] font-mono tabular-nums text-slate-600 dark:text-zinc-400">
                             {completedCount}/{dayTasks.length}
                           </span>
                         ) : null}
@@ -407,7 +407,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                               <div
                                 key={task.id}
                                 className={`flex items-center gap-1 text-[11px] leading-tight truncate ${
-                                  task.completed ? 'line-through text-zinc-500' : 'text-zinc-200'
+                                  task.completed ? 'line-through text-slate-500 dark:text-zinc-500' : 'text-slate-800 dark:text-zinc-200'
                                 }`}
                               >
                                 <span
@@ -420,7 +420,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                             );
                           })}
                           {dayTasks.length > 2 && (
-                            <div className="text-[10px] font-mono tabular-nums text-red-400">
+                            <div className="text-[10px] font-mono tabular-nums text-blue-600 dark:text-red-400">
                               +{dayTasks.length - 2} mais
                             </div>
                           )}
@@ -438,16 +438,16 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
               className="lg:col-span-4 space-y-4"
             >
               {/* Selected Date Header & Quick-Add Form */}
-              <div className="bg-[#121216] border border-zinc-800 rounded-xl p-5 space-y-4">
-                <div className="pb-3.5 border-b border-zinc-800/80">
-                  <div className="flex items-center gap-2 text-xs font-medium text-red-400">
+              <div className="bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800 rounded-xl p-5 space-y-4">
+                <div className="pb-3.5 border-b border-slate-200 dark:border-zinc-800/80">
+                  <div className="flex items-center gap-2 text-xs font-medium text-blue-600 dark:text-red-400">
                     <Calendar className="w-3.5 h-3.5" />
                     <span>Dia selecionado</span>
                   </div>
-                  <h3 className="text-base font-semibold text-zinc-50 mt-1 capitalize">
+                  <h3 className="text-base font-semibold text-slate-900 dark:text-zinc-50 mt-1 capitalize">
                     {formatDateLongPtBr(selectedDate)}
                   </h3>
-                  <div className="text-xs text-zinc-400 font-mono tabular-nums mt-0.5">
+                  <div className="text-xs text-slate-600 dark:text-zinc-400 font-mono tabular-nums mt-0.5">
                     {selectedDayTasks.length}{' '}
                     {selectedDayTasks.length === 1 ? 'atividade' : 'atividades'} ·{' '}
                     {selectedDayMinutes} min planejados
@@ -459,7 +459,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                   <div>
                     <label
                       htmlFor="calendar-task-title"
-                      className="block text-xs font-medium text-zinc-300 mb-1"
+                      className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1"
                     >
                       O que vou fazer neste dia
                     </label>
@@ -473,7 +473,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                         if (formError) setFormError(null);
                       }}
                       maxLength={FIELD_LIMITS.taskTitleMax}
-                      className="w-full px-3 py-2 text-sm bg-[#18181D] border border-zinc-700 rounded-lg text-zinc-100 placeholder:text-zinc-500 focus:border-red-500 focus:outline-none"
+                      className="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:border-blue-500 dark:focus:border-red-500 focus:outline-none"
                     />
                   </div>
 
@@ -481,7 +481,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                     <div>
                       <label
                         htmlFor="calendar-task-specialty"
-                        className="block text-xs font-medium text-zinc-300 mb-1"
+                        className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1"
                       >
                         Área Médica
                       </label>
@@ -489,7 +489,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                         id="calendar-task-specialty"
                         value={specialty}
                         onChange={(e) => setSpecialty(e.target.value as SpecialtyId)}
-                        className="w-full px-3 py-2 text-sm bg-[#18181D] border border-zinc-700 rounded-lg text-zinc-100 focus:border-red-500 focus:outline-none"
+                        className="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg text-slate-900 dark:text-zinc-100 focus:border-blue-500 dark:focus:border-red-500 focus:outline-none"
                       >
                         {SPECIALTIES.map((s) => (
                           <option key={s.id} value={s.id}>
@@ -502,7 +502,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                     <div>
                       <label
                         htmlFor="calendar-task-duration"
-                        className="block text-xs font-medium text-zinc-300 mb-1"
+                        className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1"
                       >
                         Duração (min)
                       </label>
@@ -513,7 +513,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                         max={FIELD_LIMITS.taskDurationMax}
                         value={durationMinutes}
                         onChange={(e) => setDurationMinutes(e.target.value)}
-                        className="w-full px-3 py-2 text-sm font-mono tabular-nums bg-[#18181D] border border-zinc-700 rounded-lg text-zinc-100 focus:border-red-500 focus:outline-none"
+                        className="w-full px-3 py-2 text-sm font-mono tabular-nums bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg text-slate-900 dark:text-zinc-100 focus:border-blue-500 dark:focus:border-red-500 focus:outline-none"
                       />
                     </div>
                   </div>
@@ -526,8 +526,8 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                         onClick={() => setDurationMinutes(String(preset))}
                         className={`px-2 py-1 text-xs font-mono tabular-nums rounded-md border transition-colors cursor-pointer ${
                           Number(durationMinutes) === preset
-                            ? 'bg-red-600/20 border-red-500/50 text-red-300 font-semibold'
-                            : 'bg-[#18181D] border-zinc-800 text-zinc-400 hover:text-zinc-100 hover:border-zinc-700'
+                            ? 'bg-blue-100 dark:bg-red-600/20 border-blue-300 dark:border-red-500/50 text-blue-700 dark:text-red-300 font-semibold'
+                            : 'bg-slate-50 dark:bg-[#18181D] border-slate-200 dark:border-zinc-800 text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 hover:border-slate-300 dark:hover:border-zinc-700'
                         }`}
                       >
                         {preset} min
@@ -536,18 +536,18 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                   </div>
 
                   {onScheduleSpacedReviews && (
-                    <label className="flex items-start gap-2.5 p-2.5 rounded-lg bg-[#18181D] border border-zinc-800 hover:border-red-500/40 cursor-pointer">
+                    <label className="flex items-start gap-2.5 p-2.5 rounded-lg bg-slate-50 dark:bg-[#18181D] border border-slate-200 dark:border-zinc-800 hover:border-blue-300 dark:hover:border-red-500/40 cursor-pointer">
                       <input
                         type="checkbox"
                         checked={autoScheduleReviews}
                         onChange={(e) => setAutoScheduleReviews(e.target.checked)}
-                        className="mt-0.5 accent-[#DC2626] rounded cursor-pointer"
+                        className="mt-0.5 accent-blue-600 dark:accent-[#DC2626] rounded cursor-pointer"
                       />
-                      <span className="text-xs text-zinc-300 leading-snug">
-                        <strong className="text-zinc-100 font-medium">
+                      <span className="text-xs text-slate-700 dark:text-zinc-300 leading-snug">
+                        <strong className="text-slate-900 dark:text-zinc-100 font-medium">
                           Revisão programada automática (1 / 7 / 15 / 30 dias)
                         </strong>
-                        <span className="block text-[11px] text-zinc-400 mt-0.5">
+                        <span className="block text-[11px] text-slate-600 dark:text-zinc-400 mt-0.5">
                           Agenda 4 revisões espaçadas no calendário a partir deste dia.
                         </span>
                       </span>
@@ -555,7 +555,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                   )}
 
                   {formError && (
-                    <p role="alert" className="text-xs font-medium text-rose-400">
+                    <p role="alert" className="text-xs font-medium text-rose-600 dark:text-rose-400">
                       {formError}
                     </p>
                   )}
@@ -563,7 +563,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                   {reviewFeedback && (
                     <div
                       role="status"
-                      className="p-2.5 bg-emerald-500/10 border border-emerald-500/35 rounded-lg text-xs text-emerald-300"
+                      className="p-2.5 bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/35 rounded-lg text-xs text-emerald-700 dark:text-emerald-300"
                     >
                       {reviewFeedback}
                     </div>
@@ -571,7 +571,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
 
                   <button
                     type="submit"
-                    className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-white bg-[#DC2626] rounded-lg hover:bg-[#B91C1C] transition-colors cursor-pointer"
+                    className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-white bg-blue-600 dark:bg-[#DC2626] rounded-lg hover:bg-blue-700 dark:hover:bg-[#B91C1C] transition-colors cursor-pointer"
                   >
                     <Plus className="w-4 h-4" />
                     <span>
@@ -584,13 +584,13 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
               </div>
 
               {/* Tasks Scheduled for Selected Day */}
-              <div className="bg-[#121216] border border-zinc-800 rounded-xl p-5 space-y-3">
-                <h4 className="text-xs font-semibold text-zinc-300">
+              <div className="bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800 rounded-xl p-5 space-y-3">
+                <h4 className="text-xs font-semibold text-slate-700 dark:text-zinc-300">
                   Programação deste dia ({selectedDayTasks.length})
                 </h4>
 
                 {selectedDayTasks.length === 0 ? (
-                  <p className="text-xs text-zinc-500 leading-relaxed py-2">
+                  <p className="text-xs text-slate-500 dark:text-zinc-500 leading-relaxed py-2">
                     Nenhuma atividade cadastrada para este dia ainda. Adicione acima o tema, aula ou simulado que pretende fazer.
                   </p>
                 ) : (
@@ -600,7 +600,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                       return (
                         <li
                           key={task.id}
-                          className="flex items-start justify-between gap-2.5 p-3 rounded-lg bg-[#18181D] border border-zinc-800 hover:border-zinc-700 transition-colors"
+                          className="flex items-start justify-between gap-2.5 p-3 rounded-lg bg-slate-50 dark:bg-[#18181D] border border-slate-200 dark:border-zinc-800 hover:border-slate-300 dark:hover:border-zinc-700 transition-colors"
                         >
                           <button
                             type="button"
@@ -608,19 +608,19 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                             className="flex items-start gap-2.5 text-left flex-1 min-w-0 cursor-pointer"
                           >
                             {task.completed ? (
-                              <CheckSquare className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
+                              <CheckSquare className="w-4 h-4 text-blue-600 dark:text-red-500 shrink-0 mt-0.5" />
                             ) : (
-                              <Square className="w-4 h-4 text-zinc-500 shrink-0 mt-0.5" />
+                              <Square className="w-4 h-4 text-slate-500 dark:text-zinc-500 shrink-0 mt-0.5" />
                             )}
                             <div className="min-w-0">
                               <div
                                 className={`text-sm font-medium leading-snug ${
-                                  task.completed ? 'line-through text-zinc-500' : 'text-zinc-100'
+                                  task.completed ? 'line-through text-slate-500 dark:text-zinc-500' : 'text-slate-900 dark:text-zinc-100'
                                 }`}
                               >
                                 {task.title}
                               </div>
-                              <div className="mt-1 text-xs text-zinc-400">
+                              <div className="mt-1 text-xs text-slate-600 dark:text-zinc-400">
                                 {specMeta.shortLabel} ·{' '}
                                 <span className="font-mono tabular-nums">
                                   {task.durationMinutes} min
@@ -652,7 +652,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                                 }}
                                 title="Agendar revisões automáticas de 1, 7, 15 e 30 dias"
                                 aria-label={`Agendar revisões 1/7/15/30 dias para ${task.title}`}
-                                className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-mono font-medium text-red-300 bg-red-600/10 border border-red-500/30 rounded-md hover:bg-red-600/20 transition-colors cursor-pointer"
+                                className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-mono font-medium text-blue-700 dark:text-red-300 bg-blue-50/80 dark:bg-red-600/10 border border-blue-200 dark:border-red-500/30 rounded-md hover:bg-blue-100 dark:hover:bg-red-600/20 transition-colors cursor-pointer"
                               >
                                 <Repeat className="w-3 h-3" />
                                 <span>1/7/15/30d</span>
@@ -662,7 +662,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                               type="button"
                               onClick={() => onDeleteTask(task.id)}
                               aria-label={`Remover atividade ${task.title}`}
-                              className="p-1.5 text-zinc-500 hover:text-rose-400 hover:bg-rose-500/10 rounded-md shrink-0 cursor-pointer"
+                              className="p-1.5 text-slate-500 dark:text-zinc-500 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 rounded-md shrink-0 cursor-pointer"
                             >
                               <Trash2 className="w-4 h-4" />
                             </button>
@@ -683,7 +683,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
       ===================================================================== */}
       {viewMode === 'anual' && (
         <section aria-label="Calendário anual completo de 2027" className="space-y-4">
-          <p className="text-xs text-zinc-400">
+          <p className="text-xs text-slate-600 dark:text-zinc-400">
             Clique em qualquer mês ou dia de {PLANNER_YEAR} para abrir a programação detalhada e adicionar suas atividades.
           </p>
 
@@ -695,14 +695,14 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
               return (
                 <article
                   key={month.index}
-                  className="bg-[#121216] border border-zinc-800 rounded-xl p-4 space-y-3"
+                  className="bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800 rounded-xl p-4 space-y-3"
                 >
-                  <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-zinc-800/80">
+                  <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-200 dark:border-zinc-800/80">
                     <div>
-                      <h2 className="text-sm font-semibold text-zinc-50">
+                      <h2 className="text-sm font-semibold text-slate-900 dark:text-zinc-50">
                         {month.name} {PLANNER_YEAR}
                       </h2>
-                      <div className="text-[11px] font-mono tabular-nums text-zinc-400">
+                      <div className="text-[11px] font-mono tabular-nums text-slate-600 dark:text-zinc-400">
                         {stats.totalTasks === 0
                           ? 'Sem atividades'
                           : `${stats.completedTasks}/${stats.totalTasks} atividades · ${(stats.plannedMinutes / 60).toFixed(1)}h`}
@@ -714,7 +714,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                         handleSelectMonth(month.index);
                         setViewMode('mensal');
                       }}
-                      className="text-xs font-medium text-red-400 hover:text-red-300 hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+                      className="text-xs font-medium text-blue-600 dark:text-red-400 hover:text-blue-700 dark:hover:text-red-300 hover:underline whitespace-nowrap shrink-0 cursor-pointer"
                     >
                       Abrir mês
                     </button>
@@ -725,7 +725,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                     {WEEKDAY_SUN_FIRST.map((wd) => (
                       <div
                         key={wd}
-                        className="text-[10px] font-medium text-zinc-500 pb-1"
+                        className="text-[10px] font-medium text-slate-500 dark:text-zinc-500 pb-1"
                       >
                         {wd.charAt(0)}
                       </div>
@@ -736,7 +736,7 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                         return (
                           <div
                             key={`${month.index}-${cell.dateStr}`}
-                            className="h-7 flex items-center justify-center text-[11px] font-mono text-zinc-700/60"
+                            className="h-7 flex items-center justify-center text-[11px] font-mono text-slate-400/70 dark:text-zinc-700/60"
                           >
                             {cell.day}
                           </div>
@@ -750,19 +750,19 @@ export const PlannerView: React.FC<PlannerViewProps> = ({
                       const isSelected = selectedDate === cell.dateStr;
 
                       let cellClass =
-                        'text-zinc-300 hover:bg-zinc-800 hover:text-zinc-50 border border-transparent';
+                        'text-slate-700 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800 hover:text-slate-950 dark:hover:text-zinc-50 border border-transparent';
                       if (isExam) {
                         cellClass =
-                          'bg-[#DC2626] text-white font-bold border border-red-400';
+                          'bg-blue-600 dark:bg-[#DC2626] text-white font-bold border border-blue-500 dark:border-red-400';
                       } else if (allDone) {
                         cellClass =
-                          'bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 font-semibold';
+                          'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/35 font-semibold';
                       } else if (hasTasks) {
                         cellClass =
-                          'bg-red-600/20 text-red-300 border border-red-500/45 font-semibold';
+                          'bg-blue-100 dark:bg-red-600/20 text-blue-700 dark:text-red-300 border border-blue-300 dark:border-red-500/45 font-semibold';
                       } else if (isSelected) {
                         cellClass =
-                          'bg-zinc-800 text-zinc-50 border border-zinc-600 font-semibold';
+                          'bg-slate-200/80 dark:bg-zinc-800 text-slate-900 dark:text-zinc-50 border border-slate-300 dark:border-zinc-600 font-semibold';
                       }
 
                       return (

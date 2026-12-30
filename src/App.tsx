@@ -15,6 +15,8 @@ import {
   LogIn,
   LogOut,
   Menu,
+  Moon,
+  Sun,
   Timer,
   UserPlus,
   X,
@@ -101,6 +103,13 @@ import {
   isAccessGateUnlocked,
   persistAccessGateUnlock,
 } from './utils/accessGate';
+import {
+  applyThemeToDocument,
+  persistTheme,
+  readSavedTheme,
+  resolveNextTheme,
+  type ThemeMode,
+} from './utils/theme';
 
 const BRAND_NAME = 'PH. Residência';
 const BRAND_LOGO_URL = `${import.meta.env.BASE_URL}assets/aistudio/1797900501251_84d73398.png`;
@@ -141,7 +150,15 @@ interface InternalTimerState {
   startedAtMs: number | null;
 }
 
-function MedResidenciaShell({ onLockSite }: { onLockSite: () => void }) {
+function MedResidenciaShell({
+  onLockSite,
+  theme,
+  onToggleTheme,
+}: {
+  onLockSite: () => void;
+  theme: ThemeMode;
+  onToggleTheme: () => void;
+}) {
   const [workspace, setWorkspace] = useState<LocalWorkspaceState>(() => loadLocalWorkspace());
   const [activeTab, setActiveTab] = useState<ActiveTab>('painel');
   const [bankSpecialtyFilter, setBankSpecialtyFilter] = useState<SpecialtyId | 'todas'>('todas');
@@ -1164,20 +1181,20 @@ function MedResidenciaShell({ onLockSite }: { onLockSite: () => void }) {
   };
 
   return (
-    <div className="min-h-screen bg-[#09090B] text-zinc-100 flex">
+    <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#09090B] text-slate-900 dark:text-zinc-100 flex transition-colors">
       {/* Desktop Sidebar (256px) */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-[#0E0E11] border-r border-zinc-800/90 z-30">
-        <div className="h-16 px-4 flex items-center border-b border-zinc-800/90 shrink-0">
+      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-white dark:bg-[#0E0E11] border-r border-slate-200 dark:border-zinc-800/90 z-30 transition-colors">
+        <div className="h-16 px-4 flex items-center border-b border-slate-200 dark:border-zinc-800/90 shrink-0">
           <button
             type="button"
             onClick={() => handleNavigate('painel')}
-            className="inline-flex items-center gap-2.5 text-base font-bold tracking-tight text-zinc-50 whitespace-nowrap shrink-0 cursor-pointer group"
+            className="inline-flex items-center gap-2.5 text-base font-bold tracking-tight text-slate-900 dark:text-zinc-50 whitespace-nowrap shrink-0 cursor-pointer group"
           >
             <span className="w-11 h-11 flex items-center justify-center shrink-0">
               <img
                 src={BRAND_LOGO_URL}
                 alt={`Logotipo ${BRAND_NAME}`}
-                className="w-full h-full object-contain drop-shadow-[0_0_8px_rgba(220,38,38,0.28)] group-hover:scale-105 transition-transform"
+                className="w-full h-full object-contain [filter:hue-rotate(215deg)_saturate(1.25)] dark:[filter:none] drop-shadow-[0_2px_8px_rgba(37,99,235,0.22)] dark:drop-shadow-[0_0_8px_rgba(220,38,38,0.28)] group-hover:scale-105 transition-transform"
               />
             </span>
             <span>{BRAND_NAME}</span>
@@ -1198,21 +1215,21 @@ function MedResidenciaShell({ onLockSite }: { onLockSite: () => void }) {
                 aria-current={isActive ? 'page' : undefined}
                 className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 text-sm font-medium rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
                   isActive
-                    ? 'bg-red-600/15 text-red-400 border border-red-500/25'
-                    : 'text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900 border border-transparent'
+                    ? 'bg-blue-50 dark:bg-red-600/15 text-blue-700 dark:text-red-400 border border-blue-200 dark:border-red-500/25'
+                    : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 hover:bg-slate-100 dark:hover:bg-zinc-900 border border-transparent'
                 }`}
               >
                 <span className="inline-flex items-center gap-3 min-w-0">
-                  <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-red-500' : ''}`} />
+                  <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-blue-600 dark:text-red-500' : ''}`} />
                   <span className="truncate">{item.label}</span>
                 </span>
                 {showErrorCount && (
-                  <span className="text-xs font-mono tabular-nums font-semibold text-red-400 shrink-0">
+                  <span className="text-xs font-mono tabular-nums font-semibold text-red-600 dark:text-red-400 shrink-0">
                     {pendingErrorsCount}
                   </span>
                 )}
                 {showLiveDot && (
-                  <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse shrink-0" />
+                  <span className="w-2 h-2 rounded-full bg-blue-600 dark:bg-red-500 animate-pulse shrink-0" />
                 )}
               </button>
             );
@@ -1220,21 +1237,21 @@ function MedResidenciaShell({ onLockSite }: { onLockSite: () => void }) {
         </nav>
 
         {/* Cloud Sync Account Area */}
-        <div className="p-4 border-t border-zinc-800/90 space-y-2.5 shrink-0">
+        <div className="p-4 border-t border-slate-200 dark:border-zinc-800/90 space-y-2.5 shrink-0">
           {authLoading ? (
-            <div className="text-xs text-zinc-500">Verificando conta...</div>
+            <div className="text-xs text-slate-500 dark:text-zinc-500">Verificando conta...</div>
           ) : user ? (
             <div className="space-y-2">
               <div className="min-w-0">
-                <div className="text-xs font-semibold text-zinc-100 truncate">
+                <div className="text-xs font-semibold text-slate-900 dark:text-zinc-100 truncate">
                   {accountDisplayName || user.displayName || 'Minha conta'}
                 </div>
-                <div className="text-xs text-zinc-400 truncate">{user.email}</div>
+                <div className="text-xs text-slate-500 dark:text-zinc-400 truncate">{user.email}</div>
               </div>
               <button
                 type="button"
                 onClick={handleSignOut}
-                className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium text-zinc-300 bg-[#18181D] border border-zinc-700/80 rounded-lg hover:bg-zinc-800 hover:text-zinc-50 transition-colors cursor-pointer"
+                className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium text-slate-700 dark:text-zinc-300 bg-slate-50 dark:bg-[#18181D] border border-slate-200 dark:border-zinc-700/80 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-800 hover:text-slate-900 dark:hover:text-zinc-50 transition-colors cursor-pointer"
               >
                 <LogOut className="w-3.5 h-3.5" />
                 <span>Sair da conta</span>
@@ -1242,14 +1259,14 @@ function MedResidenciaShell({ onLockSite }: { onLockSite: () => void }) {
             </div>
           ) : (
             <div className="space-y-2">
-              <p className="text-xs text-zinc-400 leading-relaxed">
+              <p className="text-xs text-slate-500 dark:text-zinc-400 leading-relaxed">
                 Sincronize suas questões e simulados na nuvem entre dispositivos.
               </p>
               <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
                   onClick={() => handleOpenAuthModal('login')}
-                  className="inline-flex items-center justify-center gap-1.5 px-2.5 py-2 text-xs font-semibold text-white bg-[#DC2626] rounded-lg hover:bg-[#B91C1C] transition-colors cursor-pointer"
+                  className="inline-flex items-center justify-center gap-1.5 px-2.5 py-2 text-xs font-semibold text-white bg-blue-600 dark:bg-[#DC2626] rounded-lg hover:bg-blue-700 dark:hover:bg-[#B91C1C] transition-colors cursor-pointer"
                 >
                   <LogIn className="w-3.5 h-3.5 shrink-0" />
                   <span>Entrar</span>
@@ -1257,9 +1274,9 @@ function MedResidenciaShell({ onLockSite }: { onLockSite: () => void }) {
                 <button
                   type="button"
                   onClick={() => handleOpenAuthModal('signup')}
-                  className="inline-flex items-center justify-center gap-1.5 px-2.5 py-2 text-xs font-medium text-zinc-100 bg-[#18181D] border border-zinc-700 rounded-lg hover:border-red-500/50 hover:bg-zinc-800 transition-colors cursor-pointer"
+                  className="inline-flex items-center justify-center gap-1.5 px-2.5 py-2 text-xs font-medium text-slate-700 dark:text-zinc-100 bg-white dark:bg-[#18181D] border border-slate-200 dark:border-zinc-700 rounded-lg hover:border-blue-400 dark:hover:border-red-500/50 hover:bg-blue-50/50 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
                 >
-                  <UserPlus className="w-3.5 h-3.5 text-red-400 shrink-0" />
+                  <UserPlus className="w-3.5 h-3.5 text-blue-600 dark:text-red-400 shrink-0" />
                   <span>Cadastrar</span>
                 </button>
               </div>
@@ -1272,17 +1289,17 @@ function MedResidenciaShell({ onLockSite }: { onLockSite: () => void }) {
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div
-            className="fixed inset-0 bg-black/75 backdrop-blur-xs"
+            className="fixed inset-0 bg-slate-900/50 dark:bg-black/75 backdrop-blur-xs"
             onClick={() => setMobileMenuOpen(false)}
           />
-          <div className="relative w-72 max-w-[85vw] bg-[#0E0E11] h-full flex flex-col border-r border-zinc-800 z-10">
-            <div className="h-14 px-4 flex items-center justify-between border-b border-zinc-800 shrink-0">
-              <span className="inline-flex items-center gap-2.5 text-base font-bold tracking-tight text-zinc-50">
+          <div className="relative w-72 max-w-[85vw] bg-white dark:bg-[#0E0E11] h-full flex flex-col border-r border-slate-200 dark:border-zinc-800 z-10">
+            <div className="h-14 px-4 flex items-center justify-between border-b border-slate-200 dark:border-zinc-800 shrink-0">
+              <span className="inline-flex items-center gap-2.5 text-base font-bold tracking-tight text-slate-900 dark:text-zinc-50">
                 <span className="w-10 h-10 flex items-center justify-center shrink-0">
                   <img
                     src={BRAND_LOGO_URL}
                     alt={`Logotipo ${BRAND_NAME}`}
-                    className="w-full h-full object-contain drop-shadow-[0_0_8px_rgba(220,38,38,0.28)]"
+                    className="w-full h-full object-contain [filter:hue-rotate(215deg)_saturate(1.25)] dark:[filter:none] drop-shadow-[0_2px_8px_rgba(37,99,235,0.22)] dark:drop-shadow-[0_0_8px_rgba(220,38,38,0.28)]"
                   />
                 </span>
                 <span>{BRAND_NAME}</span>
@@ -1291,7 +1308,7 @@ function MedResidenciaShell({ onLockSite }: { onLockSite: () => void }) {
                 type="button"
                 onClick={() => setMobileMenuOpen(false)}
                 aria-label="Fechar menu"
-                className="p-2 text-zinc-400 hover:text-zinc-100 rounded-lg cursor-pointer"
+                className="p-2 text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 rounded-lg cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1309,39 +1326,39 @@ function MedResidenciaShell({ onLockSite }: { onLockSite: () => void }) {
                     onClick={() => handleNavigate(item.id)}
                     className={`w-full flex items-center justify-between gap-2 px-3 py-3 text-sm font-medium rounded-lg cursor-pointer ${
                       isActive
-                        ? 'bg-red-600/15 text-red-400 border border-red-500/25'
-                        : 'text-zinc-400 hover:bg-zinc-900 hover:text-zinc-100 border border-transparent'
+                        ? 'bg-blue-50 dark:bg-red-600/15 text-blue-700 dark:text-red-400 border border-blue-200 dark:border-red-500/25'
+                        : 'text-slate-600 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-900 hover:text-slate-900 dark:hover:text-zinc-100 border border-transparent'
                     }`}
                   >
                     <span className="inline-flex items-center gap-3">
-                      <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-red-500' : ''}`} />
+                      <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-blue-600 dark:text-red-500' : ''}`} />
                       <span>{item.label}</span>
                     </span>
                     {showErrorCount && (
-                      <span className="text-xs font-mono tabular-nums font-semibold text-red-400">
+                      <span className="text-xs font-mono tabular-nums font-semibold text-red-600 dark:text-red-400">
                         {pendingErrorsCount}
                       </span>
                     )}
                     {showLiveDot && (
-                      <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse shrink-0" />
+                      <span className="w-2 h-2 rounded-full bg-blue-600 dark:bg-red-500 animate-pulse shrink-0" />
                     )}
                   </button>
                 );
               })}
             </nav>
-            <div className="p-4 border-t border-zinc-800 shrink-0">
+            <div className="p-4 border-t border-slate-200 dark:border-zinc-800 shrink-0">
               {user ? (
                 <div className="space-y-2">
                   <div className="min-w-0">
-                    <div className="text-xs font-semibold text-zinc-100 truncate">
+                    <div className="text-xs font-semibold text-slate-900 dark:text-zinc-100 truncate">
                       {accountDisplayName || user.displayName || 'Minha conta'}
                     </div>
-                    <div className="text-xs text-zinc-400 truncate">{user.email}</div>
+                    <div className="text-xs text-slate-500 dark:text-zinc-400 truncate">{user.email}</div>
                   </div>
                   <button
                     type="button"
                     onClick={handleSignOut}
-                    className="w-full inline-flex items-center justify-center gap-2 px-3 py-2.5 text-xs font-medium text-zinc-200 bg-[#18181D] border border-zinc-700 rounded-lg cursor-pointer"
+                    className="w-full inline-flex items-center justify-center gap-2 px-3 py-2.5 text-xs font-medium text-slate-700 dark:text-zinc-200 bg-slate-50 dark:bg-[#18181D] border border-slate-200 dark:border-zinc-700 rounded-lg cursor-pointer"
                   >
                     <LogOut className="w-4 h-4" />
                     <span>Sair da conta</span>
@@ -1352,7 +1369,7 @@ function MedResidenciaShell({ onLockSite }: { onLockSite: () => void }) {
                   <button
                     type="button"
                     onClick={() => handleOpenAuthModal('login')}
-                    className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-semibold text-white bg-[#DC2626] rounded-lg hover:bg-[#B91C1C] transition-colors cursor-pointer"
+                    className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-semibold text-white bg-blue-600 dark:bg-[#DC2626] rounded-lg hover:bg-blue-700 dark:hover:bg-[#B91C1C] transition-colors cursor-pointer"
                   >
                     <LogIn className="w-3.5 h-3.5 shrink-0" />
                     <span>Entrar</span>
@@ -1360,9 +1377,9 @@ function MedResidenciaShell({ onLockSite }: { onLockSite: () => void }) {
                   <button
                     type="button"
                     onClick={() => handleOpenAuthModal('signup')}
-                    className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-medium text-zinc-100 bg-[#18181D] border border-zinc-700 rounded-lg hover:border-red-500/50 hover:bg-zinc-800 transition-colors cursor-pointer"
+                    className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-medium text-slate-700 dark:text-zinc-100 bg-white dark:bg-[#18181D] border border-slate-200 dark:border-zinc-700 rounded-lg hover:border-blue-400 dark:hover:border-red-500/50 hover:bg-blue-50/50 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
                   >
-                    <UserPlus className="w-3.5 h-3.5 text-red-400 shrink-0" />
+                    <UserPlus className="w-3.5 h-3.5 text-blue-600 dark:text-red-400 shrink-0" />
                     <span>Cadastrar</span>
                   </button>
                 </div>
@@ -1374,10 +1391,10 @@ function MedResidenciaShell({ onLockSite }: { onLockSite: () => void }) {
 
       {/* Main Workspace Column */}
       <div className="relative flex-1 lg:pl-64 flex flex-col min-w-0">
-        {/* Subtle Full-Page Brand Logo Watermark */}
+        {/* Subtle Full-Page Brand Logo Watermark (Dark mode only for clean white light canvas) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none select-none fixed inset-0 lg:left-64 z-[15] flex items-center justify-center overflow-hidden"
+          className="pointer-events-none select-none fixed inset-0 lg:left-64 z-[15] hidden dark:flex items-center justify-center overflow-hidden"
         >
           <div className="w-[420px] h-[420px] sm:w-[540px] sm:h-[540px] lg:w-[620px] lg:h-[620px] max-w-[85vw] max-h-[80vh] flex items-center justify-center rounded-full bg-[radial-gradient(circle_at_center,rgba(220,38,38,0.05)_0%,transparent_68%)]">
             <img
@@ -1389,13 +1406,13 @@ function MedResidenciaShell({ onLockSite }: { onLockSite: () => void }) {
         </div>
 
         {/* Clean 3-Zone Top Bar */}
-        <header className="sticky top-0 z-20 h-14 lg:h-16 bg-[#09090B]/92 backdrop-blur-md border-b border-zinc-800/90 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
+        <header className="sticky top-0 z-20 h-14 lg:h-16 bg-white/92 dark:bg-[#09090B]/92 backdrop-blur-md border-b border-slate-200 dark:border-zinc-800/90 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3 transition-colors">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Abrir menu de navegação"
-              className="lg:hidden p-2 -ml-2 text-zinc-400 hover:text-zinc-100 rounded-lg cursor-pointer"
+              className="lg:hidden p-2 -ml-2 text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 rounded-lg cursor-pointer"
             >
               <Menu className="w-5 h-5" />
             </button>
@@ -1403,12 +1420,12 @@ function MedResidenciaShell({ onLockSite }: { onLockSite: () => void }) {
               <img
                 src={BRAND_LOGO_URL}
                 alt={`Logotipo ${BRAND_NAME}`}
-                className="w-full h-full object-contain drop-shadow-[0_0_6px_rgba(220,38,38,0.25)]"
+                className="w-full h-full object-contain [filter:hue-rotate(215deg)_saturate(1.25)] dark:[filter:none] drop-shadow-[0_2px_6px_rgba(37,99,235,0.22)] dark:drop-shadow-[0_0_6px_rgba(220,38,38,0.25)]"
               />
             </span>
-            <span className="text-sm font-medium text-zinc-500 truncate">
+            <span className="text-sm font-medium text-slate-500 dark:text-zinc-500 truncate">
               <span className="hidden sm:inline">{BRAND_NAME} / </span>
-              <span className="text-zinc-100 font-semibold">{TAB_TITLES[activeTab]}</span>
+              <span className="text-slate-900 dark:text-zinc-100 font-semibold">{TAB_TITLES[activeTab]}</span>
             </span>
           </div>
 
@@ -1419,26 +1436,35 @@ function MedResidenciaShell({ onLockSite }: { onLockSite: () => void }) {
                 onClick={() => handleNavigate('pomodoro')}
                 data-testid="header-live-timer"
                 title="Abrir Cronômetro / Pomodoro"
-                className="inline-flex items-center gap-2 px-2.5 py-1.5 text-xs font-mono tabular-nums font-semibold text-zinc-100 bg-red-600/15 border border-red-500/40 rounded-lg hover:bg-red-600/25 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 px-2.5 py-1.5 text-xs font-mono tabular-nums font-semibold text-blue-800 dark:text-zinc-100 bg-blue-50 dark:bg-red-600/15 border border-blue-200 dark:border-red-500/40 rounded-lg hover:bg-blue-100 dark:hover:bg-red-600/25 transition-colors cursor-pointer"
               >
                 <span
                   className={`w-2 h-2 rounded-full ${
-                    timerState.isRunning ? 'bg-red-500 animate-pulse' : 'bg-amber-400'
+                    timerState.isRunning ? 'bg-blue-600 dark:bg-red-500 animate-pulse' : 'bg-amber-500 dark:bg-amber-400'
                   }`}
                 />
                 <span>{headerTimerClock}</span>
-                <span className="hidden sm:inline text-zinc-400 font-sans font-medium">
+                <span className="hidden sm:inline text-slate-500 dark:text-zinc-400 font-sans font-medium">
                   {SPECIALTY_MAP[timerState.specialty].shortLabel}
                 </span>
               </button>
             )}
+            <button
+              type="button"
+              onClick={onToggleTheme}
+              aria-label={theme === 'dark' ? 'Ativar modo claro' : 'Ativar modo escuro'}
+              title={theme === 'dark' ? 'Modo claro (Branco & Azul)' : 'Modo escuro'}
+              className="p-2 text-slate-500 dark:text-zinc-400 hover:text-blue-600 dark:hover:text-amber-300 bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800 hover:border-blue-400 dark:hover:border-red-500/50 rounded-lg transition-colors cursor-pointer"
+            >
+              {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            </button>
             <PWAInstallButton variant="icon" />
             <button
               type="button"
               onClick={() => setBackupModalOpen(true)}
               aria-label="Abrir Backup e exportação em PDF"
               title="Backup & PDF"
-              className="p-2 text-zinc-400 hover:text-zinc-100 bg-[#121216] border border-zinc-800 hover:border-red-500/50 rounded-lg transition-colors cursor-pointer"
+              className="p-2 text-slate-500 dark:text-zinc-400 hover:text-blue-600 dark:hover:text-zinc-100 bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800 hover:border-blue-400 dark:hover:border-red-500/50 rounded-lg transition-colors cursor-pointer"
             >
               <HardDriveDownload className="w-4 h-4" />
             </button>
@@ -1447,14 +1473,14 @@ function MedResidenciaShell({ onLockSite }: { onLockSite: () => void }) {
               onClick={onLockSite}
               aria-label="Bloquear acesso ao site"
               title="Bloquear acesso ao site"
-              className="p-2 text-zinc-400 hover:text-zinc-100 bg-[#121216] border border-zinc-800 hover:border-zinc-700 rounded-lg transition-colors cursor-pointer"
+              className="p-2 text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800 hover:border-slate-300 dark:hover:border-zinc-700 rounded-lg transition-colors cursor-pointer"
             >
               <Lock className="w-4 h-4" />
             </button>
             <button
               type="button"
               onClick={() => handleOpenNewQuestion('single')}
-              className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 text-xs font-semibold text-white bg-[#DC2626] rounded-lg hover:bg-[#B91C1C] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 text-xs font-semibold text-white bg-blue-600 dark:bg-[#DC2626] rounded-lg hover:bg-blue-700 dark:hover:bg-[#B91C1C] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <FilePlus2 className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Adicionar Questão</span>
@@ -1652,6 +1678,16 @@ function MedResidenciaShell({ onLockSite }: { onLockSite: () => void }) {
 
 export default function App() {
   const [siteUnlocked, setSiteUnlocked] = useState<boolean>(() => isAccessGateUnlocked());
+  const [theme, setTheme] = useState<ThemeMode>(() => readSavedTheme());
+
+  useEffect(() => {
+    applyThemeToDocument(theme);
+    persistTheme(theme);
+  }, [theme]);
+
+  const handleToggleTheme = useCallback(() => {
+    setTheme((prev) => resolveNextTheme(prev));
+  }, []);
 
   const handleUnlockSite = () => {
     persistAccessGateUnlock();
@@ -1666,11 +1702,17 @@ export default function App() {
   return (
     <ErrorBoundary>
       {siteUnlocked ? (
-        <MedResidenciaShell onLockSite={handleLockSite} />
+        <MedResidenciaShell
+          onLockSite={handleLockSite}
+          theme={theme}
+          onToggleTheme={handleToggleTheme}
+        />
       ) : (
         <AccessGateScreen
           brandName={BRAND_NAME}
           brandLogoUrl={BRAND_LOGO_URL}
+          theme={theme}
+          onToggleTheme={handleToggleTheme}
           onUnlock={handleUnlockSite}
         />
       )}

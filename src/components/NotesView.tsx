@@ -70,10 +70,10 @@ export const NotesView: React.FC<NotesViewProps> = ({
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-zinc-50">
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-zinc-50">
             Caderno Clínico
           </h1>
-          <p className="text-sm text-zinc-400 mt-1">
+          <p className="text-sm text-slate-600 dark:text-zinc-400 mt-1">
             Organize resumos dirigidos, fluxogramas escritos e pontos de prova por grande área.
           </p>
         </div>
@@ -83,9 +83,9 @@ export const NotesView: React.FC<NotesViewProps> = ({
             <button
               type="button"
               onClick={onExportNotesPdf}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-zinc-200 bg-[#18181D] border border-zinc-700 rounded-lg hover:border-red-500/50 hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-800 dark:text-zinc-200 bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg hover:border-blue-400 dark:hover:border-red-500/50 hover:text-slate-900 dark:hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <FileDown className="w-4 h-4 text-red-400" />
+              <FileDown className="w-4 h-4 text-blue-600 dark:text-red-400" />
               <span>Exportar PDF</span>
             </button>
           )}
@@ -95,7 +95,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
               setShowForm((s) => !s);
               setFormError(null);
             }}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#DC2626] rounded-lg hover:bg-[#B91C1C] whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-blue-600 dark:bg-[#DC2626] rounded-lg hover:bg-blue-700 dark:hover:bg-[#B91C1C] whitespace-nowrap shrink-0 cursor-pointer"
           >
             {showForm ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
             <span>{showForm ? 'Fechar formulário' : 'Nova Anotação'}</span>
@@ -104,12 +104,12 @@ export const NotesView: React.FC<NotesViewProps> = ({
       </div>
 
       {/* Filters */}
-      <div className="bg-[#121216] border border-zinc-800 rounded-xl p-4 flex flex-col sm:flex-row gap-3">
+      <div className="bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800 rounded-xl p-4 flex flex-col sm:flex-row gap-3">
         <select
           aria-label="Filtrar anotações por especialidade"
           value={specialtyFilter}
           onChange={(e) => setSpecialtyFilter(e.target.value as SpecialtyId | 'todas')}
-          className="px-3 py-2 text-sm bg-[#18181D] border border-zinc-700 rounded-lg text-zinc-100 sm:w-64 focus:border-red-500 focus:outline-none"
+          className="px-3 py-2 text-sm bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg text-slate-900 dark:text-zinc-100 sm:w-64 focus:border-blue-500 dark:focus:border-red-500 focus:outline-none"
         >
           <option value="todas">Todas as Áreas</option>
           {SPECIALTIES.map((s) => (
@@ -119,14 +119,14 @@ export const NotesView: React.FC<NotesViewProps> = ({
           ))}
         </select>
         <div className="relative flex-1">
-          <Search className="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search className="w-4 h-4 text-slate-500 dark:text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="search"
             aria-label="Buscar no caderno clínico"
             placeholder="Buscar por título, tema ou conduta..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 text-sm bg-[#18181D] border border-zinc-700 rounded-lg text-zinc-100 placeholder:text-zinc-500 focus:border-red-500 focus:outline-none"
+            className="w-full pl-9 pr-3 py-2 text-sm bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:border-blue-500 dark:focus:border-red-500 focus:outline-none"
           />
         </div>
       </div>
@@ -135,12 +135,12 @@ export const NotesView: React.FC<NotesViewProps> = ({
       {showForm && (
         <form
           onSubmit={handleSubmit}
-          className="bg-[#121216] border border-zinc-800 rounded-xl p-6 space-y-4"
+          className="bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800 rounded-xl p-6 space-y-4"
         >
-          <h2 className="text-base font-semibold text-zinc-50">Nova Anotação Clínica</h2>
+          <h2 className="text-base font-semibold text-slate-900 dark:text-zinc-50">Nova Anotação Clínica</h2>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="sm:col-span-2">
-              <label htmlFor="note-title" className="block text-xs font-medium text-zinc-300 mb-1">
+              <label htmlFor="note-title" className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1">
                 Título
               </label>
               <input
@@ -150,18 +150,18 @@ export const NotesView: React.FC<NotesViewProps> = ({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 maxLength={FIELD_LIMITS.noteTitleMax}
-                className="w-full px-3 py-2 text-sm bg-[#18181D] border border-zinc-700 rounded-lg text-zinc-100 placeholder:text-zinc-500 focus:border-red-500 focus:outline-none"
+                className="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:border-blue-500 dark:focus:border-red-500 focus:outline-none"
               />
             </div>
             <div>
-              <label htmlFor="note-spec" className="block text-xs font-medium text-zinc-300 mb-1">
+              <label htmlFor="note-spec" className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1">
                 Especialidade
               </label>
               <select
                 id="note-spec"
                 value={specialty}
                 onChange={(e) => setSpecialty(e.target.value as SpecialtyId)}
-                className="w-full px-3 py-2 text-sm bg-[#18181D] border border-zinc-700 rounded-lg text-zinc-100 focus:border-red-500 focus:outline-none"
+                className="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg text-slate-900 dark:text-zinc-100 focus:border-blue-500 dark:focus:border-red-500 focus:outline-none"
               >
                 {SPECIALTIES.map((s) => (
                   <option key={s.id} value={s.id}>
@@ -173,7 +173,7 @@ export const NotesView: React.FC<NotesViewProps> = ({
           </div>
 
           <div>
-            <label htmlFor="note-topic" className="block text-xs font-medium text-zinc-300 mb-1">
+            <label htmlFor="note-topic" className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1">
               Subtema
             </label>
             <input
@@ -183,12 +183,12 @@ export const NotesView: React.FC<NotesViewProps> = ({
               value={topic}
               onChange={(e) => setTopic(e.target.value)}
               maxLength={FIELD_LIMITS.noteTopicMax}
-              className="w-full px-3 py-2 text-sm bg-[#18181D] border border-zinc-700 rounded-lg text-zinc-100 placeholder:text-zinc-500 focus:border-red-500 focus:outline-none"
+              className="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:border-blue-500 dark:focus:border-red-500 focus:outline-none"
             />
           </div>
 
           <div>
-            <label htmlFor="note-content" className="block text-xs font-medium text-zinc-300 mb-1">
+            <label htmlFor="note-content" className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1">
               Resumo Clínico
             </label>
             <textarea
@@ -198,12 +198,12 @@ export const NotesView: React.FC<NotesViewProps> = ({
               value={content}
               onChange={(e) => setContent(e.target.value)}
               maxLength={FIELD_LIMITS.noteContentMax}
-              className="w-full px-3 py-2 text-sm bg-[#18181D] border border-zinc-700 rounded-lg text-zinc-100 placeholder:text-zinc-500 leading-relaxed focus:border-red-500 focus:outline-none"
+              className="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 leading-relaxed focus:border-blue-500 dark:focus:border-red-500 focus:outline-none"
             />
           </div>
 
           <div>
-            <label htmlFor="note-pearl" className="block text-xs font-medium text-zinc-300 mb-1">
+            <label htmlFor="note-pearl" className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1">
               Ponto de Prova (opcional)
             </label>
             <input
@@ -213,12 +213,12 @@ export const NotesView: React.FC<NotesViewProps> = ({
               value={highYieldPearl}
               onChange={(e) => setHighYieldPearl(e.target.value)}
               maxLength={FIELD_LIMITS.notePearlMax}
-              className="w-full px-3 py-2 text-sm bg-[#18181D] border border-zinc-700 rounded-lg text-zinc-100 placeholder:text-zinc-500 focus:border-red-500 focus:outline-none"
+              className="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:border-blue-500 dark:focus:border-red-500 focus:outline-none"
             />
           </div>
 
           {formError && (
-            <p role="alert" className="text-xs font-medium text-rose-400">
+            <p role="alert" className="text-xs font-medium text-rose-600 dark:text-rose-400">
               {formError}
             </p>
           )}
@@ -227,13 +227,13 @@ export const NotesView: React.FC<NotesViewProps> = ({
             <button
               type="button"
               onClick={() => setShowForm(false)}
-              className="px-4 py-2 text-xs font-medium text-zinc-300 bg-[#18181D] border border-zinc-700 rounded-lg hover:bg-zinc-800 cursor-pointer"
+              className="px-4 py-2 text-xs font-medium text-slate-700 dark:text-zinc-300 bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-800 cursor-pointer"
             >
               Cancelar
             </button>
             <button
               type="submit"
-              className="px-5 py-2 text-xs font-semibold text-white bg-[#DC2626] rounded-lg hover:bg-[#B91C1C] cursor-pointer"
+              className="px-5 py-2 text-xs font-semibold text-white bg-blue-600 dark:bg-[#DC2626] rounded-lg hover:bg-blue-700 dark:hover:bg-[#B91C1C] cursor-pointer"
             >
               Salvar Anotação
             </button>
@@ -243,9 +243,9 @@ export const NotesView: React.FC<NotesViewProps> = ({
 
       {/* Notes Grid */}
       {filteredNotes.length === 0 ? (
-        <section className="bg-[#121216] border border-zinc-800 rounded-xl p-10 text-center">
-          <p className="text-sm font-medium text-zinc-200">Nenhuma anotação encontrada</p>
-          <p className="mt-1 text-xs text-zinc-400">
+        <section className="bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800 rounded-xl p-10 text-center">
+          <p className="text-sm font-medium text-slate-800 dark:text-zinc-200">Nenhuma anotação encontrada</p>
+          <p className="mt-1 text-xs text-slate-600 dark:text-zinc-400">
             Crie sua primeira ficha de revisão clínica para consolidar os temas que mais caem.
           </p>
         </section>
@@ -254,16 +254,16 @@ export const NotesView: React.FC<NotesViewProps> = ({
           {filteredNotes.map((note) => (
             <article
               key={note.id}
-              className="bg-[#121216] border border-zinc-800 rounded-xl p-6 flex flex-col justify-between space-y-4"
+              className="bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800 rounded-xl p-6 flex flex-col justify-between space-y-4"
             >
               <div className="space-y-3">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <div className="text-xs text-zinc-400">
+                    <div className="text-xs text-slate-600 dark:text-zinc-400">
                       {SPECIALTY_MAP[note.specialty].label} · {note.topic} ·{' '}
-                      <span className="font-mono tabular-nums text-zinc-500">{note.updatedDate}</span>
+                      <span className="font-mono tabular-nums text-slate-500 dark:text-zinc-500">{note.updatedDate}</span>
                     </div>
-                    <h2 className="text-base font-semibold text-zinc-50 mt-1">
+                    <h2 className="text-base font-semibold text-slate-900 dark:text-zinc-50 mt-1">
                       {note.title}
                     </h2>
                   </div>
@@ -271,20 +271,20 @@ export const NotesView: React.FC<NotesViewProps> = ({
                     type="button"
                     onClick={() => onDeleteNote(note.id)}
                     aria-label={`Excluir anotação ${note.title}`}
-                    className="p-1.5 text-zinc-500 hover:text-rose-400 rounded-md shrink-0 cursor-pointer"
+                    className="p-1.5 text-slate-500 dark:text-zinc-500 hover:text-rose-600 dark:hover:text-rose-400 rounded-md shrink-0 cursor-pointer"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
                 </div>
 
-                <p className="text-sm text-zinc-300 leading-relaxed whitespace-pre-line">
+                <p className="text-sm text-slate-700 dark:text-zinc-300 leading-relaxed whitespace-pre-line">
                   {note.content}
                 </p>
               </div>
 
               {note.highYieldPearl && (
-                <div className="pt-3 border-t border-zinc-800/80 text-xs text-zinc-300">
-                  <span className="font-semibold text-red-400">Ponto de prova: </span>
+                <div className="pt-3 border-t border-slate-200 dark:border-zinc-800/80 text-xs text-slate-700 dark:text-zinc-300">
+                  <span className="font-semibold text-blue-600 dark:text-red-400">Ponto de prova: </span>
                   {note.highYieldPearl}
                 </div>
               )}

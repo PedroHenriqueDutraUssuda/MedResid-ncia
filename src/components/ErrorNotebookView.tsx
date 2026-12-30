@@ -263,25 +263,25 @@ export const ErrorNotebookView: React.FC<ErrorNotebookViewProps> = ({
       {/* Header Row */}
       <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-zinc-50">
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-zinc-50">
             Caderno de Erros
           </h1>
-          <p className="text-sm text-zinc-400 mt-1 tabular-nums">
+          <p className="text-sm text-slate-600 dark:text-zinc-400 mt-1 tabular-nums">
             Todas as questões que você errar no Banco ou nos Simulados vêm automaticamente para cá, separadas por área médica.
           </p>
-          <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-mono tabular-nums text-zinc-400">
-            <span className="text-red-400 font-semibold">
+          <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-mono tabular-nums text-slate-600 dark:text-zinc-400">
+            <span className="text-blue-600 dark:text-red-400 font-semibold">
               {summary.totalPending}{' '}
               {summary.totalPending === 1 ? 'erro pendente' : 'erros pendentes'}
             </span>
-            <span aria-hidden="true" className="text-zinc-600">·</span>
-            <span className="text-emerald-400">
+            <span aria-hidden="true" className="text-slate-500 dark:text-zinc-600">·</span>
+            <span className="text-emerald-700 dark:text-emerald-400">
               {summary.totalMastered}{' '}
               {summary.totalMastered === 1 ? 'questão superada' : 'questões superadas'}
             </span>
             {summary.totalEverMissed > 0 && (
               <>
-                <span aria-hidden="true" className="text-zinc-600">·</span>
+                <span aria-hidden="true" className="text-slate-500 dark:text-zinc-600">·</span>
                 <span>Recuperação: {summary.recoveryPercent}%</span>
               </>
             )}
@@ -294,16 +294,16 @@ export const ErrorNotebookView: React.FC<ErrorNotebookViewProps> = ({
             <button
               type="button"
               onClick={onExportErrorPdf}
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-zinc-200 bg-[#18181D] border border-zinc-700 rounded-lg hover:border-red-500/50 hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-800 dark:text-zinc-200 bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg hover:border-blue-400 dark:hover:border-red-500/50 hover:text-slate-900 dark:hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <FileDown className="w-3.5 h-3.5 text-red-400" />
+              <FileDown className="w-3.5 h-3.5 text-blue-600 dark:text-red-400" />
               <span>Exportar PDF</span>
             </button>
           )}
           <div
             role="tablist"
             aria-label="Status das questões no caderno de erros"
-            className="inline-flex items-center gap-1 p-1 bg-[#121216] border border-zinc-800 rounded-lg"
+            className="inline-flex items-center gap-1 p-1 bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800 rounded-lg"
           >
             <button
               type="button"
@@ -312,8 +312,8 @@ export const ErrorNotebookView: React.FC<ErrorNotebookViewProps> = ({
               onClick={() => handleSwitchStatusTab('pendentes')}
               className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer font-mono tabular-nums ${
                 statusTab === 'pendentes'
-                  ? 'bg-[#DC2626] text-white'
-                  : 'text-zinc-400 hover:text-zinc-100'
+                  ? 'bg-blue-600 dark:bg-[#DC2626] text-white'
+                  : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100'
               }`}
             >
               Pendentes ({summary.totalPending})
@@ -325,8 +325,8 @@ export const ErrorNotebookView: React.FC<ErrorNotebookViewProps> = ({
               onClick={() => handleSwitchStatusTab('superadas')}
               className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer font-mono tabular-nums ${
                 statusTab === 'superadas'
-                  ? 'bg-[#DC2626] text-white'
-                  : 'text-zinc-400 hover:text-zinc-100'
+                  ? 'bg-blue-600 dark:bg-[#DC2626] text-white'
+                  : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100'
               }`}
             >
               Superadas ({summary.totalMastered})
@@ -338,14 +338,14 @@ export const ErrorNotebookView: React.FC<ErrorNotebookViewProps> = ({
       {/* Separation by Medical Area (5 Grandes Áreas Cards) */}
       <section aria-label="Erros separados por área médica" className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-sm font-semibold text-zinc-200">
+          <h2 className="text-sm font-semibold text-slate-800 dark:text-zinc-200">
             Separação por Grande Área
           </h2>
           {selectedArea !== 'todas' && (
             <button
               type="button"
               onClick={() => handleSelectArea('todas')}
-              className="text-xs font-medium text-red-400 hover:text-red-300 hover:underline cursor-pointer"
+              className="text-xs font-medium text-blue-600 dark:text-red-400 hover:text-blue-700 dark:hover:text-red-300 hover:underline cursor-pointer"
             >
               Ver todas as áreas ({statusTab === 'pendentes' ? summary.totalPending : summary.totalMastered})
             </button>
@@ -367,8 +367,8 @@ export const ErrorNotebookView: React.FC<ErrorNotebookViewProps> = ({
                 aria-pressed={isActive}
                 className={`group relative text-left rounded-xl border p-4 transition-colors overflow-hidden flex flex-col justify-between gap-3 cursor-pointer ${
                   isActive
-                    ? 'bg-[#1A1114] border-red-500'
-                    : 'bg-[#121216] border-zinc-800 hover:border-red-500/50 hover:bg-[#171214]'
+                    ? 'bg-blue-50/70 dark:bg-[#1A1114] border-blue-500 dark:border-red-500'
+                    : 'bg-white dark:bg-[#121216] border-slate-200 dark:border-zinc-800 hover:border-blue-400 dark:hover:border-red-500/50 hover:bg-blue-50/60 dark:hover:bg-[#171214]'
                 }`}
               >
                 <div
@@ -378,7 +378,7 @@ export const ErrorNotebookView: React.FC<ErrorNotebookViewProps> = ({
                 />
 
                 <div>
-                  <div className="text-xs font-semibold text-zinc-100 leading-snug group-hover:text-red-300 transition-colors">
+                  <div className="text-xs font-semibold text-slate-900 dark:text-zinc-100 leading-snug group-hover:text-blue-700 dark:group-hover:text-red-300 transition-colors">
                     {area.label}
                   </div>
                   <div className="mt-2 flex items-baseline gap-1.5">
@@ -386,16 +386,16 @@ export const ErrorNotebookView: React.FC<ErrorNotebookViewProps> = ({
                       className={`text-2xl font-bold font-mono tabular-nums ${
                         statusTab === 'pendentes'
                           ? primaryCount > 0
-                            ? 'text-red-400'
-                            : 'text-zinc-500'
+                            ? 'text-blue-600 dark:text-red-400'
+                            : 'text-slate-500 dark:text-zinc-500'
                           : primaryCount > 0
-                            ? 'text-emerald-400'
-                            : 'text-zinc-500'
+                            ? 'text-emerald-700 dark:text-emerald-400'
+                            : 'text-slate-500 dark:text-zinc-500'
                       }`}
                     >
                       {primaryCount}
                     </span>
-                    <span className="text-xs text-zinc-400">
+                    <span className="text-xs text-slate-600 dark:text-zinc-400">
                       {statusTab === 'pendentes'
                         ? primaryCount === 1
                           ? 'pendente'
@@ -407,12 +407,12 @@ export const ErrorNotebookView: React.FC<ErrorNotebookViewProps> = ({
                   </div>
                 </div>
 
-                <div className="pt-2.5 border-t border-zinc-800/80 text-xs text-zinc-500 truncate">
+                <div className="pt-2.5 border-t border-slate-200 dark:border-zinc-800/80 text-xs text-slate-500 dark:text-zinc-500 truncate">
                   {statusTab === 'pendentes' ? (
                     previewSub ? (
-                      <span className="text-zinc-400">{previewSub}</span>
+                      <span className="text-slate-600 dark:text-zinc-400">{previewSub}</span>
                     ) : area.masteredCount > 0 ? (
-                      <span className="text-emerald-400/90 font-mono tabular-nums">
+                      <span className="text-emerald-700 dark:text-emerald-400/90 font-mono tabular-nums">
                         {area.masteredCount} superada{area.masteredCount === 1 ? '' : 's'}
                       </span>
                     ) : (
@@ -434,17 +434,17 @@ export const ErrorNotebookView: React.FC<ErrorNotebookViewProps> = ({
       {baseAreaQuestions.length > 0 && (
         <section
           aria-label="Filtros do caderno de erros"
-          className="bg-[#121216] border border-zinc-800 rounded-xl p-4 flex flex-col sm:flex-row sm:items-end gap-3"
+          className="bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800 rounded-xl p-4 flex flex-col sm:flex-row sm:items-end gap-3"
         >
           <div className="sm:w-64">
-            <label htmlFor="error-subarea-filter" className="block text-xs font-medium text-zinc-400 mb-1">
+            <label htmlFor="error-subarea-filter" className="block text-xs font-medium text-slate-600 dark:text-zinc-400 mb-1">
               Subárea
             </label>
             <select
               id="error-subarea-filter"
               value={subareaFilter}
               onChange={(e) => setSubareaFilter(e.target.value)}
-              className="w-full px-3 py-2 text-sm bg-[#18181D] border border-zinc-700 rounded-lg text-zinc-100 focus:border-red-500 focus:outline-none"
+              className="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg text-slate-900 dark:text-zinc-100 focus:border-blue-500 dark:focus:border-red-500 focus:outline-none"
             >
               <option value="todas">Todas as Subáreas ({availableSubareas.length})</option>
               {availableSubareas.map((sub) => (
@@ -456,18 +456,18 @@ export const ErrorNotebookView: React.FC<ErrorNotebookViewProps> = ({
           </div>
 
           <div className="flex-1">
-            <label htmlFor="error-search-input" className="block text-xs font-medium text-zinc-400 mb-1">
+            <label htmlFor="error-search-input" className="block text-xs font-medium text-slate-600 dark:text-zinc-400 mb-1">
               Buscar nos erros
             </label>
             <div className="relative">
-              <Search className="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-4 h-4 text-slate-500 dark:text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 id="error-search-input"
                 type="search"
                 placeholder="Buscar por banca, tema, subárea ou palavra-chave..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-3 py-2 text-sm bg-[#18181D] border border-zinc-700 rounded-lg text-zinc-100 placeholder:text-zinc-500 focus:border-red-500 focus:outline-none"
+                className="w-full pl-9 pr-3 py-2 text-sm bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg text-slate-900 dark:text-zinc-100 placeholder:text-slate-400 dark:placeholder:text-zinc-500 focus:border-blue-500 dark:focus:border-red-500 focus:outline-none"
               />
             </div>
           </div>
@@ -479,7 +479,7 @@ export const ErrorNotebookView: React.FC<ErrorNotebookViewProps> = ({
                 setSubareaFilter('todas');
                 setSearchQuery('');
               }}
-              className="px-3 py-2 text-xs font-medium text-red-400 hover:text-red-300 hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+              className="px-3 py-2 text-xs font-medium text-blue-600 dark:text-red-400 hover:text-blue-700 dark:hover:text-red-300 hover:underline whitespace-nowrap shrink-0 cursor-pointer"
             >
               Limpar filtros
             </button>
@@ -489,17 +489,17 @@ export const ErrorNotebookView: React.FC<ErrorNotebookViewProps> = ({
 
       {/* Empty State or Active Redo Workspace */}
       {filteredQuestions.length === 0 ? (
-        <section className="bg-[#121216] border border-zinc-800 rounded-xl p-10 text-center">
+        <section className="bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800 rounded-xl p-10 text-center">
           <div className="max-w-lg mx-auto space-y-3">
-            <div className="w-10 h-10 rounded-lg bg-red-600/12 border border-red-500/25 flex items-center justify-center mx-auto">
+            <div className="w-10 h-10 rounded-lg bg-blue-50 dark:bg-red-600/12 border border-blue-200 dark:border-red-500/25 flex items-center justify-center mx-auto">
               {statusTab === 'pendentes' ? (
-                <CheckCircle2 className="w-5 h-5 text-red-400" />
+                <CheckCircle2 className="w-5 h-5 text-blue-600 dark:text-red-400" />
               ) : (
-                <AlertCircle className="w-5 h-5 text-zinc-400" />
+                <AlertCircle className="w-5 h-5 text-slate-600 dark:text-zinc-400" />
               )}
             </div>
 
-            <h2 className="text-base font-semibold text-zinc-50">
+            <h2 className="text-base font-semibold text-slate-900 dark:text-zinc-50">
               {statusTab === 'pendentes'
                 ? activeAreaMeta
                   ? `Nenhum erro pendente em ${activeAreaMeta.label}`
@@ -511,7 +511,7 @@ export const ErrorNotebookView: React.FC<ErrorNotebookViewProps> = ({
                   : 'Nenhuma questão superada ainda'}
             </h2>
 
-            <p className="text-sm text-zinc-400 leading-relaxed">
+            <p className="text-sm text-slate-600 dark:text-zinc-400 leading-relaxed">
               {statusTab === 'pendentes'
                 ? activeAreaMeta
                   ? `As questões que você errar em ${activeAreaMeta.label} no Banco de Questões ou nos Simulados aparecerão automaticamente aqui para você refazer.`
@@ -524,7 +524,7 @@ export const ErrorNotebookView: React.FC<ErrorNotebookViewProps> = ({
                 <button
                   type="button"
                   onClick={() => handleSelectArea('todas')}
-                  className="px-5 py-2.5 text-sm font-semibold text-white bg-[#DC2626] rounded-lg hover:bg-[#B91C1C] transition-colors cursor-pointer"
+                  className="px-5 py-2.5 text-sm font-semibold text-white bg-blue-600 dark:bg-[#DC2626] rounded-lg hover:bg-blue-700 dark:hover:bg-[#B91C1C] transition-colors cursor-pointer"
                 >
                   Ver todas as áreas com erros ({summary.totalPending})
                 </button>
@@ -533,7 +533,7 @@ export const ErrorNotebookView: React.FC<ErrorNotebookViewProps> = ({
                   <button
                     type="button"
                     onClick={() => onNavigate('questoes')}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#DC2626] rounded-lg hover:bg-[#B91C1C] transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-blue-600 dark:bg-[#DC2626] rounded-lg hover:bg-blue-700 dark:hover:bg-[#B91C1C] transition-colors cursor-pointer"
                   >
                     <BookOpen className="w-4 h-4" />
                     <span>Ir para o Banco de Questões</span>
@@ -541,9 +541,9 @@ export const ErrorNotebookView: React.FC<ErrorNotebookViewProps> = ({
                   <button
                     type="button"
                     onClick={() => onNavigate('simulados')}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-zinc-200 bg-[#18181D] border border-zinc-700 rounded-lg hover:bg-zinc-800 transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-slate-800 dark:text-zinc-200 bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
                   >
-                    <Timer className="w-4 h-4 text-red-400" />
+                    <Timer className="w-4 h-4 text-blue-600 dark:text-red-400" />
                     <span>Fazer Simulado</span>
                   </button>
                 </>
@@ -556,19 +556,19 @@ export const ErrorNotebookView: React.FC<ErrorNotebookViewProps> = ({
           {/* Left Rail: Errored Question Queue */}
           <aside
             aria-label="Fila de questões do caderno de erros"
-            className="lg:col-span-4 bg-[#121216] border border-zinc-800 rounded-xl overflow-hidden"
+            className="lg:col-span-4 bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800 rounded-xl overflow-hidden"
           >
-            <div className="px-4 py-3 border-b border-zinc-800 flex items-center justify-between text-xs font-medium text-zinc-400">
+            <div className="px-4 py-3 border-b border-slate-200 dark:border-zinc-800 flex items-center justify-between text-xs font-medium text-slate-600 dark:text-zinc-400">
               <span>
                 {activeAreaMeta ? activeAreaMeta.shortLabel : 'Todas as Áreas'} ·{' '}
                 {statusTab === 'pendentes' ? 'Para refazer' : 'Superadas'} ({filteredQuestions.length})
               </span>
-              <span className="font-mono tabular-nums text-zinc-200">
+              <span className="font-mono tabular-nums text-slate-800 dark:text-zinc-200">
                 {activeIndex + 1}/{filteredQuestions.length}
               </span>
             </div>
 
-            <ul className="divide-y divide-zinc-800/70 max-h-[680px] overflow-y-auto">
+            <ul className="divide-y divide-slate-200/80 dark:divide-zinc-800/70 max-h-[680px] overflow-y-auto">
               {filteredQuestions.map((q, idx) => {
                 const attempt = attempts[q.id];
                 const outcome = sessionOutcomes[q.id];
@@ -588,31 +588,31 @@ export const ErrorNotebookView: React.FC<ErrorNotebookViewProps> = ({
                         setFocusSolverOpen(true);
                       }}
                       className={`w-full text-left px-4 py-3.5 transition-colors cursor-pointer ${
-                        isSelected ? 'bg-red-600/12' : 'hover:bg-zinc-900/70'
+                        isSelected ? 'bg-blue-50 dark:bg-red-600/12' : 'hover:bg-slate-100 dark:hover:bg-zinc-900/70'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2 text-xs">
                         <span
                           className={`truncate font-medium ${
-                            isSelected ? 'text-red-300' : 'text-zinc-200'
+                            isSelected ? 'text-blue-700 dark:text-red-300' : 'text-slate-800 dark:text-zinc-200'
                           }`}
                         >
                           {idx + 1}. {q.institution} · {q.year}
                         </span>
                         <span className="shrink-0 font-mono tabular-nums font-medium">
                           {isNowMastered ? (
-                            <span className="text-emerald-400">Superada</span>
+                            <span className="text-emerald-700 dark:text-emerald-400">Superada</span>
                           ) : (
-                            <span className="text-rose-400">
+                            <span className="text-rose-600 dark:text-rose-400">
                               {wrongTimes === 1 ? '1 erro' : `${wrongTimes} erros`}
                             </span>
                           )}
                         </span>
                       </div>
-                      <div className="mt-1 text-xs text-zinc-500 truncate">
+                      <div className="mt-1 text-xs text-slate-500 dark:text-zinc-500 truncate">
                         {specMeta.shortLabel} · {subareaLabel} · {lessonLabel}
                       </div>
-                      <p className="mt-1 text-xs text-zinc-300 line-clamp-2 leading-relaxed">
+                      <p className="mt-1 text-xs text-slate-700 dark:text-zinc-300 line-clamp-2 leading-relaxed">
                         {q.vignette}
                       </p>
                     </button>
@@ -624,26 +624,26 @@ export const ErrorNotebookView: React.FC<ErrorNotebookViewProps> = ({
 
           {/* Right Stage: Spoiler-Free Redo Stage */}
           {activeQuestion && (
-            <article className="lg:col-span-8 bg-[#121216] border border-zinc-800 rounded-xl p-6 sm:p-7 space-y-6">
+            <article className="lg:col-span-8 bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800 rounded-xl p-6 sm:p-7 space-y-6">
               {/* Metadata Header */}
-              <div className="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-zinc-800/80">
+              <div className="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-slate-200 dark:border-zinc-800/80">
                 <div className="space-y-1">
-                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-medium text-zinc-400">
-                    <span className="text-zinc-100 font-semibold">{activeQuestion.institution}</span>
-                    <span aria-hidden="true" className="text-zinc-600">·</span>
-                    <span className="font-mono tabular-nums text-red-400">{activeQuestion.year}</span>
-                    <span aria-hidden="true" className="text-zinc-600">·</span>
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-medium text-slate-600 dark:text-zinc-400">
+                    <span className="text-slate-900 dark:text-zinc-100 font-semibold">{activeQuestion.institution}</span>
+                    <span aria-hidden="true" className="text-slate-500 dark:text-zinc-600">·</span>
+                    <span className="font-mono tabular-nums text-blue-600 dark:text-red-400">{activeQuestion.year}</span>
+                    <span aria-hidden="true" className="text-slate-500 dark:text-zinc-600">·</span>
                     <span>{SPECIALTY_MAP[activeQuestion.specialty].label}</span>
-                    <span aria-hidden="true" className="text-zinc-600">·</span>
-                    <span className="text-zinc-300">{resolveQuestionSubarea(activeQuestion)}</span>
-                    <span aria-hidden="true" className="text-zinc-600">·</span>
+                    <span aria-hidden="true" className="text-slate-500 dark:text-zinc-600">·</span>
+                    <span className="text-slate-700 dark:text-zinc-300">{resolveQuestionSubarea(activeQuestion)}</span>
+                    <span aria-hidden="true" className="text-slate-500 dark:text-zinc-600">·</span>
                     <span>Dificuldade {DIFFICULTY_LABELS[activeQuestion.difficulty]}</span>
                   </div>
-                  <h2 className="text-base font-semibold text-zinc-50">
+                  <h2 className="text-base font-semibold text-slate-900 dark:text-zinc-50">
                     {resolveQuestionLessonTopic(activeQuestion)}
                   </h2>
                   {activeAttempt && (
-                    <div className="text-xs text-zinc-500 font-mono tabular-nums">
+                    <div className="text-xs text-slate-500 dark:text-zinc-500 font-mono tabular-nums">
                       Modo refazer · {activeAttempt.wrongCount || 1}{' '}
                       {(activeAttempt.wrongCount || 1) === 1 ? 'erro registrado' : 'erros registrados'} · Última tentativa:{' '}
                       {activeAttempt.answeredDate}
@@ -655,9 +655,9 @@ export const ErrorNotebookView: React.FC<ErrorNotebookViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setFocusSolverOpen(true)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-zinc-100 bg-[#18181D] border border-zinc-700 rounded-lg hover:border-red-500/50 hover:text-white transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-900 dark:text-zinc-100 bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg hover:border-blue-400 dark:hover:border-red-500/50 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
                   >
-                    <Maximize2 className="w-3.5 h-3.5 text-red-400" />
+                    <Maximize2 className="w-3.5 h-3.5 text-blue-600 dark:text-red-400" />
                     <span>Tela cheia</span>
                   </button>
                   {onCreateFlashcardFromQuestion &&
@@ -665,7 +665,7 @@ export const ErrorNotebookView: React.FC<ErrorNotebookViewProps> = ({
                       <button
                         type="button"
                         onClick={() => onNavigate('flashcards')}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/20 transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-emerald-200 dark:border-emerald-500/40 bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 transition-colors cursor-pointer"
                       >
                         <CheckCircle2 className="w-3.5 h-3.5" />
                         <span>Flashcard criado · Ver</span>
@@ -682,7 +682,7 @@ export const ErrorNotebookView: React.FC<ErrorNotebookViewProps> = ({
                             }));
                           }
                         }}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-[#DC2626] rounded-lg hover:bg-[#B91C1C] transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-blue-600 dark:bg-[#DC2626] rounded-lg hover:bg-blue-700 dark:hover:bg-[#B91C1C] transition-colors cursor-pointer"
                       >
                         <Layers className="w-3.5 h-3.5" />
                         <span>Transformar em flashcard</span>
@@ -698,8 +698,8 @@ export const ErrorNotebookView: React.FC<ErrorNotebookViewProps> = ({
                     }
                     className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border transition-colors shrink-0 cursor-pointer ${
                       activeAttempt?.flagged
-                        ? 'border-amber-500/40 bg-amber-500/15 text-amber-300'
-                        : 'border-zinc-700 bg-[#18181D] text-zinc-300 hover:bg-zinc-800'
+                        ? 'border-amber-300 dark:border-amber-500/40 bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                        : 'border-slate-300 dark:border-zinc-700 bg-slate-50 dark:bg-[#18181D] text-slate-700 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800'
                     }`}
                   >
                     <Bookmark className="w-3.5 h-3.5" />
@@ -709,7 +709,7 @@ export const ErrorNotebookView: React.FC<ErrorNotebookViewProps> = ({
               </div>
 
               {/* Clinical Vignette */}
-              <div className="text-[15px] text-zinc-200 leading-[1.7] whitespace-pre-line">
+              <div className="text-[15px] text-slate-800 dark:text-zinc-200 leading-[1.7] whitespace-pre-line">
                 {activeQuestion.vignette}
               </div>
 
@@ -723,17 +723,17 @@ export const ErrorNotebookView: React.FC<ErrorNotebookViewProps> = ({
                   const isCorrectOption = idx === activeQuestion.correctIndex;
 
                   let containerClasses =
-                    'border-zinc-800 bg-[#18181D] hover:border-zinc-600 text-zinc-200';
+                    'border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#18181D] hover:border-slate-400 dark:hover:border-zinc-600 text-slate-800 dark:text-zinc-200';
                   if (showFeedback) {
                     if (isCorrectOption) {
-                      containerClasses = 'border-emerald-500/60 bg-emerald-500/10 text-zinc-50';
+                      containerClasses = 'border-emerald-300 dark:border-emerald-500/60 bg-emerald-50 dark:bg-emerald-500/10 text-slate-900 dark:text-zinc-50';
                     } else if (isChosen && !isCorrectOption) {
-                      containerClasses = 'border-rose-500/60 bg-rose-500/10 text-zinc-50';
+                      containerClasses = 'border-rose-300 dark:border-rose-500/60 bg-rose-50 dark:bg-rose-500/10 text-slate-900 dark:text-zinc-50';
                     } else {
-                      containerClasses = 'border-zinc-800/70 bg-[#141418] text-zinc-400';
+                      containerClasses = 'border-slate-200/80 dark:border-zinc-800/70 bg-slate-50 dark:bg-[#141418] text-slate-600 dark:text-zinc-400';
                     }
                   } else if (isChosen) {
-                    containerClasses = 'border-red-500 bg-red-600/12 text-zinc-50';
+                    containerClasses = 'border-blue-500 dark:border-red-500 bg-blue-50 dark:bg-red-600/12 text-slate-900 dark:text-zinc-50';
                   }
 
                   return (
@@ -755,15 +755,15 @@ export const ErrorNotebookView: React.FC<ErrorNotebookViewProps> = ({
                                 : showFeedback && isChosen && !isCorrectOption
                                   ? 'bg-rose-600 text-white border-rose-500'
                                   : isChosen
-                                    ? 'bg-[#DC2626] text-white border-[#DC2626]'
-                                    : 'bg-[#121216] text-zinc-300 border-zinc-700'
+                                    ? 'bg-blue-600 dark:bg-[#DC2626] text-white border-blue-600 dark:border-[#DC2626]'
+                                    : 'bg-white dark:bg-[#121216] text-slate-700 dark:text-zinc-300 border-slate-300 dark:border-zinc-700'
                             }`}
                           >
                             {letter}
                           </span>
                           <span
                             className={`text-sm leading-relaxed ${
-                              eliminated && !showFeedback ? 'line-through text-zinc-500' : ''
+                              eliminated && !showFeedback ? 'line-through text-slate-500 dark:text-zinc-500' : ''
                             }`}
                           >
                             {optText}
@@ -778,8 +778,8 @@ export const ErrorNotebookView: React.FC<ErrorNotebookViewProps> = ({
                             title={eliminated ? 'Desfazer risco' : 'Riscar alternativa'}
                             className={`p-1.5 rounded-md transition-colors shrink-0 cursor-pointer ${
                               eliminated
-                                ? 'text-zinc-100 bg-zinc-700'
-                                : 'text-zinc-500 hover:text-zinc-200 hover:bg-zinc-800'
+                                ? 'text-slate-900 dark:text-zinc-100 bg-slate-300 dark:bg-zinc-700'
+                                : 'text-slate-500 dark:text-zinc-500 hover:text-slate-800 dark:hover:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-800'
                             }`}
                           >
                             <Scissors className="w-3.5 h-3.5" />
@@ -798,7 +798,7 @@ export const ErrorNotebookView: React.FC<ErrorNotebookViewProps> = ({
                     type="button"
                     disabled={pendingOption === null}
                     onClick={handleConfirmRedo}
-                    className="px-5 py-2.5 text-sm font-semibold text-white bg-[#DC2626] rounded-lg hover:bg-[#B91C1C] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                    className="px-5 py-2.5 text-sm font-semibold text-white bg-blue-600 dark:bg-[#DC2626] rounded-lg hover:bg-blue-700 dark:hover:bg-[#B91C1C] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
                   >
                     Confirmar Nova Resposta
                   </button>
@@ -808,7 +808,7 @@ export const ErrorNotebookView: React.FC<ErrorNotebookViewProps> = ({
                       <button
                         type="button"
                         onClick={handleNextPending}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#DC2626] rounded-lg hover:bg-[#B91C1C] transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-blue-600 dark:bg-[#DC2626] rounded-lg hover:bg-blue-700 dark:hover:bg-[#B91C1C] transition-colors cursor-pointer"
                       >
                         <span>Próxima questão do caderno</span>
                         <ChevronRight className="w-4 h-4" />
@@ -817,7 +817,7 @@ export const ErrorNotebookView: React.FC<ErrorNotebookViewProps> = ({
                     <button
                       type="button"
                       onClick={handleRetryCurrent}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-zinc-200 bg-[#18181D] border border-zinc-700 rounded-lg hover:bg-zinc-800 cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-slate-800 dark:text-zinc-200 bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-800 cursor-pointer"
                     >
                       <RotateCcw className="w-3.5 h-3.5" />
                       <span>Tentar novamente</span>
@@ -830,7 +830,7 @@ export const ErrorNotebookView: React.FC<ErrorNotebookViewProps> = ({
                     type="button"
                     disabled={activeIndex <= 0}
                     onClick={() => handleSelectQuestion(filteredQuestions[activeIndex - 1].id)}
-                    className="inline-flex items-center gap-1 px-3 py-2 text-xs font-medium text-zinc-200 bg-[#18181D] border border-zinc-700 rounded-lg hover:bg-zinc-800 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                    className="inline-flex items-center gap-1 px-3 py-2 text-xs font-medium text-slate-800 dark:text-zinc-200 bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-800 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                   >
                     <ChevronLeft className="w-4 h-4" />
                     <span>Anterior</span>
@@ -839,7 +839,7 @@ export const ErrorNotebookView: React.FC<ErrorNotebookViewProps> = ({
                     type="button"
                     disabled={activeIndex >= filteredQuestions.length - 1}
                     onClick={() => handleSelectQuestion(filteredQuestions[activeIndex + 1].id)}
-                    className="inline-flex items-center gap-1 px-3 py-2 text-xs font-medium text-zinc-200 bg-[#18181D] border border-zinc-700 rounded-lg hover:bg-zinc-800 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                    className="inline-flex items-center gap-1 px-3 py-2 text-xs font-medium text-slate-800 dark:text-zinc-200 bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-800 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                   >
                     <span>Próxima</span>
                     <ChevronRight className="w-4 h-4" />
@@ -851,19 +851,19 @@ export const ErrorNotebookView: React.FC<ErrorNotebookViewProps> = ({
               {showFeedback && (
                 <section
                   aria-label="Resultado e comentários da revisão"
-                  className="pt-5 border-t border-zinc-800 space-y-4"
+                  className="pt-5 border-t border-slate-200 dark:border-zinc-800 space-y-4"
                 >
                   <div
                     className={`p-4 rounded-lg border flex items-start gap-3 ${
                       feedbackIsCorrect
-                        ? 'bg-emerald-500/10 border-emerald-500/35 text-emerald-100'
-                        : 'bg-rose-500/10 border-rose-500/35 text-rose-100'
+                        ? 'bg-emerald-50 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/35 text-emerald-900 dark:text-emerald-100'
+                        : 'bg-rose-50 dark:bg-rose-500/10 border-rose-200 dark:border-rose-500/35 text-rose-900 dark:text-rose-100'
                     }`}
                   >
                     {feedbackIsCorrect ? (
-                      <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
+                      <CheckCircle2 className="w-5 h-5 text-emerald-700 dark:text-emerald-400 shrink-0 mt-0.5" />
                     ) : (
-                      <XCircle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
+                      <XCircle className="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
                     )}
                     <div>
                       <div className="text-sm font-semibold">
@@ -889,7 +889,7 @@ export const ErrorNotebookView: React.FC<ErrorNotebookViewProps> = ({
                                 }));
                               }
                             }}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-[#DC2626] rounded-lg hover:bg-[#B91C1C] transition-colors cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-blue-600 dark:bg-[#DC2626] rounded-lg hover:bg-blue-700 dark:hover:bg-[#B91C1C] transition-colors cursor-pointer"
                           >
                             <Layers className="w-3.5 h-3.5" />
                             <span>Transformar erro em flashcard</span>
@@ -900,10 +900,10 @@ export const ErrorNotebookView: React.FC<ErrorNotebookViewProps> = ({
                   </div>
 
                   <div className="space-y-3">
-                    <h3 className="text-sm font-semibold text-zinc-50">
+                    <h3 className="text-sm font-semibold text-slate-900 dark:text-zinc-50">
                       Comentários detalhados por alternativa
                     </h3>
-                    <div className="divide-y divide-zinc-800 border border-zinc-800 rounded-lg overflow-hidden">
+                    <div className="divide-y divide-slate-200 dark:divide-zinc-800 border border-slate-200 dark:border-zinc-800 rounded-lg overflow-hidden">
                       {activeQuestion.options.map((optText, idx) => {
                         const letter = OPTION_LETTERS[idx] ?? String(idx + 1);
                         const isCorrectOpt = idx === activeQuestion.correctIndex;
@@ -915,30 +915,30 @@ export const ErrorNotebookView: React.FC<ErrorNotebookViewProps> = ({
                           <div
                             key={letter}
                             className={`p-4 ${
-                              isCorrectOpt ? 'bg-emerald-500/[0.06]' : 'bg-[#151519]'
+                              isCorrectOpt ? 'bg-emerald-500/[0.06]' : 'bg-slate-50 dark:bg-[#151519]'
                             }`}
                           >
                             <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-semibold">
                               <span
-                                className={isCorrectOpt ? 'text-emerald-300' : 'text-zinc-200'}
+                                className={isCorrectOpt ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-800 dark:text-zinc-200'}
                               >
                                 Alternativa {letter}
                               </span>
-                              <span aria-hidden="true" className="text-zinc-600">·</span>
+                              <span aria-hidden="true" className="text-slate-500 dark:text-zinc-600">·</span>
                               <span
-                                className={isCorrectOpt ? 'text-emerald-400' : 'text-rose-400'}
+                                className={isCorrectOpt ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}
                               >
                                 {isCorrectOpt ? 'Correta' : 'Incorreta'}
                               </span>
                               {wasSelected && (
                                 <>
-                                  <span aria-hidden="true" className="text-zinc-600">·</span>
-                                  <span className="text-zinc-400">Sua resposta</span>
+                                  <span aria-hidden="true" className="text-slate-500 dark:text-zinc-600">·</span>
+                                  <span className="text-slate-600 dark:text-zinc-400">Sua resposta</span>
                                 </>
                               )}
                             </div>
-                            <p className="mt-1 text-xs text-zinc-400">{optText}</p>
-                            <p className="mt-2 text-sm text-zinc-200 leading-relaxed whitespace-pre-line">
+                            <p className="mt-1 text-xs text-slate-600 dark:text-zinc-400">{optText}</p>
+                            <p className="mt-2 text-sm text-slate-800 dark:text-zinc-200 leading-relaxed whitespace-pre-line">
                               {comment}
                             </p>
                           </div>
