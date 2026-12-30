@@ -18,6 +18,7 @@ import {
   calculateSpecialtyStats,
   calculateWeeklyStudyProgress,
   canUserManageQuestion,
+  collectDeletableItemsForBox,
   daysUntilDate,
   filterQuestions,
   formatDateLongPtBr,
@@ -970,6 +971,82 @@ test('shared question bank merge preserves unpublished local drafts, removes rem
   // Local unpublished drafts are always manageable locally
   assert.equal(canUserManageQuestion(unpublishedDraft, null, false), true);
 });
+
+test('collectDeletableItemsForBox collects matching boxes and separates deletable vs protected shared questions', () => {
+  const ownQuestion: MedicalQuestion = {
+    id: 'q-own-1',
+    institution: 'ENARE',
+    year: 2025,
+    specialty: 'clinica_medica',
+    subarea: 'Cardiologia',
+    subtopic: 'Pericardite Constritiva',
+    difficulty: 'media',
+    vignette: 'Caso clínico de pericardite constritiva.',
+    options: ['A', 'B', 'C', 'D'],
+    optionComments: ['Com A', 'Com B', 'Com C', 'Com D'],
+    correctIndex: 0,
+    keyTakeaway: 'Sinal de Kussmaul.',
+    ownerId: 'user-A',
+    isShared: true,
+  };
+
+  const otherUserQuestion: MedicalQuestion = {
+    ...ownQuestion,
+    id: 'q-other-1',
+    ownerId: 'user-B',
+  };
+
+  const customBoxes: CustomTopicBox[] = [
+    {
+      id: 'box-lesson-1',
+      specialty: 'clinica_medica',
+      subarea: 'Cardiologia',
+      lessonTopic: 'Pericardite Constritiva',
+    },
+    {
+      id: 'box-lesson-2',
+      specialty: 'clinica_medica',
+      subarea: 'Cardiologia',
+      lessonTopic: 'Endocardite',
+    },
+  ];
+
+  // As user-A deleting subtopic "Pericardite Constritiva"
+  const asAuthor = collectDeletableItemsForBox({
+    specialty: 'clinica_medica',
+    subareaName: 'Cardiologia',
+    lessonTopicName: 'Pericardite Constritiva',
+    questions: [ownQuestion, otherUserQuestion],
+    customTopics: customBoxes,
+    currentUserId: 'user-A',
+    isAdmin: false,
+  });
+  assert.equal(asAuthor.matchingQuestions.length, 2);
+  assert.deepEqual(asAuthor.deletableQuestions.map((q) => q.id), ['q-own-1']);
+  assert.deepEqual(asAuthor.protectedQuestions.map((q) => q.id), ['q-other-1']);
+  assert.deepEqual(asAuthor.matchingBoxIds, ['box-lesson-1']);
+
+  // As admin deleting the entire subarea "Cardiologia"
+  const asAdmin = collectDeletableItemsForBox({
+    specialty: 'clinica_medica',
+    subareaName: 'Cardiologia',
+    questions: [ownQuestion, otherUserQuestion],
+    customTopics: customBoxes,
+    currentUserId: 'admin-uid',
+    isAdmin: true,
+  });
+  assert.deepEqual(asAdmin.deletableQuestions.map((q) => q.id), ['q-own-1', 'q-other-1']);
+  assert.equal(asAdmin.protectedQuestions.length, 0);
+  assert.deepEqual(asAdmin.matchingBoxIds, ['box-lesson-1', 'box-lesson-2']);
+
+  // Non-curriculum lesson topic derived from a question is marked isCustom: true
+  const hierarchy = buildBankHierarchy([ownQuestion], {}, []);
+  const cm = hierarchy.find((a) => a.specialty === 'clinica_medica');
+  const cardio = cm?.subareas.find((s) => s.name === 'Cardiologia');
+  const peri = cardio?.lessonTopics.find((t) => t.name === 'Pericardite Constritiva');
+  assert.equal(peri?.isCustom, true);
+});
+
 
 
 

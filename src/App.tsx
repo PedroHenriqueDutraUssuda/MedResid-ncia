@@ -650,11 +650,51 @@ function MedResidenciaShell({ onLockSite }: { onLockSite: () => void }) {
         attempts: nextAttempts,
       };
     });
-    if (user && target?.isShared) {
-      void deleteSharedQuestionFromFirestore(questionId).catch((err) =>
-        setSyncError(err instanceof Error ? err : new Error(String(err))),
-      );
+    if (user) {
+      if (target?.isShared) {
+        void deleteSharedQuestionFromFirestore(questionId).catch((err) =>
+          setSyncError(err instanceof Error ? err : new Error(String(err))),
+        );
+      }
       void deleteQuestionFromFirestore(user.uid, questionId).catch(() => {});
+    }
+  };
+
+  const handleDeleteSubtopicOrSubarea = (payload: {
+    boxIds: string[];
+    questionIds: string[];
+  }) => {
+    const boxIdSet = new Set(payload.boxIds);
+    const questionIdSet = new Set(payload.questionIds);
+    const sharedQuestionIdsToDelete = workspace.questions
+      .filter((q) => questionIdSet.has(q.id) && q.isShared)
+      .map((q) => q.id);
+
+    setWorkspace((prev) => {
+      const nextAttempts = { ...prev.attempts };
+      for (const qId of questionIdSet) {
+        delete nextAttempts[qId];
+      }
+      return {
+        ...prev,
+        customTopics: prev.customTopics.filter((b) => !boxIdSet.has(b.id)),
+        questions: prev.questions.filter((q) => !questionIdSet.has(q.id)),
+        attempts: nextAttempts,
+      };
+    });
+
+    if (user) {
+      for (const boxId of boxIdSet) {
+        void deleteTopicBoxFromFirestore(user.uid, boxId).catch(() => {});
+      }
+      for (const qId of sharedQuestionIdsToDelete) {
+        void deleteSharedQuestionFromFirestore(qId).catch((err) =>
+          setSyncError(err instanceof Error ? err : new Error(String(err))),
+        );
+      }
+      for (const qId of questionIdSet) {
+        void deleteQuestionFromFirestore(user.uid, qId).catch(() => {});
+      }
     }
   };
 
@@ -1468,6 +1508,7 @@ function MedResidenciaShell({ onLockSite }: { onLockSite: () => void }) {
               onDeleteQuestion={handleDeleteQuestion}
               onCreateTopicBox={handleCreateTopicBox}
               onDeleteTopicBox={handleDeleteTopicBox}
+              onDeleteSubtopicOrSubarea={handleDeleteSubtopicOrSubarea}
               onOpenErrorNotebook={handleOpenErrorNotebook}
               onCreateFlashcardFromQuestion={handleCreateFlashcardFromQuestion}
               onScheduleSpacedReviews={handleScheduleSpacedReviews}

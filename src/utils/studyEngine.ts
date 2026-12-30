@@ -1122,8 +1122,10 @@ export function buildBankHierarchy(
     for (const q of specQuestions) {
       const subName = resolveQuestionSubarea(q);
       const topicName = resolveQuestionLessonTopic(q);
-      const subEntry = ensureSubarea(subName, 'Questões cadastradas nesta subárea', false);
-      const topicEntry = ensureLessonTopic(subEntry, topicName, false);
+      // If a subarea or lesson topic is not part of the default seeded curriculum,
+      // treat it as user-added (isCustom: true) so it can be cleanly removed.
+      const subEntry = ensureSubarea(subName, 'Questões cadastradas nesta subárea', true);
+      const topicEntry = ensureLessonTopic(subEntry, topicName, true);
       topicEntry.totalQuestions += 1;
       const attempt = attemptsMap[q.id];
       if (attempt) {
@@ -2655,6 +2657,66 @@ export function getUnpublishedLocalQuestions(
 ): MedicalQuestion[] {
   return localQuestions.filter((q) => !q.isShared && !sharedIds.has(q.id));
 }
+
+export function collectDeletableItemsForBox(input: {
+  specialty: SpecialtyId;
+  subareaName: string;
+  lessonTopicName?: string;
+  questions: MedicalQuestion[];
+  customTopics: CustomTopicBox[];
+  currentUserId: string | null;
+  isAdmin: boolean;
+}): {
+  matchingQuestions: MedicalQuestion[];
+  deletableQuestions: MedicalQuestion[];
+  protectedQuestions: MedicalQuestion[];
+  matchingBoxIds: string[];
+} {
+  const targetSubKey = normalizeTopicKey(input.subareaName);
+  const targetLessonKey =
+    input.lessonTopicName !== undefined ? normalizeTopicKey(input.lessonTopicName) : null;
+
+  const matchingQuestions = input.questions.filter((q) => {
+    if (q.specialty !== input.specialty) return false;
+    if (normalizeTopicKey(resolveQuestionSubarea(q)) !== targetSubKey) return false;
+    if (targetLessonKey !== null) {
+      return normalizeTopicKey(resolveQuestionLessonTopic(q)) === targetLessonKey;
+    }
+    return true;
+  });
+
+  const deletableQuestions: MedicalQuestion[] = [];
+  const protectedQuestions: MedicalQuestion[] = [];
+  for (const q of matchingQuestions) {
+    if (canUserManageQuestion(q, input.currentUserId, input.isAdmin)) {
+      deletableQuestions.push(q);
+    } else {
+      protectedQuestions.push(q);
+    }
+  }
+
+  const matchingBoxIds = input.customTopics
+    .filter((box) => {
+      if (box.specialty !== input.specialty) return false;
+      if (normalizeTopicKey(box.subarea) !== targetSubKey) return false;
+      if (targetLessonKey !== null) {
+        return (
+          box.lessonTopic.trim().length > 0 &&
+          normalizeTopicKey(box.lessonTopic) === targetLessonKey
+        );
+      }
+      return true;
+    })
+    .map((box) => box.id);
+
+  return {
+    matchingQuestions,
+    deletableQuestions,
+    protectedQuestions,
+    matchingBoxIds,
+  };
+}
+
 
 
 

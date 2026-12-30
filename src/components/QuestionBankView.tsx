@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   ArrowLeft,
   Bookmark,
@@ -38,6 +39,7 @@ import {
   SPECIALTY_MAP,
   buildBankHierarchy,
   canUserManageQuestion,
+  collectDeletableItemsForBox,
   filterQuestions,
   getAvailableInstitutions,
   getAvailableYears,
@@ -68,6 +70,7 @@ interface QuestionBankViewProps {
     lessonTopic: string;
   }) => void;
   onDeleteTopicBox: (boxId: string) => void;
+  onDeleteSubtopicOrSubarea?: (payload: { boxIds: string[]; questionIds: string[] }) => void;
   onOpenErrorNotebook?: (specialty?: SpecialtyId) => void;
   onCreateFlashcardFromQuestion?: (question: MedicalQuestion) => boolean;
   onScheduleSpacedReviews?: (input: {
@@ -104,6 +107,7 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
   onDeleteQuestion,
   onCreateTopicBox,
   onDeleteTopicBox,
+  onDeleteSubtopicOrSubarea,
   onOpenErrorNotebook,
   onCreateFlashcardFromQuestion,
   onScheduleSpacedReviews,
@@ -145,6 +149,106 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
   const [isRetrying, setIsRetrying] = useState(false);
   const [eliminatedByQuestion, setEliminatedByQuestion] = useState<Record<string, number[]>>({});
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [pendingBoxDelete, setPendingBoxDelete] = useState<{
+    kind: 'subarea' | 'lesson';
+    specialty: SpecialtyId;
+    subareaName: string;
+    lessonTopicName?: string;
+    title: string;
+    isCustom: boolean;
+    boxIds: string[];
+    deletableQuestionIds: string[];
+    protectedCount: number;
+  } | null>(null);
+
+  const openDeleteSubareaDialog = (
+    specialty: SpecialtyId,
+    subareaName: string,
+    isCustom: boolean,
+  ) => {
+    const target = collectDeletableItemsForBox({
+      specialty,
+      subareaName,
+      questions,
+      customTopics,
+      currentUserId,
+      isAdmin,
+    });
+    setPendingBoxDelete({
+      kind: 'subarea',
+      specialty,
+      subareaName,
+      title: subareaName,
+      isCustom,
+      boxIds: target.matchingBoxIds,
+      deletableQuestionIds: target.deletableQuestions.map((q) => q.id),
+      protectedCount: target.protectedQuestions.length,
+    });
+  };
+
+  const openDeleteLessonDialog = (
+    specialty: SpecialtyId,
+    subareaName: string,
+    lessonTopicName: string,
+    isCustom: boolean,
+  ) => {
+    const target = collectDeletableItemsForBox({
+      specialty,
+      subareaName,
+      lessonTopicName,
+      questions,
+      customTopics,
+      currentUserId,
+      isAdmin,
+    });
+    setPendingBoxDelete({
+      kind: 'lesson',
+      specialty,
+      subareaName,
+      lessonTopicName,
+      title: lessonTopicName,
+      isCustom,
+      boxIds: target.matchingBoxIds,
+      deletableQuestionIds: target.deletableQuestions.map((q) => q.id),
+      protectedCount: target.protectedQuestions.length,
+    });
+  };
+
+  const handleConfirmBoxDelete = () => {
+    if (!pendingBoxDelete) return;
+    if (onDeleteSubtopicOrSubarea) {
+      onDeleteSubtopicOrSubarea({
+        boxIds: pendingBoxDelete.boxIds,
+        questionIds: pendingBoxDelete.deletableQuestionIds,
+      });
+    } else {
+      for (const boxId of pendingBoxDelete.boxIds) {
+        onDeleteTopicBox(boxId);
+      }
+      for (const qId of pendingBoxDelete.deletableQuestionIds) {
+        onDeleteQuestion(qId);
+      }
+    }
+
+    // If the user deleted the currently open subtopic or subarea, navigate cleanly back up
+    if (
+      pendingBoxDelete.kind === 'lesson' &&
+      activeLessonNode &&
+      normalizeTopicKey(activeLessonNode.name) === normalizeTopicKey(pendingBoxDelete.title)
+    ) {
+      setSelectedLessonKey(null);
+      setViewingAllInSubarea(false);
+    } else if (
+      pendingBoxDelete.kind === 'subarea' &&
+      activeSubareaNode &&
+      normalizeTopicKey(activeSubareaNode.name) === normalizeTopicKey(pendingBoxDelete.title)
+    ) {
+      setSelectedSubareaKey(null);
+      setSelectedLessonKey(null);
+      setViewingAllInSubarea(false);
+    }
+    setPendingBoxDelete(null);
+  };
 
   // Sync external specialty jump from Dashboard
   useEffect(() => {
@@ -851,17 +955,40 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                   </div>
                 </button>
 
-                {sub.isCustom && sub.customBoxId && sub.totalQuestions === 0 && (
-                  <button
-                    type="button"
-                    onClick={() => onDeleteTopicBox(sub.customBoxId!)}
-                    aria-label={`Excluir subárea personalizada ${sub.name}`}
-                    title="Excluir subárea personalizada"
-                    className="absolute top-3.5 right-3.5 p-1.5 text-zinc-500 hover:text-rose-400 hover:bg-rose-500/10 rounded-md transition-colors cursor-pointer"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                )}
+                {(() => {
+                  const deletableInfo = collectDeletableItemsForBox({
+                    specialty: activeAreaNode.specialty,
+                    subareaName: sub.name,
+                    questions,
+                    customTopics,
+                    currentUserId,
+                    isAdmin,
+                  });
+                  const canDeleteSubarea =
+                    (sub.isCustom &&
+                      (deletableInfo.matchingBoxIds.length > 0 ||
+                        deletableInfo.deletableQuestions.length > 0)) ||
+                    deletableInfo.deletableQuestions.length > 0;
+                  if (!canDeleteSubarea) return null;
+                  return (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        openDeleteSubareaDialog(activeAreaNode.specialty, sub.name, sub.isCustom);
+                      }}
+                      aria-label={`Excluir subárea ${sub.name}`}
+                      title={
+                        sub.isCustom
+                          ? 'Excluir subárea e questões'
+                          : 'Limpar suas questões desta subárea'
+                      }
+                      className="absolute top-3.5 right-10 p-1.5 text-zinc-500 hover:text-rose-400 hover:bg-rose-500/10 rounded-md transition-colors cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  );
+                })()}
               </div>
             ))}
           </div>
@@ -1019,64 +1146,124 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
               </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                {activeSubareaNode.lessonTopics.map((topic) => (
-                  <div
-                    key={topic.key}
-                    className="group relative bg-[#121216] border border-zinc-800 rounded-xl hover:border-red-500/60 hover:bg-[#171214] transition-colors flex flex-col"
-                  >
-                    <button
-                      type="button"
-                      onClick={() => goToLessonTopic(topic.key, topic.totalQuestions > 0)}
-                      className="flex-1 text-left p-5 flex flex-col justify-between gap-4 cursor-pointer"
+                {activeSubareaNode.lessonTopics.map((topic) => {
+                  const deletableInfo = collectDeletableItemsForBox({
+                    specialty: activeAreaNode.specialty,
+                    subareaName: activeSubareaNode.name,
+                    lessonTopicName: topic.name,
+                    questions,
+                    customTopics,
+                    currentUserId,
+                    isAdmin,
+                  });
+                  const canDeleteTopic =
+                    (topic.isCustom &&
+                      (deletableInfo.matchingBoxIds.length > 0 ||
+                        deletableInfo.deletableQuestions.length > 0)) ||
+                    deletableInfo.deletableQuestions.length > 0;
+
+                  return (
+                    <div
+                      key={topic.key}
+                      className="group relative bg-[#121216] border border-zinc-800 rounded-xl hover:border-red-500/60 hover:bg-[#171214] transition-colors flex flex-col"
                     >
-                      <div className="flex items-start justify-between gap-3 pr-6">
-                        <div className="flex items-start gap-2.5 min-w-0">
-                          <FolderOpen className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
-                          <h3 className="text-sm font-semibold text-zinc-50 group-hover:text-red-300 transition-colors leading-snug">
-                            {topic.name}
-                          </h3>
-                        </div>
-                        <ChevronRight className="w-4 h-4 text-zinc-500 group-hover:text-red-400 group-hover:translate-x-0.5 transition-all shrink-0 mt-0.5" />
-                      </div>
-
-                      <div className="pt-3 border-t border-zinc-800/80 flex items-center justify-between gap-2 text-xs">
-                        <span className="font-mono tabular-nums text-zinc-200 font-medium">
-                          {topic.totalQuestions}{' '}
-                          {topic.totalQuestions === 1 ? 'questão' : 'questões'}
-                        </span>
-                        {topic.answered > 0 ? (
-                          <span
-                            className={`font-mono tabular-nums font-semibold ${
-                              topic.accuracyPercent >= 80
-                                ? 'text-emerald-400'
-                                : topic.accuracyPercent >= 60
-                                  ? 'text-amber-400'
-                                  : 'text-rose-400'
-                            }`}
-                          >
-                            {topic.answered}/{topic.totalQuestions} · {topic.accuracyPercent}%
-                          </span>
-                        ) : (
-                          <span className="text-zinc-400 group-hover:text-red-400 transition-colors">
-                            {topic.totalQuestions > 0 ? 'Resolver tema' : 'Abrir caixa'}
-                          </span>
-                        )}
-                      </div>
-                    </button>
-
-                    {topic.isCustom && topic.customBoxId && topic.totalQuestions === 0 && (
                       <button
                         type="button"
-                        onClick={() => onDeleteTopicBox(topic.customBoxId!)}
-                        aria-label={`Excluir tema personalizado ${topic.name}`}
-                        title="Excluir tema personalizado"
-                        className="absolute top-3.5 right-3.5 p-1.5 text-zinc-500 hover:text-rose-400 hover:bg-rose-500/10 rounded-md transition-colors cursor-pointer"
+                        onClick={() => goToLessonTopic(topic.key, topic.totalQuestions > 0)}
+                        className="flex-1 text-left p-5 pb-3.5 flex flex-col justify-between gap-4 cursor-pointer"
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <div className="flex items-start justify-between gap-3 pr-8">
+                          <div className="flex items-start gap-2.5 min-w-0">
+                            <FolderOpen className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+                            <h3 className="text-sm font-semibold text-zinc-50 group-hover:text-red-300 transition-colors leading-snug">
+                              {topic.name}
+                            </h3>
+                          </div>
+                          <ChevronRight className="w-4 h-4 text-zinc-500 group-hover:text-red-400 group-hover:translate-x-0.5 transition-all shrink-0 mt-0.5" />
+                        </div>
+
+                        <div className="pt-3 border-t border-zinc-800/80 flex items-center justify-between gap-2 text-xs">
+                          <span className="font-mono tabular-nums text-zinc-200 font-medium">
+                            {topic.totalQuestions}{' '}
+                            {topic.totalQuestions === 1 ? 'questão' : 'questões'}
+                          </span>
+                          {topic.answered > 0 ? (
+                            <span
+                              className={`font-mono tabular-nums font-semibold ${
+                                topic.accuracyPercent >= 80
+                                  ? 'text-emerald-400'
+                                  : topic.accuracyPercent >= 60
+                                    ? 'text-amber-400'
+                                    : 'text-rose-400'
+                              }`}
+                            >
+                              {topic.answered}/{topic.totalQuestions} · {topic.accuracyPercent}%
+                            </span>
+                          ) : (
+                            <span className="text-zinc-400 group-hover:text-red-400 transition-colors">
+                              {topic.totalQuestions > 0 ? 'Resolver tema' : 'Abrir caixa'}
+                            </span>
+                          )}
+                        </div>
                       </button>
-                    )}
-                  </div>
-                ))}
+
+                      {topic.totalQuestions > 0 && (
+                        <div className="px-5 pb-3.5 flex items-center justify-between gap-2 border-t border-zinc-800/50 pt-2.5">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              goToLessonTopic(topic.key, false);
+                            }}
+                            className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-400 hover:text-zinc-100 transition-colors cursor-pointer"
+                          >
+                            <Pencil className="w-3 h-3" />
+                            <span>Gerenciar questões</span>
+                          </button>
+                          {canDeleteTopic && (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                openDeleteLessonDialog(
+                                  activeAreaNode.specialty,
+                                  activeSubareaNode.name,
+                                  topic.name,
+                                  topic.isCustom,
+                                );
+                              }}
+                              aria-label={`Excluir subtópico ${topic.name}`}
+                              className="inline-flex items-center gap-1 text-xs font-medium text-zinc-500 hover:text-rose-400 transition-colors cursor-pointer"
+                            >
+                              <Trash2 className="w-3 h-3" />
+                              <span>{topic.isCustom ? 'Excluir subtópico' : 'Limpar'}</span>
+                            </button>
+                          )}
+                        </div>
+                      )}
+
+                      {topic.totalQuestions === 0 && canDeleteTopic && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            openDeleteLessonDialog(
+                              activeAreaNode.specialty,
+                              activeSubareaNode.name,
+                              topic.name,
+                              topic.isCustom,
+                            );
+                          }}
+                          aria-label={`Excluir subtópico ${topic.name}`}
+                          title="Excluir subtópico"
+                          className="absolute top-3.5 right-3.5 p-1.5 text-zinc-500 hover:text-rose-400 hover:bg-rose-500/10 rounded-md transition-colors cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             )}
           </section>
@@ -1101,16 +1288,55 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                 </h2>
               </div>
 
-              <button
-                type="button"
-                onClick={() => onOpenNewQuestion('single', currentPrefill)}
-                className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-[#DC2626] rounded-lg hover:bg-[#B91C1C] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <FilePlus2 className="w-4 h-4" />
-                <span>
-                  {activeLessonNode ? 'Adicionar questão neste tema' : 'Adicionar questão'}
-                </span>
-              </button>
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                {activeLessonNode &&
+                  (() => {
+                    const deletableInfo = collectDeletableItemsForBox({
+                      specialty: activeAreaNode.specialty,
+                      subareaName: activeSubareaNode.name,
+                      lessonTopicName: activeLessonNode.name,
+                      questions,
+                      customTopics,
+                      currentUserId,
+                      isAdmin,
+                    });
+                    const canDeleteActiveLesson =
+                      (activeLessonNode.isCustom &&
+                        (deletableInfo.matchingBoxIds.length > 0 ||
+                          deletableInfo.deletableQuestions.length > 0)) ||
+                      deletableInfo.deletableQuestions.length > 0;
+                    if (!canDeleteActiveLesson) return null;
+                    return (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          openDeleteLessonDialog(
+                            activeAreaNode.specialty,
+                            activeSubareaNode.name,
+                            activeLessonNode.name,
+                            activeLessonNode.isCustom,
+                          )
+                        }
+                        className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-rose-300 bg-rose-500/10 border border-rose-500/30 rounded-lg hover:bg-rose-500/20 transition-colors whitespace-nowrap cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        <span>
+                          {activeLessonNode.isCustom ? 'Excluir subtópico' : 'Limpar questões'}
+                        </span>
+                      </button>
+                    );
+                  })()}
+                <button
+                  type="button"
+                  onClick={() => onOpenNewQuestion('single', currentPrefill)}
+                  className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-[#DC2626] rounded-lg hover:bg-[#B91C1C] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <FilePlus2 className="w-4 h-4" />
+                  <span>
+                    {activeLessonNode ? 'Adicionar questão neste tema' : 'Adicionar questão'}
+                  </span>
+                </button>
+              </div>
             </div>
           )}
 
@@ -1353,42 +1579,81 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                     const subareaLabel = resolveQuestionSubarea(q);
                     const lessonLabel = resolveQuestionLessonTopic(q);
 
+                    const canManage = canUserManageQuestion(q, currentUserId, isAdmin);
+                    const isConfirmingRow = confirmDeleteId === q.id;
+
                     return (
-                      <li key={q.id}>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            handleSelectQuestion(q.id);
-                            setFocusOpenedFromCard(false);
-                            setFocusSolverOpen(true);
-                          }}
-                          className={`w-full text-left px-4 py-3.5 transition-colors cursor-pointer ${
-                            isSelected ? 'bg-red-600/12' : 'hover:bg-zinc-900/70'
-                          }`}
-                        >
-                          <div className="flex items-center justify-between gap-2 text-xs text-zinc-400">
-                            <span className={`truncate font-medium ${isSelected ? 'text-red-300' : 'text-zinc-200'}`}>
-                              {idx + 1}. {q.institution} · {q.year}
-                            </span>
-                            <span className="shrink-0 font-medium">
-                              {attempt ? (
-                                attempt.isCorrect ? (
-                                  <span className="text-emerald-400">Acerto</span>
+                      <li key={q.id} className={isSelected ? 'bg-red-600/12' : 'hover:bg-zinc-900/70'}>
+                        <div className="flex items-start gap-1 pr-2">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              handleSelectQuestion(q.id);
+                            }}
+                            className="flex-1 min-w-0 text-left px-4 py-3.5 transition-colors cursor-pointer"
+                          >
+                            <div className="flex items-center justify-between gap-2 text-xs text-zinc-400">
+                              <span className={`truncate font-medium ${isSelected ? 'text-red-300' : 'text-zinc-200'}`}>
+                                {idx + 1}. {q.institution} · {q.year}
+                              </span>
+                              <span className="shrink-0 font-medium">
+                                {attempt ? (
+                                  attempt.isCorrect ? (
+                                    <span className="text-emerald-400">Acerto</span>
+                                  ) : (
+                                    <span className="text-rose-400">Erro</span>
+                                  )
                                 ) : (
-                                  <span className="text-rose-400">Erro</span>
-                                )
-                              ) : (
-                                <span className="text-zinc-500">Pendente</span>
-                              )}
-                            </span>
+                                  <span className="text-zinc-500">Pendente</span>
+                                )}
+                              </span>
+                            </div>
+                            <div className="mt-1 text-xs text-zinc-500 truncate">
+                              {specMeta.shortLabel} · {subareaLabel} · {lessonLabel}
+                            </div>
+                            <p className="mt-1 text-xs text-zinc-300 line-clamp-2 leading-relaxed">
+                              {q.vignette}
+                            </p>
+                          </button>
+
+                          {canManage && (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleSelectQuestion(q.id);
+                                setConfirmDeleteId(isConfirmingRow ? null : q.id);
+                              }}
+                              aria-label={`Excluir questão ${idx + 1}`}
+                              title="Excluir questão"
+                              className="mt-3 p-1.5 text-zinc-500 hover:text-rose-400 hover:bg-rose-500/10 rounded-md transition-colors shrink-0 cursor-pointer"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                        </div>
+
+                        {isConfirmingRow && canManage && (
+                          <div className="px-4 pb-3 flex items-center justify-between gap-2 text-xs bg-rose-500/10 border-t border-rose-500/20 pt-2">
+                            <span className="text-rose-200 font-medium">Excluir esta questão?</span>
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              <button
+                                type="button"
+                                onClick={() => setConfirmDeleteId(null)}
+                                className="px-2 py-1 text-zinc-300 bg-[#18181D] border border-zinc-700 rounded hover:bg-zinc-800 cursor-pointer"
+                              >
+                                Não
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleConfirmDelete(q.id)}
+                                className="px-2 py-1 font-semibold text-white bg-rose-600 rounded hover:bg-rose-500 cursor-pointer"
+                              >
+                                Excluir
+                              </button>
+                            </div>
                           </div>
-                          <div className="mt-1 text-xs text-zinc-500 truncate">
-                            {specMeta.shortLabel} · {subareaLabel} · {lessonLabel}
-                          </div>
-                          <p className="mt-1 text-xs text-zinc-300 line-clamp-2 leading-relaxed">
-                            {q.vignette}
-                          </p>
-                        </button>
+                        )}
                       </li>
                     );
                   })}
@@ -1469,25 +1734,39 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                         <Bookmark className="w-3.5 h-3.5" />
                         <span>{activeAttempt?.flagged ? 'Marcada' : 'Marcar'}</span>
                       </button>
-                      {canUserManageQuestion(activeQuestion, currentUserId, isAdmin) && (
+                      {canUserManageQuestion(activeQuestion, currentUserId, isAdmin) ? (
                         <>
                           <button
                             type="button"
                             onClick={() => onEditQuestion(activeQuestion)}
                             aria-label="Editar questão"
-                            className="p-2 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 rounded-lg transition-colors cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-zinc-300 bg-[#18181D] border border-zinc-700 hover:text-zinc-100 hover:bg-zinc-800 rounded-lg transition-colors cursor-pointer"
                           >
-                            <Pencil className="w-4 h-4" />
+                            <Pencil className="w-3.5 h-3.5" />
+                            <span className="hidden sm:inline">Editar</span>
                           </button>
                           <button
                             type="button"
                             onClick={() => setConfirmDeleteId(activeQuestion.id)}
                             aria-label="Excluir questão"
-                            className="p-2 text-zinc-400 hover:text-rose-400 hover:bg-rose-500/10 rounded-lg transition-colors cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-rose-300 bg-rose-500/10 border border-rose-500/30 hover:bg-rose-500/20 rounded-lg transition-colors cursor-pointer"
                           >
-                            <Trash2 className="w-4 h-4" />
+                            <Trash2 className="w-3.5 h-3.5" />
+                            <span className="hidden sm:inline">Excluir</span>
                           </button>
                         </>
+                      ) : (
+                        !currentUserId &&
+                        activeQuestion.isShared &&
+                        onRequestAuth && (
+                          <button
+                            type="button"
+                            onClick={onRequestAuth}
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-amber-300 bg-amber-500/10 border border-amber-500/30 hover:bg-amber-500/20 rounded-lg transition-colors cursor-pointer"
+                          >
+                            <span>Entrar para gerenciar</span>
+                          </button>
+                        )
                       )}
                     </div>
                   </div>
@@ -1855,6 +2134,90 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
           }}
         />
       )}
+
+      {/* Confirmation Dialog for Deleting Subtopic / Subarea (+ its manageable questions) */}
+      {pendingBoxDelete &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="confirm-delete-box-title"
+            className="fixed inset-0 z-[100] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setPendingBoxDelete(null);
+            }}
+          >
+            <div className="bg-[#121216] border border-zinc-800 rounded-xl w-full max-w-md p-6 space-y-4">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <h3
+                    id="confirm-delete-box-title"
+                    className="text-base font-semibold text-zinc-50"
+                  >
+                    {pendingBoxDelete.kind === 'lesson'
+                      ? pendingBoxDelete.isCustom
+                        ? `Excluir subtópico "${pendingBoxDelete.title}"?`
+                        : `Limpar questões de "${pendingBoxDelete.title}"?`
+                      : pendingBoxDelete.isCustom
+                        ? `Excluir subárea "${pendingBoxDelete.title}"?`
+                        : `Limpar questões de "${pendingBoxDelete.title}"?`}
+                  </h3>
+                  <p className="text-xs text-zinc-400 mt-1.5 leading-relaxed">
+                    {pendingBoxDelete.deletableQuestionIds.length > 0
+                      ? `Esta ação apagará permanentemente ${pendingBoxDelete.deletableQuestionIds.length} ${
+                          pendingBoxDelete.deletableQuestionIds.length === 1
+                            ? 'questão cadastrada'
+                            : 'questões cadastradas'
+                        }${
+                          pendingBoxDelete.isCustom
+                            ? pendingBoxDelete.kind === 'lesson'
+                              ? ' e removerá este subtópico.'
+                              : ' e removerá esta subárea personalizada.'
+                            : '.'
+                        }`
+                      : pendingBoxDelete.kind === 'lesson'
+                        ? 'Este subtópico personalizado será removido da sua organização.'
+                        : 'Esta subárea personalizada e seus subtópicos vazios serão removidos.'}
+                  </p>
+                  {pendingBoxDelete.protectedCount > 0 && (
+                    <p className="text-xs text-amber-300 mt-2 leading-relaxed">
+                      {pendingBoxDelete.protectedCount}{' '}
+                      {pendingBoxDelete.protectedCount === 1
+                        ? 'questão publicada por outro usuário será mantida.'
+                        : 'questões publicadas por outros usuários serão mantidas.'}
+                    </p>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setPendingBoxDelete(null)}
+                  aria-label="Fechar confirmação"
+                  className="p-1.5 text-zinc-400 hover:text-zinc-100 rounded-lg cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="flex items-center justify-end gap-2.5 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setPendingBoxDelete(null)}
+                  className="px-3.5 py-2 text-xs font-medium text-zinc-300 bg-[#18181D] border border-zinc-700 rounded-lg hover:bg-zinc-800 transition-colors cursor-pointer"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="button"
+                  onClick={handleConfirmBoxDelete}
+                  className="px-4 py-2 text-xs font-semibold text-white bg-rose-600 rounded-lg hover:bg-rose-500 transition-colors cursor-pointer"
+                >
+                  Confirmar exclusão
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body,
+        )}
     </div>
   );
 };
