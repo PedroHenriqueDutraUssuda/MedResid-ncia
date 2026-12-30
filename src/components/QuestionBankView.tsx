@@ -37,6 +37,7 @@ import {
   SPECIALTIES,
   SPECIALTY_MAP,
   buildBankHierarchy,
+  canUserManageQuestion,
   filterQuestions,
   getAvailableInstitutions,
   getAvailableYears,
@@ -53,6 +54,9 @@ interface QuestionBankViewProps {
   customTopics: CustomTopicBox[];
   attempts: Record<string, QuestionAttempt>;
   initialSpecialtyFilter?: SpecialtyId | 'todas';
+  currentUserId?: string | null;
+  isAdmin?: boolean;
+  onRequestAuth?: () => void;
   onAnswerQuestion: (question: MedicalQuestion, selectedIndex: number) => void;
   onToggleFlag: (question: MedicalQuestion) => void;
   onOpenNewQuestion: (mode?: 'single' | 'import', prefill?: QuestionPrefillContext) => void;
@@ -90,6 +94,9 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
   customTopics,
   attempts,
   initialSpecialtyFilter = 'todas',
+  currentUserId = null,
+  isAdmin = false,
+  onRequestAuth,
   onAnswerQuestion,
   onToggleFlag,
   onOpenNewQuestion,
@@ -440,10 +447,22 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
           </h1>
           <p className="text-sm text-zinc-400 mt-1 tabular-nums">
             {browseMode === 'caixas'
-              ? 'Navegue por Grande Área, Subárea e Tema da Aula para organizar e resolver suas questões.'
+              ? 'Banco compartilhado: toda questão publicada fica disponível para todos os usuários. Seu desempenho e erros continuam individuais.'
               : questions.length === 0
-                ? 'Adicione suas próprias questões comentadas por especialidade, subárea, ano e instituição.'
-                : `Exibindo ${filteredQuestions.length} de ${questions.length} questões cadastradas.`}
+                ? 'Adicione questões comentadas por especialidade, subárea, ano e instituição para o banco compartilhado.'
+                : `Exibindo ${filteredQuestions.length} de ${questions.length} questões no banco compartilhado.`}
+            {!currentUserId && onRequestAuth && (
+              <>
+                {' '}
+                <button
+                  type="button"
+                  onClick={onRequestAuth}
+                  className="text-red-400 hover:text-red-300 underline font-medium cursor-pointer"
+                >
+                  Entre na sua conta para publicar para todos
+                </button>
+              </>
+            )}
           </p>
         </div>
 
@@ -1450,22 +1469,26 @@ export const QuestionBankView: React.FC<QuestionBankViewProps> = ({
                         <Bookmark className="w-3.5 h-3.5" />
                         <span>{activeAttempt?.flagged ? 'Marcada' : 'Marcar'}</span>
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => onEditQuestion(activeQuestion)}
-                        aria-label="Editar questão"
-                        className="p-2 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 rounded-lg transition-colors cursor-pointer"
-                      >
-                        <Pencil className="w-4 h-4" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setConfirmDeleteId(activeQuestion.id)}
-                        aria-label="Excluir questão"
-                        className="p-2 text-zinc-400 hover:text-rose-400 hover:bg-rose-500/10 rounded-lg transition-colors cursor-pointer"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
+                      {canUserManageQuestion(activeQuestion, currentUserId, isAdmin) && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => onEditQuestion(activeQuestion)}
+                            aria-label="Editar questão"
+                            className="p-2 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 rounded-lg transition-colors cursor-pointer"
+                          >
+                            <Pencil className="w-4 h-4" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteId(activeQuestion.id)}
+                            aria-label="Excluir questão"
+                            className="p-2 text-zinc-400 hover:text-rose-400 hover:bg-rose-500/10 rounded-lg transition-colors cursor-pointer"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </>
+                      )}
                     </div>
                   </div>
 

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import {
   AlertCircle,
@@ -46,6 +46,8 @@ import {
   formatDurationMMSS,
   formatStudyDurationPtBr,
   getLocalDateString,
+  getUnpublishedLocalQuestions,
+  mergeSharedAndLocalQuestions,
   validateStudySessionInput,
   type QuestionDraftInput,
 } from './utils/studyEngine';
@@ -60,6 +62,7 @@ import {
   deleteFlashcardFromFirestore,
   deleteNoteFromFirestore,
   deleteQuestionFromFirestore,
+  deleteSharedQuestionFromFirestore,
   deleteStudySessionFromFirestore,
   deleteStudyTaskFromFirestore,
   deleteTopicBoxFromFirestore,
@@ -69,11 +72,12 @@ import {
   saveFlashcardToFirestore,
   saveLocalWorkspace,
   saveNoteToFirestore,
-  saveQuestionToFirestore,
+  saveSharedQuestionToFirestore,
   saveSimuladoToFirestore,
   saveStudySessionToFirestore,
   saveStudyTaskToFirestore,
   saveTopicBoxToFirestore,
+  subscribeToSharedQuestions,
   updateUserProfileDoc,
   type LocalWorkspaceState,
 } from './lib/studyStorage';
@@ -178,10 +182,33 @@ function MedResidenciaShell({ onLockSite }: { onLockSite: () => void }) {
     throw syncError;
   }
 
+  const workspaceRef = useRef(workspace);
+  workspaceRef.current = workspace;
+  const sharedQuestionIdsRef = useRef<Set<string>>(new Set());
+
+  const isAdmin = Boolean(user?.email === 'dur.uss.ph95@gmail.com' && user?.emailVerified);
+
   // Persist locally whenever workspace changes
   useEffect(() => {
     saveLocalWorkspace(workspace);
   }, [workspace]);
+
+  // Real-time subscription to globally shared questions (visible to ALL users)
+  useEffect(() => {
+    const unsubscribe = subscribeToSharedQuestions(
+      (sharedQuestions) => {
+        sharedQuestionIdsRef.current = new Set(sharedQuestions.map((q) => q.id));
+        setWorkspace((prev) => ({
+          ...prev,
+          questions: mergeSharedAndLocalQuestions(sharedQuestions, prev.questions),
+        }));
+      },
+      (err) => {
+        console.error('Shared questions listener error:', err);
+      },
+    );
+    return unsubscribe;
+  }, []);
 
   // Listen to Firebase Auth state & load user's cloud records
   useEffect(() => {
@@ -193,31 +220,72 @@ function MedResidenciaShell({ onLockSite }: { onLockSite: () => void }) {
         try {
           const remote = await fetchUserWorkspaceFromFirestore(
             firebaseUser.uid,
-            workspace.profile,
+            workspaceRef.current.profile,
           );
-          setWorkspace((prev) => ({
-            profile: remote.profile ?? prev.profile,
-            questions: remote.questions && remote.questions.length > 0 ? remote.questions : prev.questions,
-            customTopics:
-              remote.customTopics && remote.customTopics.length > 0
-                ? remote.customTopics
-                : prev.customTopics,
-            attempts: remote.attempts && Object.keys(remote.attempts).length > 0 ? remote.attempts : prev.attempts,
-            questionActivityDates: prev.questionActivityDates,
-            activityLog: prev.activityLog,
-            flashcards: remote.flashcards ?? prev.flashcards,
-            simulados: remote.simulados && remote.simulados.length > 0 ? remote.simulados : prev.simulados,
-            notes: remote.notes ?? prev.notes,
-            tasks: remote.tasks ?? prev.tasks,
-            studySessions: remote.studySessions ?? prev.studySessions,
-          }));
+
+          // Auto-publish any legacy private questions or unpublished local drafts to /sharedQuestions
+          const currentSharedIds = new Set(sharedQuestionIdsRef.current);
+          const legacyPrivate = (remote.questions ?? []).filter((q) => !currentSharedIds.has(q.id));
+          const localDrafts = getUnpublishedLocalQuestions(
+            workspaceRef.current.questions,
+            currentSharedIds,
+          );
+          const seenToPublish = new Set<string>();
+          const toPublish: MedicalQuestion[] = [];
+          for (const q of [...legacyPrivate, ...localDrafts]) {
+            if (seenToPublish.has(q.id)) continue;
+            seenToPublish.add(q.id);
+            toPublish.push(q);
+          }
+
+          if (toPublish.length > 0) {
+            await Promise.all(
+              toPublish.map((q) =>
+                saveSharedQuestionToFirestore(firebaseUser.uid, q, true).catch(() => {}),
+              ),
+            );
+          }
+
+          setWorkspace((prev) => {
+            const publishedMap = new Map(
+              toPublish.map((q) => [
+                q.id,
+                { ...q, ownerId: firebaseUser.uid, isShared: true } as MedicalQuestion,
+              ]),
+            );
+            const updatedQuestions = prev.questions.map((q) => publishedMap.get(q.id) ?? q);
+            for (const q of publishedMap.values()) {
+              if (!updatedQuestions.some((item) => item.id === q.id)) {
+                updatedQuestions.unshift(q);
+              }
+            }
+            return {
+              profile: remote.profile ?? prev.profile,
+              questions: updatedQuestions,
+              customTopics:
+                remote.customTopics && remote.customTopics.length > 0
+                  ? remote.customTopics
+                  : prev.customTopics,
+              attempts:
+                remote.attempts && Object.keys(remote.attempts).length > 0
+                  ? remote.attempts
+                  : prev.attempts,
+              questionActivityDates: prev.questionActivityDates,
+              activityLog: prev.activityLog,
+              flashcards: remote.flashcards ?? prev.flashcards,
+              simulados:
+                remote.simulados && remote.simulados.length > 0 ? remote.simulados : prev.simulados,
+              notes: remote.notes ?? prev.notes,
+              tasks: remote.tasks ?? prev.tasks,
+              studySessions: remote.studySessions ?? prev.studySessions,
+            };
+          });
         } catch (err) {
           setSyncError(err instanceof Error ? err : new Error(String(err)));
         }
       }
     });
     return unsubscribe;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // =========================================================================
@@ -504,6 +572,9 @@ function MedResidenciaShell({ onLockSite }: { onLockSite: () => void }) {
   const handleSaveSingleQuestion = (draft: QuestionDraftInput, existingId?: string) => {
     const isNew = !existingId;
     const id = existingId ?? `q-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    const existingQuestion = existingId
+      ? workspace.questions.find((q) => q.id === existingId)
+      : undefined;
     const question: MedicalQuestion = {
       id,
       institution: draft.institution,
@@ -517,6 +588,8 @@ function MedResidenciaShell({ onLockSite }: { onLockSite: () => void }) {
       optionComments: draft.optionComments,
       correctIndex: draft.correctIndex,
       keyTakeaway: draft.keyTakeaway,
+      ownerId: existingQuestion?.ownerId ?? user?.uid,
+      isShared: Boolean(user || existingQuestion?.isShared),
     };
 
     setWorkspace((prev) => ({
@@ -527,7 +600,7 @@ function MedResidenciaShell({ onLockSite }: { onLockSite: () => void }) {
     }));
 
     if (user) {
-      void saveQuestionToFirestore(user.uid, question, isNew).catch((err) =>
+      void saveSharedQuestionToFirestore(user.uid, question, isNew).catch((err) =>
         setSyncError(err instanceof Error ? err : new Error(String(err))),
       );
     }
@@ -536,7 +609,7 @@ function MedResidenciaShell({ onLockSite }: { onLockSite: () => void }) {
   const handleImportQuestionsBatch = (drafts: QuestionDraftInput[]) => {
     const baseTs = Date.now();
     const newQuestions: MedicalQuestion[] = drafts.map((draft, idx) => ({
-      id: `q-${baseTs}-${idx}`,
+      id: `q-${baseTs}-${idx}-${Math.random().toString(36).slice(2, 5)}`,
       institution: draft.institution,
       year: draft.year,
       specialty: draft.specialty,
@@ -548,6 +621,8 @@ function MedResidenciaShell({ onLockSite }: { onLockSite: () => void }) {
       optionComments: draft.optionComments,
       correctIndex: draft.correctIndex,
       keyTakeaway: draft.keyTakeaway,
+      ownerId: user?.uid,
+      isShared: Boolean(user),
     }));
 
     setWorkspace((prev) => ({
@@ -557,7 +632,7 @@ function MedResidenciaShell({ onLockSite }: { onLockSite: () => void }) {
 
     if (user) {
       for (const q of newQuestions) {
-        void saveQuestionToFirestore(user.uid, q, true).catch((err) =>
+        void saveSharedQuestionToFirestore(user.uid, q, true).catch((err) =>
           setSyncError(err instanceof Error ? err : new Error(String(err))),
         );
       }
@@ -565,6 +640,7 @@ function MedResidenciaShell({ onLockSite }: { onLockSite: () => void }) {
   };
 
   const handleDeleteQuestion = (questionId: string) => {
+    const target = workspace.questions.find((q) => q.id === questionId);
     setWorkspace((prev) => {
       const nextAttempts = { ...prev.attempts };
       delete nextAttempts[questionId];
@@ -574,10 +650,11 @@ function MedResidenciaShell({ onLockSite }: { onLockSite: () => void }) {
         attempts: nextAttempts,
       };
     });
-    if (user) {
-      void deleteQuestionFromFirestore(user.uid, questionId).catch((err) =>
+    if (user && target?.isShared) {
+      void deleteSharedQuestionFromFirestore(questionId).catch((err) =>
         setSyncError(err instanceof Error ? err : new Error(String(err))),
       );
+      void deleteQuestionFromFirestore(user.uid, questionId).catch(() => {});
     }
   };
 
@@ -980,7 +1057,7 @@ function MedResidenciaShell({ onLockSite }: { onLockSite: () => void }) {
     if (user) {
       void updateUserProfileDoc(user.uid, nextWorkspace.profile).catch(() => {});
       for (const q of nextWorkspace.questions) {
-        void saveQuestionToFirestore(user.uid, q, true).catch(() => {});
+        void saveSharedQuestionToFirestore(user.uid, q, true).catch(() => {});
       }
       for (const b of nextWorkspace.customTopics) {
         void saveTopicBoxToFirestore(user.uid, b).catch(() => {});
@@ -1381,6 +1458,9 @@ function MedResidenciaShell({ onLockSite }: { onLockSite: () => void }) {
               customTopics={workspace.customTopics}
               attempts={workspace.attempts}
               initialSpecialtyFilter={bankSpecialtyFilter}
+              currentUserId={user?.uid ?? null}
+              isAdmin={isAdmin}
+              onRequestAuth={() => handleOpenAuthModal('login')}
               onAnswerQuestion={handleAnswerQuestion}
               onToggleFlag={handleToggleFlag}
               onOpenNewQuestion={handleOpenNewQuestion}
@@ -1488,6 +1568,11 @@ function MedResidenciaShell({ onLockSite }: { onLockSite: () => void }) {
         prefill={questionPrefill}
         existingQuestions={workspace.questions}
         customTopics={workspace.customTopics}
+        isAuthenticated={Boolean(user)}
+        onRequestAuth={() => {
+          setQuestionModalOpen(false);
+          handleOpenAuthModal('login');
+        }}
         onClose={() => setQuestionModalOpen(false)}
         onSaveSingle={handleSaveSingleQuestion}
         onImportBatch={handleImportQuestionsBatch}

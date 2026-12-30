@@ -46,6 +46,8 @@ interface QuestionEditorModalProps {
   prefill?: QuestionPrefillContext | null;
   existingQuestions?: MedicalQuestion[];
   customTopics?: CustomTopicBox[];
+  isAuthenticated?: boolean;
+  onRequestAuth?: () => void;
   onClose: () => void;
   onSaveSingle: (draft: QuestionDraftInput, existingId?: string) => void;
   onImportBatch: (drafts: QuestionDraftInput[]) => void;
@@ -95,6 +97,8 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
   prefill = null,
   existingQuestions = [],
   customTopics = [],
+  isAuthenticated = false,
+  onRequestAuth,
   onClose,
   onSaveSingle,
   onImportBatch,
@@ -429,6 +433,32 @@ export const QuestionEditorModal: React.FC<QuestionEditorModalProps> = ({
             </div>
           </div>
         )}
+
+        {/* Shared Global Bank Notice */}
+        <div className="px-6 pt-3 shrink-0">
+          {isAuthenticated ? (
+            <div className="px-3.5 py-2 rounded-lg bg-emerald-500/10 border border-emerald-500/25 text-xs text-emerald-300">
+              {mode === 'import'
+                ? 'As questões importadas serão salvas no Banco Compartilhado e ficarão visíveis para todos os usuários do site.'
+                : 'Esta questão será salva no Banco Compartilhado e ficará visível para todos os usuários do site.'}
+            </div>
+          ) : (
+            <div className="px-3.5 py-2 rounded-lg bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200 flex flex-wrap items-center justify-between gap-2">
+              <span>
+                Entre na sua conta para publicar no Banco Compartilhado (visível para todos). Sem login, a questão fica salva neste navegador até você entrar.
+              </span>
+              {onRequestAuth && (
+                <button
+                  type="button"
+                  onClick={onRequestAuth}
+                  className="px-2.5 py-1 text-xs font-semibold text-white bg-[#DC2626] rounded-md hover:bg-[#B91C1C] transition-colors shrink-0 cursor-pointer"
+                >
+                  Entrar agora
+                </button>
+              )}
+            </div>
+          )}
+        </div>
 
         {/* Body */}
         <div className="p-6 overflow-y-auto flex-1">

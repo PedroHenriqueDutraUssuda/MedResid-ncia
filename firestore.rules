@@ -17,6 +17,12 @@ service cloud.firestore {
       return isSignedIn() && request.auth.token.firebase.sign_in_provider != 'anonymous';
     }
 
+    function isAdmin() {
+      return isAuthenticatedAccount()
+        && request.auth.token.email == 'dur.uss.ph95@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
     function isOwner(userId) {
       return isSignedIn() && request.auth.uid == userId;
     }
@@ -101,6 +107,44 @@ service cloud.firestore {
         && data.targetExam is string && data.targetExam.size() >= 1 && data.targetExam.size() <= 60
         && data.dailyQuestionGoal is number && data.dailyQuestionGoal >= 5 && data.dailyQuestionGoal <= 200
         && isValidDateStr(data.examDate)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSharedQuestion(data) {
+      return data.keys().hasAll([
+          'ownerId', 'visibility', 'institution', 'year', 'specialty', 'subarea', 'subtopic', 'difficulty',
+          'vignette', 'options', 'optionComments', 'correctIndex', 'keyTakeaway',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'visibility', 'institution', 'year', 'specialty', 'subarea', 'subtopic', 'difficulty',
+          'vignette', 'options', 'optionComments', 'correctIndex', 'keyTakeaway',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.visibility == 'public'
+        && data.institution is string && data.institution.size() >= 2 && data.institution.size() <= 80
+        && data.year is number && data.year >= 1990 && data.year <= 2035
+        && isValidSpecialty(data.specialty)
+        && data.subarea is string && data.subarea.size() >= 2 && data.subarea.size() <= 80
+        && data.subtopic is string && data.subtopic.size() >= 2 && data.subtopic.size() <= 100
+        && isValidDifficulty(data.difficulty)
+        && data.vignette is string && data.vignette.size() >= 10 && data.vignette.size() <= 4000
+        && data.options is list && data.options.size() >= 4 && data.options.size() <= 5
+        && data.options[0] is string && data.options[0].size() >= 1 && data.options[0].size() <= 600
+        && data.options[1] is string && data.options[1].size() >= 1 && data.options[1].size() <= 600
+        && data.options[2] is string && data.options[2].size() >= 1 && data.options[2].size() <= 600
+        && data.options[3] is string && data.options[3].size() >= 1 && data.options[3].size() <= 600
+        && (data.options.size() == 4 || (data.options[4] is string && data.options[4].size() >= 1 && data.options[4].size() <= 600))
+        && data.optionComments is list && data.optionComments.size() == data.options.size()
+        && data.optionComments[0] is string && data.optionComments[0].size() >= 3 && data.optionComments[0].size() <= 1200
+        && data.optionComments[1] is string && data.optionComments[1].size() >= 3 && data.optionComments[1].size() <= 1200
+        && data.optionComments[2] is string && data.optionComments[2].size() >= 3 && data.optionComments[2].size() <= 1200
+        && data.optionComments[3] is string && data.optionComments[3].size() >= 3 && data.optionComments[3].size() <= 1200
+        && (data.optionComments.size() == 4 || (data.optionComments[4] is string && data.optionComments[4].size() >= 3 && data.optionComments[4].size() <= 1200))
+        && data.correctIndex is number && data.correctIndex >= 0 && data.correctIndex < data.options.size()
+        && data.keyTakeaway is string && data.keyTakeaway.size() <= 500
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
     }
@@ -301,6 +345,33 @@ service cloud.firestore {
     }
 
     // ======================== COLLECTION RULES ========================
+
+    // 0. Global Shared Medical Question Bank (readable by all users; zero PII)
+    match /sharedQuestions/{questionId} {
+      allow get: if isValidId(questionId) && resource.data.visibility == 'public';
+      allow list: if resource.data.visibility == 'public';
+      allow create: if isAuthenticatedAccount()
+        && isValidId(questionId)
+        && isValidSharedQuestion(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAuthenticatedAccount()
+        && isValidId(questionId)
+        && isValidSharedQuestion(incoming())
+        && (existing().ownerId == request.auth.uid || isAdmin())
+        && incoming().ownerId == existing().ownerId
+        && incoming().visibility == existing().visibility
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'institution', 'year', 'specialty', 'subarea', 'subtopic', 'difficulty',
+          'vignette', 'options', 'optionComments', 'correctIndex', 'keyTakeaway', 'updatedAt'
+        ]);
+      allow delete: if isAuthenticatedAccount()
+        && isValidId(questionId)
+        && (existing().ownerId == request.auth.uid || isAdmin());
+    }
 
     // 1. User Study Profile (Master Parent Document)
     match /users/{userId} {

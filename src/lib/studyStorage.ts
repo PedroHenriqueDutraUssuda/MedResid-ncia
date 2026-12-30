@@ -5,6 +5,7 @@ import {
   getDoc,
   getDocs,
   limit,
+  onSnapshot,
   query,
   serverTimestamp,
   setDoc,
@@ -526,6 +527,152 @@ export async function deleteQuestionFromFirestore(uid: string, questionId: strin
   const path = `users/${uid}/questions/${questionId}`;
   try {
     await deleteDoc(doc(db, 'users', uid, 'questions', questionId));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
+function sanitizeSharedQuestionFields(question: MedicalQuestion) {
+  const safeSubarea = resolveQuestionSubarea(question).trim() || 'Geral';
+  const rawOptions = Array.isArray(question.options) ? question.options : [];
+  const boundedOptions = rawOptions
+    .slice(0, 5)
+    .map((opt, idx) => {
+      const cleaned = String(opt ?? '').trim();
+      return (cleaned.length >= 1 ? cleaned : `Alternativa ${idx + 1}`).slice(0, 600);
+    });
+  while (boundedOptions.length < 4) {
+    boundedOptions.push(`Alternativa ${boundedOptions.length + 1}`);
+  }
+
+  const rawComments = Array.isArray(question.optionComments) ? question.optionComments : [];
+  const boundedComments = boundedOptions.map((_, idx) => {
+    const cleaned = String(rawComments[idx] ?? '').trim();
+    return (cleaned.length >= 3 ? cleaned : 'Sem comentário cadastrado.').slice(0, 1200);
+  });
+
+  const safeInstitution = (question.institution.trim().length >= 2
+    ? question.institution.trim()
+    : 'Banco Próprio'
+  ).slice(0, 80);
+  const safeSubtopic = (question.subtopic.trim().length >= 2
+    ? question.subtopic.trim()
+    : 'Revisão Geral'
+  ).slice(0, 100);
+  const safeVignette = (question.vignette.trim().length >= 10
+    ? question.vignette.trim()
+    : `${question.vignette.trim()} (enunciado clínico)`.trim()
+  ).slice(0, 4000);
+  const safeYear = Math.min(2035, Math.max(1990, Math.round(Number(question.year) || 2025)));
+  const safeCorrectIndex = Math.min(
+    boundedOptions.length - 1,
+    Math.max(0, Math.round(Number(question.correctIndex) || 0)),
+  );
+
+  return {
+    institution: safeInstitution,
+    year: safeYear,
+    specialty: question.specialty,
+    subarea: (safeSubarea.length >= 2 ? safeSubarea : 'Geral').slice(0, 80),
+    subtopic: safeSubtopic,
+    difficulty: question.difficulty,
+    vignette: safeVignette,
+    options: boundedOptions,
+    optionComments: boundedComments,
+    correctIndex: safeCorrectIndex,
+    keyTakeaway: String(question.keyTakeaway ?? '').trim().slice(0, 500),
+  };
+}
+
+export function subscribeToSharedQuestions(
+  onUpdate: (questions: MedicalQuestion[]) => void,
+  onError?: (error: Error) => void,
+): () => void {
+  const path = 'sharedQuestions';
+  const liveQuery = query(
+    collection(db, path),
+    where('visibility', '==', 'public'),
+    limit(500),
+  );
+
+  return onSnapshot(
+    liveQuery,
+    (snapshot) => {
+      const items = snapshot.docs.map((d) => {
+        const data = d.data();
+        const rawSubtopic = String(data.subtopic ?? '');
+        const rawSubarea = String(data.subarea ?? '');
+        const createdMs =
+          data.createdAt && typeof data.createdAt.toMillis === 'function'
+            ? Number(data.createdAt.toMillis())
+            : 0;
+        const question: MedicalQuestion = {
+          id: d.id,
+          institution: String(data.institution ?? ''),
+          year: Number(data.year ?? 2025),
+          specialty: data.specialty,
+          subarea: resolveQuestionSubarea({ subarea: rawSubarea, subtopic: rawSubtopic }),
+          subtopic: rawSubtopic,
+          difficulty: data.difficulty ?? 'media',
+          vignette: String(data.vignette ?? ''),
+          options: Array.isArray(data.options) ? data.options.map(String) : [],
+          optionComments: Array.isArray(data.optionComments) ? data.optionComments.map(String) : [],
+          correctIndex: Number(data.correctIndex ?? 0),
+          keyTakeaway: String(data.keyTakeaway ?? ''),
+          ownerId: typeof data.ownerId === 'string' ? data.ownerId : undefined,
+          isShared: true,
+        };
+        return { question, createdMs };
+      });
+
+      items.sort((a, b) => b.createdMs - a.createdMs || b.question.id.localeCompare(a.question.id));
+      onUpdate(items.map((item) => item.question));
+    },
+    (error) => {
+      try {
+        handleFirestoreError(error, OperationType.LIST, path);
+      } catch (wrapped) {
+        if (onError) {
+          onError(wrapped instanceof Error ? wrapped : new Error(String(wrapped)));
+        }
+      }
+    },
+  );
+}
+
+export async function saveSharedQuestionToFirestore(
+  uid: string,
+  question: MedicalQuestion,
+  isNew: boolean,
+): Promise<void> {
+  const path = `sharedQuestions/${question.id}`;
+  const ref = doc(db, 'sharedQuestions', question.id);
+  const sanitized = sanitizeSharedQuestionFields(question);
+  try {
+    const existsInCloud = !isNew && (await getDoc(ref)).exists();
+    if (!existsInCloud) {
+      await setDoc(ref, {
+        ownerId: uid,
+        visibility: 'public',
+        ...sanitized,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    } else {
+      await updateDoc(ref, {
+        ...sanitized,
+        updatedAt: serverTimestamp(),
+      });
+    }
+  } catch (error) {
+    handleFirestoreError(error, isNew ? OperationType.CREATE : OperationType.UPDATE, path);
+  }
+}
+
+export async function deleteSharedQuestionFromFirestore(questionId: string): Promise<void> {
+  const path = `sharedQuestions/${questionId}`;
+  try {
+    await deleteDoc(doc(db, 'sharedQuestions', questionId));
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, path);
   }

@@ -2607,4 +2607,54 @@ export function calculateDashboardStudyHours(
   return { todaySeconds, weekSeconds, monthSeconds };
 }
 
+/**
+ * Merges globally shared Firestore questions with local unpublished drafts.
+ * Shared questions are authoritative for any matching ID; local drafts not yet
+ * synced to /sharedQuestions are preserved without duplication.
+ */
+export function mergeSharedAndLocalQuestions(
+  sharedQuestions: MedicalQuestion[],
+  localQuestions: MedicalQuestion[],
+): MedicalQuestion[] {
+  const sharedById = new Map<string, MedicalQuestion>();
+  const merged: MedicalQuestion[] = [];
+
+  for (const q of sharedQuestions) {
+    const normalized: MedicalQuestion = { ...q, isShared: true };
+    if (!sharedById.has(q.id)) {
+      sharedById.set(q.id, normalized);
+      merged.push(normalized);
+    }
+  }
+
+  for (const localQ of localQuestions) {
+    if (sharedById.has(localQ.id)) continue;
+    // Keep only unpublished local drafts; previously-shared items absent from
+    // the latest snapshot were deleted remotely by their author/admin.
+    if (localQ.isShared) continue;
+    merged.push(localQ);
+  }
+
+  return merged;
+}
+
+export function canUserManageQuestion(
+  question: Pick<MedicalQuestion, 'ownerId' | 'isShared'>,
+  currentUserId: string | null,
+  isAdmin: boolean,
+): boolean {
+  if (!question.isShared) return true;
+  if (!currentUserId) return false;
+  if (isAdmin) return true;
+  return Boolean(question.ownerId && question.ownerId === currentUserId);
+}
+
+export function getUnpublishedLocalQuestions(
+  localQuestions: MedicalQuestion[],
+  sharedIds: ReadonlySet<string>,
+): MedicalQuestion[] {
+  return localQuestions.filter((q) => !q.isShared && !sharedIds.has(q.id));
+}
+
+
 

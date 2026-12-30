@@ -612,16 +612,115 @@
         "studyDate",
         "createdAt"
       ]
+    },
+    "SharedQuestion": {
+      "title": "SharedQuestion",
+      "description": "Globally shared medical residency question authored by a signed-in user and readable by all users accessing the site.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["public"]
+        },
+        "institution": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "year": {
+          "type": "number"
+        },
+        "specialty": {
+          "type": "string",
+          "enum": [
+            "clinica_medica",
+            "cirurgia_geral",
+            "ginecologia_obstetricia",
+            "pediatria",
+            "preventiva"
+          ]
+        },
+        "subarea": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "subtopic": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "difficulty": {
+          "type": "string",
+          "enum": ["baixa", "media", "alta"]
+        },
+        "vignette": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 4000
+        },
+        "options": {
+          "type": "array",
+          "description": "4 or 5 answer choice strings."
+        },
+        "optionComments": {
+          "type": "array",
+          "description": "Detailed comment explaining why each option is correct or incorrect."
+        },
+        "correctIndex": {
+          "type": "number"
+        },
+        "keyTakeaway": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "visibility",
+        "institution",
+        "year",
+        "specialty",
+        "subarea",
+        "subtopic",
+        "difficulty",
+        "vignette",
+        "options",
+        "optionComments",
+        "correctIndex",
+        "keyTakeaway",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
+    "/sharedQuestions/{questionId}": {
+      "schema": { "$ref": "#/entities/SharedQuestion" },
+      "description": "Global shared medical residency question bank visible to all users; authenticated users can publish, and only the author or admin can edit or delete."
+    },
     "/users/{userId}": {
       "schema": { "$ref": "#/entities/UserStudyProfile" },
       "description": "Owner-private study profile, exam target, and daily goal."
     },
     "/users/{userId}/questions/{questionId}": {
       "schema": { "$ref": "#/entities/CustomQuestion" },
-      "description": "User-added medical residency questions with per-option comments."
+      "description": "Legacy owner-private medical residency questions."
     },
     "/users/{userId}/topicBoxes/{boxId}": {
       "schema": { "$ref": "#/entities/TopicBox" },

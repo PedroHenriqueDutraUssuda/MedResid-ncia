@@ -53,6 +53,8 @@ export interface MedicalQuestion {
   optionComments: string[];
   correctIndex: number;
   keyTakeaway: string;
+  ownerId?: string;
+  isShared?: boolean;
 }
 
 export interface CustomTopicBox {

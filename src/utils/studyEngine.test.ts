@@ -17,6 +17,7 @@ import {
   calculateQuestionStreak,
   calculateSpecialtyStats,
   calculateWeeklyStudyProgress,
+  canUserManageQuestion,
   daysUntilDate,
   filterQuestions,
   formatDateLongPtBr,
@@ -29,6 +30,7 @@ import {
   getFlashcardSubareasForSpecialty,
   getLessonTopicsForSubarea,
   getSubareasForSpecialty,
+  getUnpublishedLocalQuestions,
   getWeakestSpecialty,
   getWeekBoundsForDate,
   gradeSimulado,
@@ -36,6 +38,7 @@ import {
   isQuestionMasteredError,
   isQuestionPendingError,
   isValidCalendarDateForYear,
+  mergeSharedAndLocalQuestions,
   parseImportedQuestionsJson,
   resolveFlashcardSubarea,
   validateAuthCredentials,
@@ -905,5 +908,68 @@ test('email/password auth validation enforces valid email, min password length, 
   // Password reset only requires valid email
   assert.equal(validateAuthCredentials({ mode: 'reset', email: 'medico@usp.br' }), null);
 });
+
+test('shared question bank merge preserves unpublished local drafts, removes remotely deleted shared items, and enforces author/admin permissions', () => {
+  const sharedQ1: MedicalQuestion = {
+    id: 'q-shared-1',
+    institution: 'USP-SP',
+    year: 2025,
+    specialty: 'clinica_medica',
+    subarea: 'Cardiologia',
+    subtopic: 'IAM',
+    difficulty: 'media',
+    vignette: 'Versão atualizada compartilhada da questão 1.',
+    options: ['A', 'B', 'C', 'D'],
+    optionComments: ['Com A', 'Com B', 'Com C', 'Com D'],
+    correctIndex: 1,
+    keyTakeaway: 'ICP primária.',
+    ownerId: 'user-A',
+    isShared: true,
+  };
+
+  const staleSharedLocalCopy: MedicalQuestion = {
+    ...sharedQ1,
+    vignette: 'Versão antiga local',
+  };
+
+  const deletedRemotely: MedicalQuestion = {
+    ...sharedQ1,
+    id: 'q-shared-deleted',
+    isShared: true,
+  };
+
+  const unpublishedDraft: MedicalQuestion = {
+    ...sharedQ1,
+    id: 'q-local-draft',
+    ownerId: undefined,
+    isShared: false,
+  };
+
+  const merged = mergeSharedAndLocalQuestions(
+    [sharedQ1],
+    [staleSharedLocalCopy, deletedRemotely, unpublishedDraft],
+  );
+  assert.equal(merged.length, 2);
+  assert.equal(merged[0].id, 'q-shared-1');
+  assert.equal(merged[0].vignette, 'Versão atualizada compartilhada da questão 1.');
+  assert.equal(merged[0].isShared, true);
+  assert.equal(merged[1].id, 'q-local-draft');
+  assert.equal(merged[1].isShared, false);
+
+  const unpublished = getUnpublishedLocalQuestions(merged, new Set(['q-shared-1']));
+  assert.deepEqual(
+    unpublished.map((q) => q.id),
+    ['q-local-draft'],
+  );
+
+  // Permissions: author & admin can manage shared questions; other users & guests cannot
+  assert.equal(canUserManageQuestion(sharedQ1, 'user-A', false), true);
+  assert.equal(canUserManageQuestion(sharedQ1, 'user-B', false), false);
+  assert.equal(canUserManageQuestion(sharedQ1, null, false), false);
+  assert.equal(canUserManageQuestion(sharedQ1, 'admin-uid', true), true);
+  // Local unpublished drafts are always manageable locally
+  assert.equal(canUserManageQuestion(unpublishedDraft, null, false), true);
+});
+
 
 
