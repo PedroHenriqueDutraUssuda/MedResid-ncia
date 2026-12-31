@@ -1,5 +1,7 @@
 import React, { useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
+  AlertTriangle,
   ArrowLeft,
   CheckCircle2,
   ChevronRight,
@@ -9,6 +11,7 @@ import {
   Layers,
   ListFilter,
   Plus,
+  RotateCcw,
   Trash2,
   Upload,
   X,
@@ -26,7 +29,11 @@ import {
   SPECIALTIES,
   SPECIALTY_MAP,
   buildFlashcardHierarchy,
+  buildHiddenFlashcardAreaKey,
+  buildHiddenFlashcardLessonKey,
+  buildHiddenFlashcardSubareaKey,
   calculateNextSM2Review,
+  collectDeletableFlashcardItems,
   formatIntervalLabel,
   getFlashcardLessonTopicsForSubarea,
   getFlashcardSubareasForSpecialty,
@@ -38,6 +45,38 @@ import {
   validateFlashcardInput,
   validateTopicBoxInput,
 } from '../utils/studyEngine';
+
+const HIDDEN_FLASHCARD_AREAS_STORAGE_KEY = 'ph_residencia_fc_hidden_areas_v1';
+
+function readHiddenFlashcardAreaKeys(): string[] {
+  try {
+    const raw = window.localStorage.getItem(HIDDEN_FLASHCARD_AREAS_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter((k): k is string => typeof k === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveHiddenFlashcardAreaKeys(keys: string[]): void {
+  try {
+    window.localStorage.setItem(HIDDEN_FLASHCARD_AREAS_STORAGE_KEY, JSON.stringify(keys));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+interface PendingAreaDeleteState {
+  kind: 'area' | 'subarea' | 'lesson';
+  specialty: SpecialtyId;
+  subareaName?: string;
+  lessonTopicName?: string;
+  title: string;
+  isCustom: boolean;
+  cardIds: string[];
+  boxIds: string[];
+}
 
 interface FlashcardsViewProps {
   flashcards: Flashcard[];
@@ -58,6 +97,7 @@ interface FlashcardsViewProps {
     lessonTopic: string;
   }) => void;
   onDeleteTopicBox: (boxId: string) => void;
+  onDeleteFlashcardAreaBatch?: (input: { cardIds: string[]; boxIds: string[] }) => void;
 }
 
 const RATINGS: { value: SM2Rating; label: string; toneClass: string }[] = [
@@ -78,6 +118,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
   onImportFlashcardsBatch,
   onCreateTopicBox,
   onDeleteTopicBox,
+  onDeleteFlashcardAreaBatch,
 }) => {
   const [browseMode, setBrowseMode] = useState<BrowseMode>('caixas');
   const [activeArea, setActiveArea] = useState<SpecialtyId | null>(null);
@@ -93,6 +134,12 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
   const [newBoxName, setNewBoxName] = useState('');
   const [newBoxError, setNewBoxError] = useState<string | null>(null);
 
+  // Area / Subarea / Topic deletion & hidden default areas state
+  const [hiddenAreaKeys, setHiddenAreaKeys] = useState<string[]>(() =>
+    readHiddenFlashcardAreaKeys(),
+  );
+  const [pendingDelete, setPendingDelete] = useState<PendingAreaDeleteState | null>(null);
+
   // Active recall & flashcard creation form state
   const [revealed, setRevealed] = useState(false);
   const [showForm, setShowForm] = useState(false);
@@ -106,9 +153,158 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
 
   const today = getLocalDateString();
 
+  const hiddenAreaKeySet = useMemo(() => new Set(hiddenAreaKeys), [hiddenAreaKeys]);
+
+  const updateHiddenAreaKeys = (updater: (prev: string[]) => string[]) => {
+    setHiddenAreaKeys((prev) => {
+      const next = Array.from(new Set(updater(prev)));
+      saveHiddenFlashcardAreaKeys(next);
+      return next;
+    });
+  };
+
+  const unhideKeysForTarget = (spec: SpecialtyId, subName?: string, lessonName?: string) => {
+    const keysToRemove = new Set<string>([buildHiddenFlashcardAreaKey(spec)]);
+    if (subName) keysToRemove.add(buildHiddenFlashcardSubareaKey(spec, subName));
+    if (subName && lessonName) {
+      keysToRemove.add(buildHiddenFlashcardLessonKey(spec, subName, lessonName));
+    }
+    updateHiddenAreaKeys((prev) => prev.filter((k) => !keysToRemove.has(k)));
+  };
+
+  const openDeleteAreaDialog = (spec: SpecialtyId, label: string) => {
+    const { matchingCardIds, matchingBoxIds } = collectDeletableFlashcardItems({
+      specialty: spec,
+      flashcards,
+      customTopics,
+    });
+    setPendingDelete({
+      kind: 'area',
+      specialty: spec,
+      title: label,
+      isCustom: false,
+      cardIds: matchingCardIds,
+      boxIds: matchingBoxIds,
+    });
+  };
+
+  const openDeleteSubareaDialog = (spec: SpecialtyId, subName: string, isCustom: boolean) => {
+    const { matchingCardIds, matchingBoxIds } = collectDeletableFlashcardItems({
+      specialty: spec,
+      subareaName: subName,
+      flashcards,
+      customTopics,
+    });
+    setPendingDelete({
+      kind: 'subarea',
+      specialty: spec,
+      subareaName: subName,
+      title: subName,
+      isCustom,
+      cardIds: matchingCardIds,
+      boxIds: matchingBoxIds,
+    });
+  };
+
+  const openDeleteLessonDialog = (
+    spec: SpecialtyId,
+    subName: string,
+    lessonName: string,
+    isCustom: boolean,
+  ) => {
+    const { matchingCardIds, matchingBoxIds } = collectDeletableFlashcardItems({
+      specialty: spec,
+      subareaName: subName,
+      lessonTopicName: lessonName,
+      flashcards,
+      customTopics,
+    });
+    setPendingDelete({
+      kind: 'lesson',
+      specialty: spec,
+      subareaName: subName,
+      lessonTopicName: lessonName,
+      title: lessonName,
+      isCustom,
+      cardIds: matchingCardIds,
+      boxIds: matchingBoxIds,
+    });
+  };
+
+  const handleConfirmDeleteArea = () => {
+    if (!pendingDelete) return;
+
+    if (onDeleteFlashcardAreaBatch) {
+      onDeleteFlashcardAreaBatch({
+        cardIds: pendingDelete.cardIds,
+        boxIds: pendingDelete.boxIds,
+      });
+    } else {
+      for (const cardId of pendingDelete.cardIds) onDeleteFlashcard(cardId);
+      for (const boxId of pendingDelete.boxIds) onDeleteTopicBox(boxId);
+    }
+
+    // Hide default curriculum area/subarea/topic so it disappears from Flashcards too
+    if (pendingDelete.kind === 'area') {
+      updateHiddenAreaKeys((prev) => [...prev, buildHiddenFlashcardAreaKey(pendingDelete.specialty)]);
+      if (activeArea === pendingDelete.specialty) {
+        setActiveArea(null);
+        setActiveSubareaKey(null);
+        setActiveLessonKey(null);
+        setViewingAllInSubarea(false);
+        setRevealed(false);
+      }
+    } else if (pendingDelete.kind === 'subarea' && pendingDelete.subareaName) {
+      if (!pendingDelete.isCustom) {
+        updateHiddenAreaKeys((prev) => [
+          ...prev,
+          buildHiddenFlashcardSubareaKey(pendingDelete.specialty, pendingDelete.subareaName!),
+        ]);
+      }
+      if (
+        activeSubareaNode &&
+        normalizeTopicKey(activeSubareaNode.name) === normalizeTopicKey(pendingDelete.subareaName)
+      ) {
+        setActiveSubareaKey(null);
+        setActiveLessonKey(null);
+        setViewingAllInSubarea(false);
+        setRevealed(false);
+      }
+    } else if (
+      pendingDelete.kind === 'lesson' &&
+      pendingDelete.subareaName &&
+      pendingDelete.lessonTopicName
+    ) {
+      if (!pendingDelete.isCustom) {
+        updateHiddenAreaKeys((prev) => [
+          ...prev,
+          buildHiddenFlashcardLessonKey(
+            pendingDelete.specialty,
+            pendingDelete.subareaName!,
+            pendingDelete.lessonTopicName!,
+          ),
+        ]);
+      }
+      if (
+        activeLessonNode &&
+        normalizeTopicKey(activeLessonNode.name) === normalizeTopicKey(pendingDelete.lessonTopicName)
+      ) {
+        setActiveLessonKey(null);
+        setViewingAllInSubarea(false);
+        setRevealed(false);
+      }
+    }
+
+    setPendingDelete(null);
+  };
+
+  const handleRestoreHiddenAreas = () => {
+    updateHiddenAreaKeys(() => []);
+  };
+
   const hierarchy = useMemo(
-    () => buildFlashcardHierarchy(flashcards, customTopics, today),
-    [flashcards, customTopics, today],
+    () => buildFlashcardHierarchy(flashcards, customTopics, today, hiddenAreaKeySet),
+    [flashcards, customTopics, today, hiddenAreaKeySet],
   );
 
   const totalDueAll = useMemo(
@@ -280,6 +476,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
         setNewBoxError('Essa subárea já existe dentro desta grande área.');
         return;
       }
+      unhideKeysForTarget(activeAreaNode.specialty, cleanName);
       onCreateTopicBox({
         specialty: activeAreaNode.specialty,
         subarea: cleanName,
@@ -303,6 +500,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
         setNewBoxError('Esse tema de aula já existe dentro desta subárea.');
         return;
       }
+      unhideKeysForTarget(activeAreaNode.specialty, activeSubareaNode.name, cleanName);
       onCreateTopicBox({
         specialty: activeAreaNode.specialty,
         subarea: activeSubareaNode.name,
@@ -328,6 +526,7 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
       setFormError(error);
       return;
     }
+    unhideKeysForTarget(specialty, subarea.trim(), topic.trim());
     onCreateFlashcard({
       front: front.trim(),
       back: back.trim(),
@@ -691,74 +890,122 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
                 Clique em uma das 5 grandes áreas para abrir suas subáreas e temas de aula.
               </p>
             </div>
-            <span className="text-xs font-mono tabular-nums text-slate-500 dark:text-zinc-500">
-              {flashcards.length} {flashcards.length === 1 ? 'flashcard' : 'flashcards'}
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {hierarchy.map((area) => {
-              const previewSubareas = area.subareas
-                .slice(0, 3)
-                .map((s) => s.name)
-                .join(', ');
-              const extraCount = Math.max(0, area.subareas.length - 3);
-
-              return (
+            <div className="flex flex-wrap items-center gap-2.5">
+              {hiddenAreaKeys.length > 0 && (
                 <button
-                  key={area.specialty}
                   type="button"
-                  onClick={() => goToArea(area.specialty)}
-                  className="group relative text-left bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800 rounded-xl p-5 hover:border-blue-500 dark:hover:border-red-500/60 hover:bg-blue-50/60 dark:hover:bg-[#171214] transition-colors flex flex-col justify-between gap-5 overflow-hidden cursor-pointer"
+                  onClick={handleRestoreHiddenAreas}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-blue-700 dark:text-red-300 bg-blue-50 dark:bg-red-600/10 border border-blue-200 dark:border-red-500/30 rounded-lg hover:bg-blue-100 dark:hover:bg-red-600/20 transition-colors cursor-pointer"
                 >
-                  <div
-                    aria-hidden="true"
-                    className="absolute inset-x-0 top-0 h-[2px] opacity-80 group-hover:opacity-100 transition-opacity"
-                    style={{ backgroundColor: area.accentColor }}
-                  />
-
-                  <div className="space-y-2.5">
-                    <div className="flex items-start justify-between gap-3">
-                      <h3 className="text-base font-semibold text-slate-900 dark:text-zinc-50 group-hover:text-blue-700 dark:group-hover:text-red-300 transition-colors leading-snug">
-                        {area.label}
-                      </h3>
-                      <ChevronRight className="w-4 h-4 text-slate-500 dark:text-zinc-500 group-hover:text-blue-600 dark:group-hover:text-red-400 group-hover:translate-x-0.5 transition-all shrink-0 mt-0.5" />
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-600 dark:text-zinc-400 font-mono tabular-nums">
-                      <span>{area.totalSubareas} subáreas</span>
-                      <span aria-hidden="true" className="text-slate-500 dark:text-zinc-600">·</span>
-                      <span>{area.totalLessonTopics} temas de aula</span>
-                    </div>
-
-                    <p className="text-xs text-slate-500 dark:text-zinc-500 leading-relaxed line-clamp-2">
-                      {previewSubareas}
-                      {extraCount > 0 ? ` +${extraCount}` : ''}
-                    </p>
-                  </div>
-
-                  <div className="pt-3 border-t border-slate-200 dark:border-zinc-800/80 flex items-center justify-between gap-2 text-xs">
-                    <span className="font-mono tabular-nums text-slate-800 dark:text-zinc-200 font-medium">
-                      {area.totalCards} {area.totalCards === 1 ? 'card' : 'cards'}
-                    </span>
-                    {area.dueCards > 0 ? (
-                      <span className="font-mono tabular-nums font-semibold text-blue-600 dark:text-red-400">
-                        {area.dueCards} para hoje
-                      </span>
-                    ) : area.totalCards > 0 ? (
-                      <span className="font-mono tabular-nums font-semibold text-emerald-700 dark:text-emerald-400">
-                        Em dia
-                      </span>
-                    ) : (
-                      <span className="text-blue-600 dark:text-red-400 font-medium group-hover:text-blue-700 dark:group-hover:text-red-300">
-                        Abrir subáreas
-                      </span>
-                    )}
-                  </div>
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>Restaurar áreas apagadas ({hiddenAreaKeys.length})</span>
                 </button>
-              );
-            })}
+              )}
+              <span className="text-xs font-mono tabular-nums text-slate-500 dark:text-zinc-500">
+                {flashcards.length} {flashcards.length === 1 ? 'flashcard' : 'flashcards'}
+              </span>
+            </div>
           </div>
+
+          {hierarchy.length === 0 ? (
+            <div className="bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800 rounded-xl p-8 text-center space-y-3">
+              <h3 className="text-sm font-semibold text-slate-900 dark:text-zinc-50">
+                Todas as áreas padrão foram removidas dos Flashcards
+              </h3>
+              <p className="text-xs text-slate-600 dark:text-zinc-400 max-w-md mx-auto">
+                Você pode restaurar as grandes áreas padrão a qualquer momento ou criar um novo flashcard.
+              </p>
+              <button
+                type="button"
+                onClick={handleRestoreHiddenAreas}
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-blue-600 dark:bg-[#DC2626] rounded-lg hover:bg-blue-700 dark:hover:bg-[#B91C1C] transition-colors cursor-pointer"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>Restaurar áreas padrão</span>
+              </button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {hierarchy.map((area) => {
+                const previewSubareas = area.subareas
+                  .slice(0, 3)
+                  .map((s) => s.name)
+                  .join(', ');
+                const extraCount = Math.max(0, area.subareas.length - 3);
+
+                return (
+                  <div
+                    key={area.specialty}
+                    className="group relative bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800 rounded-xl hover:border-blue-500 dark:hover:border-red-500/60 hover:bg-blue-50/60 dark:hover:bg-[#171214] transition-colors flex flex-col overflow-hidden"
+                  >
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-x-0 top-0 h-[2px] opacity-80 group-hover:opacity-100 transition-opacity"
+                      style={{ backgroundColor: area.accentColor }}
+                    />
+
+                    <button
+                      type="button"
+                      onClick={() => goToArea(area.specialty)}
+                      className="flex-1 text-left p-5 flex flex-col justify-between gap-5 cursor-pointer"
+                    >
+                      <div className="space-y-2.5 pr-8">
+                        <div className="flex items-start justify-between gap-3">
+                          <h3 className="text-base font-semibold text-slate-900 dark:text-zinc-50 group-hover:text-blue-700 dark:group-hover:text-red-300 transition-colors leading-snug">
+                            {area.label}
+                          </h3>
+                          <ChevronRight className="w-4 h-4 text-slate-500 dark:text-zinc-500 group-hover:text-blue-600 dark:group-hover:text-red-400 group-hover:translate-x-0.5 transition-all shrink-0 mt-0.5" />
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-600 dark:text-zinc-400 font-mono tabular-nums">
+                          <span>{area.totalSubareas} subáreas</span>
+                          <span aria-hidden="true" className="text-slate-500 dark:text-zinc-600">·</span>
+                          <span>{area.totalLessonTopics} temas de aula</span>
+                        </div>
+
+                        <p className="text-xs text-slate-500 dark:text-zinc-500 leading-relaxed line-clamp-2">
+                          {previewSubareas || 'Nenhuma subárea ativa'}
+                          {extraCount > 0 ? ` +${extraCount}` : ''}
+                        </p>
+                      </div>
+
+                      <div className="pt-3 border-t border-slate-200 dark:border-zinc-800/80 flex items-center justify-between gap-2 text-xs">
+                        <span className="font-mono tabular-nums text-slate-800 dark:text-zinc-200 font-medium">
+                          {area.totalCards} {area.totalCards === 1 ? 'card' : 'cards'}
+                        </span>
+                        {area.dueCards > 0 ? (
+                          <span className="font-mono tabular-nums font-semibold text-blue-600 dark:text-red-400">
+                            {area.dueCards} para hoje
+                          </span>
+                        ) : area.totalCards > 0 ? (
+                          <span className="font-mono tabular-nums font-semibold text-emerald-700 dark:text-emerald-400">
+                            Em dia
+                          </span>
+                        ) : (
+                          <span className="text-blue-600 dark:text-red-400 font-medium group-hover:text-blue-700 dark:group-hover:text-red-300">
+                            Abrir subáreas
+                          </span>
+                        )}
+                      </div>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        openDeleteAreaDialog(area.specialty, area.label);
+                      }}
+                      aria-label={`Apagar área ${area.label}`}
+                      title={`Apagar área ${area.label}`}
+                      className="absolute top-3.5 right-3.5 p-1.5 text-slate-500 dark:text-zinc-500 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 rounded-md transition-colors cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </section>
       )}
 
@@ -784,6 +1031,20 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
             </div>
 
             <div className="flex flex-wrap items-center gap-2 shrink-0">
+              {hiddenAreaKeys.some((k) => k.startsWith(`sub::${activeAreaNode.specialty}::`)) && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    updateHiddenAreaKeys((prev) =>
+                      prev.filter((k) => !k.startsWith(`sub::${activeAreaNode.specialty}::`)),
+                    )
+                  }
+                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-blue-700 dark:text-red-300 bg-blue-50 dark:bg-red-600/10 border border-blue-200 dark:border-red-500/30 rounded-lg hover:bg-blue-100 dark:hover:bg-red-600/20 transition-colors whitespace-nowrap cursor-pointer"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>Restaurar subáreas</span>
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => {
@@ -904,17 +1165,18 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
                   </div>
                 </button>
 
-                {sub.isCustom && sub.customBoxId && sub.totalCards === 0 && (
-                  <button
-                    type="button"
-                    onClick={() => onDeleteTopicBox(sub.customBoxId!)}
-                    aria-label={`Excluir subárea personalizada ${sub.name}`}
-                    title="Excluir subárea personalizada"
-                    className="absolute top-3.5 right-3.5 p-1.5 text-slate-500 dark:text-zinc-500 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 rounded-md transition-colors cursor-pointer"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                )}
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    openDeleteSubareaDialog(activeAreaNode.specialty, sub.name, sub.isCustom);
+                  }}
+                  aria-label={`Apagar subárea ${sub.name}`}
+                  title={`Apagar subárea ${sub.name}`}
+                  className="absolute top-3.5 right-3.5 p-1.5 text-slate-500 dark:text-zinc-500 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 rounded-md transition-colors cursor-pointer"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
               </div>
             ))}
           </div>
@@ -953,6 +1215,29 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
               </div>
 
               <div className="flex flex-wrap items-center gap-2 shrink-0">
+                {hiddenAreaKeys.some((k) =>
+                  k.startsWith(
+                    `les::${activeAreaNode.specialty}::${normalizeTopicKey(activeSubareaNode.name)}::`,
+                  ),
+                ) && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateHiddenAreaKeys((prev) =>
+                        prev.filter(
+                          (k) =>
+                            !k.startsWith(
+                              `les::${activeAreaNode.specialty}::${normalizeTopicKey(activeSubareaNode.name)}::`,
+                            ),
+                        ),
+                      )
+                    }
+                    className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-blue-700 dark:text-red-300 bg-blue-50 dark:bg-red-600/10 border border-blue-200 dark:border-red-500/30 rounded-lg hover:bg-blue-100 dark:hover:bg-red-600/20 transition-colors whitespace-nowrap cursor-pointer"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    <span>Restaurar temas</span>
+                  </button>
+                )}
                 {activeSubareaNode.totalCards > 0 && (
                   <button
                     type="button"
@@ -966,6 +1251,20 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
                     <span>Revisar todos ({activeSubareaNode.totalCards})</span>
                   </button>
                 )}
+                <button
+                  type="button"
+                  onClick={() =>
+                    openDeleteSubareaDialog(
+                      activeAreaNode.specialty,
+                      activeSubareaNode.name,
+                      activeSubareaNode.isCustom,
+                    )
+                  }
+                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/30 rounded-lg hover:bg-rose-100 dark:hover:bg-rose-500/20 transition-colors whitespace-nowrap cursor-pointer"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>Apagar subárea</span>
+                </button>
                 <button
                   type="button"
                   onClick={() => {
@@ -1110,17 +1409,23 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
                       </div>
                     </button>
 
-                    {lesson.isCustom && lesson.customBoxId && lesson.totalCards === 0 && (
-                      <button
-                        type="button"
-                        onClick={() => onDeleteTopicBox(lesson.customBoxId!)}
-                        aria-label={`Excluir tema personalizado ${lesson.name}`}
-                        title="Excluir tema personalizado"
-                        className="absolute top-3.5 right-3.5 p-1.5 text-slate-500 dark:text-zinc-500 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 rounded-md transition-colors cursor-pointer"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    )}
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        openDeleteLessonDialog(
+                          activeAreaNode.specialty,
+                          activeSubareaNode.name,
+                          lesson.name,
+                          lesson.isCustom,
+                        );
+                      }}
+                      aria-label={`Apagar tema ${lesson.name}`}
+                      title={`Apagar tema ${lesson.name}`}
+                      className="absolute top-3.5 right-3.5 p-1.5 text-slate-500 dark:text-zinc-500 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 rounded-md transition-colors cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
                   </div>
                 ))}
               </div>
@@ -1149,22 +1454,45 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
                 </h2>
               </div>
 
-              <button
-                type="button"
-                onClick={() =>
-                  openCreateForm({
-                    specialty: activeAreaNode.specialty,
-                    subarea: activeSubareaNode.name,
-                    topic: activeLessonNode?.name ?? '',
-                  })
-                }
-                className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-blue-600 dark:bg-[#DC2626] rounded-lg hover:bg-blue-700 dark:hover:bg-[#B91C1C] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <Plus className="w-4 h-4" />
-                <span>
-                  {activeLessonNode ? 'Novo Flashcard neste tema' : 'Novo Flashcard nesta subárea'}
-                </span>
-              </button>
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() =>
+                    activeLessonNode
+                      ? openDeleteLessonDialog(
+                          activeAreaNode.specialty,
+                          activeSubareaNode.name,
+                          activeLessonNode.name,
+                          activeLessonNode.isCustom,
+                        )
+                      : openDeleteSubareaDialog(
+                          activeAreaNode.specialty,
+                          activeSubareaNode.name,
+                          activeSubareaNode.isCustom,
+                        )
+                  }
+                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/30 rounded-lg hover:bg-rose-100 dark:hover:bg-rose-500/20 transition-colors whitespace-nowrap cursor-pointer"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>{activeLessonNode ? 'Apagar tema' : 'Apagar subárea'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    openCreateForm({
+                      specialty: activeAreaNode.specialty,
+                      subarea: activeSubareaNode.name,
+                      topic: activeLessonNode?.name ?? '',
+                    })
+                  }
+                  className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-blue-600 dark:bg-[#DC2626] rounded-lg hover:bg-blue-700 dark:hover:bg-[#B91C1C] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>
+                    {activeLessonNode ? 'Novo Flashcard neste tema' : 'Novo Flashcard nesta subárea'}
+                  </span>
+                </button>
+              </div>
             </div>
           )}
 
@@ -1371,9 +1699,86 @@ export const FlashcardsView: React.FC<FlashcardsViewProps> = ({
           existingFlashcards={flashcards}
           customTopics={customTopics}
           onClose={() => setImportModalOpen(false)}
-          onImportBatch={onImportFlashcardsBatch}
+          onImportBatch={(drafts) => {
+            for (const d of drafts) {
+              unhideKeysForTarget(d.specialty, d.subarea, d.topic);
+            }
+            onImportFlashcardsBatch(drafts);
+          }}
         />
       )}
+
+      {pendingDelete &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[110] bg-slate-900/50 dark:bg-black/75 backdrop-blur-xs flex items-center justify-center p-4"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="fc-delete-area-title"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setPendingDelete(null);
+            }}
+          >
+            <div className="w-full max-w-md bg-white dark:bg-[#121216] border border-slate-200 dark:border-zinc-800 rounded-xl p-6 space-y-4 shadow-lg dark:shadow-none">
+              <div className="flex items-start gap-3">
+                <div className="p-2 rounded-lg bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 shrink-0">
+                  <AlertTriangle className="w-5 h-5" />
+                </div>
+                <div className="min-w-0">
+                  <h2
+                    id="fc-delete-area-title"
+                    className="text-base font-semibold text-slate-900 dark:text-zinc-50"
+                  >
+                    {pendingDelete.kind === 'area'
+                      ? `Apagar área "${pendingDelete.title}"?`
+                      : pendingDelete.kind === 'subarea'
+                        ? `Apagar subárea "${pendingDelete.title}"?`
+                        : `Apagar tema "${pendingDelete.title}"?`}
+                  </h2>
+                  <p className="text-xs text-slate-600 dark:text-zinc-400 mt-1.5 leading-relaxed">
+                    {pendingDelete.cardIds.length > 0
+                      ? `Isso apagará permanentemente ${pendingDelete.cardIds.length} ${
+                          pendingDelete.cardIds.length === 1 ? 'flashcard' : 'flashcards'
+                        } dentro de "${pendingDelete.title}" e removerá esta ${
+                          pendingDelete.kind === 'area'
+                            ? 'área'
+                            : pendingDelete.kind === 'subarea'
+                              ? 'subárea'
+                              : 'caixa de tema'
+                        } dos seus Flashcards.`
+                      : `Esta ${
+                          pendingDelete.kind === 'area'
+                            ? 'área'
+                            : pendingDelete.kind === 'subarea'
+                              ? 'subárea'
+                              : 'caixa de tema'
+                        } será removida dos seus Flashcards.`}
+                    {!pendingDelete.isCustom &&
+                      ' Áreas padrão podem ser restauradas depois pelo botão Restaurar.'}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setPendingDelete(null)}
+                  className="px-4 py-2 text-xs font-medium text-slate-700 dark:text-zinc-300 bg-slate-50 dark:bg-[#18181D] border border-slate-300 dark:border-zinc-700 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="button"
+                  onClick={handleConfirmDeleteArea}
+                  className="px-4 py-2 text-xs font-semibold text-white bg-rose-600 rounded-lg hover:bg-rose-700 transition-colors cursor-pointer"
+                >
+                  Apagar agora
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body,
+        )}
     </div>
   );
 };

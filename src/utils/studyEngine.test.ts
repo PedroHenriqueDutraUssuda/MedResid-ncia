@@ -7,6 +7,9 @@ import {
   buildCalendarMonthGrid,
   buildErrorNotebookSummary,
   buildFlashcardHierarchy,
+  buildHiddenFlashcardAreaKey,
+  buildHiddenFlashcardLessonKey,
+  buildHiddenFlashcardSubareaKey,
   buildQuestionsChartSeries,
   buildSimuladoQuestions,
   buildYearlyPerformanceAnalytics,
@@ -18,6 +21,7 @@ import {
   calculateSpecialtyStats,
   calculateWeeklyStudyProgress,
   canUserManageQuestion,
+  collectDeletableFlashcardItems,
   collectDeletableItemsForBox,
   daysUntilDate,
   filterQuestions,
@@ -1047,6 +1051,100 @@ test('collectDeletableItemsForBox collects matching boxes and separates deletabl
   assert.equal(peri?.isCustom, true);
 });
 
+test('collectDeletableFlashcardItems and buildFlashcardHierarchy hidden keys support deleting major areas, subareas, and topics', () => {
+  const cards: Flashcard[] = [
+    {
+      id: 'fc-1',
+      front: 'Critérios de Light',
+      back: 'Proteína > 0,5, LDH > 0,6 ou LDH > 2/3 LSN',
+      specialty: 'clinica_medica',
+      subarea: 'Pneumologia',
+      topic: 'Derrame Pleural',
+      isCustom: true,
+      easeFactor: 2.5,
+      intervalDays: 1,
+      repetitions: 1,
+      nextReviewDate: '2027-01-01',
+    },
+    {
+      id: 'fc-2',
+      front: 'Dose de MgSO4 na eclâmpsia',
+      back: 'Ataque 4g IV + manutenção 1-2g/h',
+      specialty: 'ginecologia_obstetricia',
+      subarea: 'Obstetrícia de Alto Risco',
+      topic: 'Pré-Eclâmpsia',
+      isCustom: true,
+      easeFactor: 2.5,
+      intervalDays: 1,
+      repetitions: 1,
+      nextReviewDate: '2027-01-01',
+    },
+    {
+      id: 'fc-3',
+      front: 'Manejo da ICFEr',
+      back: '4 pilares: IECA/INRA, BB, ARM, iSGLT2',
+      specialty: 'clinica_medica',
+      subarea: 'Cardiologia',
+      topic: 'Insuficiência Cardíaca',
+      isCustom: true,
+      easeFactor: 2.5,
+      intervalDays: 1,
+      repetitions: 1,
+      nextReviewDate: '2027-01-01',
+    },
+  ];
 
+  const boxes: CustomTopicBox[] = [
+    { id: 'box-pneumo', specialty: 'clinica_medica', subarea: 'Pneumologia', lessonTopic: '' },
+    { id: 'box-derrame', specialty: 'clinica_medica', subarea: 'Pneumologia', lessonTopic: 'Derrame Pleural' },
+    { id: 'box-ic', specialty: 'clinica_medica', subarea: 'Cardiologia', lessonTopic: 'Insuficiência Cardíaca' },
+  ];
 
+  // Deleting a single lesson topic
+  const lessonTarget = collectDeletableFlashcardItems({
+    specialty: 'clinica_medica',
+    subareaName: 'Pneumologia',
+    lessonTopicName: 'Derrame Pleural',
+    flashcards: cards,
+    customTopics: boxes,
+  });
+  assert.deepEqual(lessonTarget.matchingCardIds, ['fc-1']);
+  assert.deepEqual(lessonTarget.matchingBoxIds, ['box-derrame']);
 
+  // Deleting a subarea collects both its subarea box, nested topic boxes, and all its cards
+  const subareaTarget = collectDeletableFlashcardItems({
+    specialty: 'clinica_medica',
+    subareaName: 'Pneumologia',
+    flashcards: cards,
+    customTopics: boxes,
+  });
+  assert.deepEqual(subareaTarget.matchingCardIds, ['fc-1']);
+  assert.deepEqual(subareaTarget.matchingBoxIds, ['box-pneumo', 'box-derrame']);
+
+  // Deleting an entire major area collects all cards and custom boxes in that specialty
+  const areaTarget = collectDeletableFlashcardItems({
+    specialty: 'clinica_medica',
+    flashcards: cards,
+    customTopics: boxes,
+  });
+  assert.deepEqual(areaTarget.matchingCardIds, ['fc-1', 'fc-3']);
+  assert.deepEqual(areaTarget.matchingBoxIds, ['box-pneumo', 'box-derrame', 'box-ic']);
+
+  // Hidden keys hide built-in area, subarea, and lesson topic cleanly
+  const hidden = new Set<string>([
+    buildHiddenFlashcardAreaKey('preventiva'),
+    buildHiddenFlashcardSubareaKey('clinica_medica', 'Dermatologia'),
+    buildHiddenFlashcardLessonKey('clinica_medica', 'Cardiologia', 'Insuficiência Cardíaca'),
+  ]);
+  const hierarchy = buildFlashcardHierarchy([], [], '2027-01-01', hidden);
+  assert.equal(hierarchy.some((a) => a.specialty === 'preventiva'), false);
+  const cm = hierarchy.find((a) => a.specialty === 'clinica_medica');
+  assert.ok(cm);
+  assert.equal(cm.subareas.some((s) => s.name === 'Dermatologia'), false);
+  const cardio = cm.subareas.find((s) => s.name === 'Cardiologia');
+  assert.ok(cardio);
+  assert.equal(
+    cardio.lessonTopics.some((t) => t.name === 'Insuficiência Cardíaca'),
+    false,
+  );
+});

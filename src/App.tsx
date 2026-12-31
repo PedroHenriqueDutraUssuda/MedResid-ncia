@@ -1023,6 +1023,31 @@ function MedResidenciaShell({
     }
   };
 
+  const handleDeleteFlashcardAreaBatch = (input: { cardIds: string[]; boxIds: string[] }) => {
+    const cardSet = new Set(input.cardIds);
+    const boxSet = new Set(input.boxIds);
+    if (cardSet.size === 0 && boxSet.size === 0) return;
+
+    setWorkspace((prev) => ({
+      ...prev,
+      flashcards: prev.flashcards.filter((c) => !cardSet.has(c.id)),
+      customTopics: prev.customTopics.filter((b) => !boxSet.has(b.id)),
+    }));
+
+    if (user) {
+      for (const cardId of cardSet) {
+        void deleteFlashcardFromFirestore(user.uid, cardId).catch((err) =>
+          setSyncError(err instanceof Error ? err : new Error(String(err))),
+        );
+      }
+      for (const boxId of boxSet) {
+        void deleteTopicBoxFromFirestore(user.uid, boxId).catch((err) =>
+          setSyncError(err instanceof Error ? err : new Error(String(err))),
+        );
+      }
+    }
+  };
+
   const handleCreateNote = (input: Omit<ClinicalNote, 'id' | 'updatedDate'>) => {
     const newNote: ClinicalNote = {
       ...input,
@@ -1698,6 +1723,7 @@ function MedResidenciaShell({
               onImportFlashcardsBatch={handleImportFlashcardsBatch}
               onCreateTopicBox={handleCreateTopicBox}
               onDeleteTopicBox={handleDeleteTopicBox}
+              onDeleteFlashcardAreaBatch={handleDeleteFlashcardAreaBatch}
             />
           )}
 

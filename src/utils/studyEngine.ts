@@ -1356,12 +1356,32 @@ export interface FlashcardAreaBoxStats {
  * Grande Área -> Subárea -> Tema da Aula,
  * merging default medical curriculum, user-created custom boxes, and flashcards with due-today SM-2 counts.
  */
+export function buildHiddenFlashcardAreaKey(specialty: SpecialtyId): string {
+  return `area::${specialty}`;
+}
+
+export function buildHiddenFlashcardSubareaKey(
+  specialty: SpecialtyId,
+  subareaName: string,
+): string {
+  return `sub::${specialty}::${normalizeTopicKey(subareaName)}`;
+}
+
+export function buildHiddenFlashcardLessonKey(
+  specialty: SpecialtyId,
+  subareaName: string,
+  lessonTopicName: string,
+): string {
+  return `les::${specialty}::${normalizeTopicKey(subareaName)}::${normalizeTopicKey(lessonTopicName)}`;
+}
+
 export function buildFlashcardHierarchy(
   flashcards: Flashcard[],
   customTopics: CustomTopicBox[] = [],
   todayStr: string = getLocalDateString(),
+  hiddenKeys: ReadonlySet<string> = new Set(),
 ): FlashcardAreaBoxStats[] {
-  return SPECIALTIES.map((spec) => {
+  return SPECIALTIES.filter((spec) => !hiddenKeys.has(buildHiddenFlashcardAreaKey(spec.id))).map((spec) => {
     const subareaMap = new Map<
       string,
       {
@@ -1430,11 +1450,13 @@ export function buildFlashcardHierarchy(
       return topicEntry;
     };
 
-    // 1. Seed default curated curriculum
+    // 1. Seed default curated curriculum (skipping areas/topics hidden by the user)
     const defaultSubs = DEFAULT_MEDICAL_CURRICULUM[spec.id] ?? [];
     for (const def of defaultSubs) {
+      if (hiddenKeys.has(buildHiddenFlashcardSubareaKey(spec.id, def.name))) continue;
       const subEntry = ensureSubarea(def.name, def.description, false);
       for (const topic of def.lessonTopics) {
+        if (hiddenKeys.has(buildHiddenFlashcardLessonKey(spec.id, def.name, topic))) continue;
         ensureLessonTopic(subEntry, topic, false);
       }
     }
@@ -2717,6 +2739,49 @@ export function collectDeletableItemsForBox(input: {
   };
 }
 
+export function collectDeletableFlashcardItems(input: {
+  specialty: SpecialtyId;
+  subareaName?: string;
+  lessonTopicName?: string;
+  flashcards: Flashcard[];
+  customTopics: CustomTopicBox[];
+}): {
+  matchingCardIds: string[];
+  matchingBoxIds: string[];
+} {
+  const targetSubKey =
+    input.subareaName !== undefined ? normalizeTopicKey(input.subareaName) : null;
+  const targetLessonKey =
+    input.lessonTopicName !== undefined ? normalizeTopicKey(input.lessonTopicName) : null;
 
+  const matchingCardIds = input.flashcards
+    .filter((card) => {
+      if (card.specialty !== input.specialty) return false;
+      if (targetSubKey !== null) {
+        if (normalizeTopicKey(resolveFlashcardSubarea(card)) !== targetSubKey) return false;
+      }
+      if (targetLessonKey !== null) {
+        if (normalizeTopicKey(resolveFlashcardLessonTopic(card)) !== targetLessonKey) return false;
+      }
+      return true;
+    })
+    .map((card) => card.id);
 
+  const matchingBoxIds = input.customTopics
+    .filter((box) => {
+      if (box.specialty !== input.specialty) return false;
+      if (targetSubKey !== null) {
+        if (normalizeTopicKey(box.subarea) !== targetSubKey) return false;
+      }
+      if (targetLessonKey !== null) {
+        return (
+          box.lessonTopic.trim().length > 0 &&
+          normalizeTopicKey(box.lessonTopic) === targetLessonKey
+        );
+      }
+      return true;
+    })
+    .map((box) => box.id);
 
+  return { matchingCardIds, matchingBoxIds };
+}
